@@ -2,6 +2,11 @@
 
 Una entrada por commit que toca código, la más nueva arriba.
 
+## 2026-11-20 · test(domain): add isolated Qwen receipt experiment harness
+- **Qué hice:** guardé la primera unidad del experimento sintético en una rama experimental, sin integrar Qwen al pipeline. Se conservan los bytes del arnés, la adquisición con hashes y los ocho controles ya verificados; no se repiten inferencias ni descargas. La revisión completa anterior no pudo iniciar por límite de contexto.
+- **Archivos clave:** `spikes/qwen-text/run.py`, `acquire.py`, `test_evaluator.py`, `requirements.lock.txt` y `HARNESS.md`.
+- **Próximo paso:** revisar esta unidad y guardar por separado los resultados y los experimentos literal/2B. Sin push, merge ni cambios en main.
+
 ## 2026-11-18 · feat(web): show automatic ticket results read-only
 - **Qué hice:** T9 (S9, S13). La PWA usa la API de T8: subida con país (AR) y consentimiento servido por la API, procesamiento con consulta cada 2,5 s hasta el estado final, resultado de solo lectura (estado, motivo en castellano, puntaje con umbral y subpuntajes, campos con su estado de anclaje y la región marcada sobre la imagen con recorte para móvil, texto no interpretado) e historial filtrable. Se eliminó el editor de revisión manual. Colores de estado tomados de la paleta existente.
 - **Archivos clave:** `apps/contributor-web/src/` (`App.tsx`, `TicketView.tsx`, `ticket.ts`, `api.ts`, `Upload.tsx`), `apps/contributor-web/test/`, informe `odd/tasks/m3-t9-web-report.md`.

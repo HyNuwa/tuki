@@ -1,8 +1,16 @@
 # Estado · Maximiliano
 
-**Última actualización:** 2026-11-18
+**Última actualización:** 2026-11-20
 
-## Current focus
+<!-- qwen-experiment-status:start -->
+## Foco actual
+Experimento Qwen: conservación en commits locales pequeños sobre `experiment/qwen-text-evaluation`, sin promoción a producción. Primera unidad: arnés sintético base, adquisición y ocho controles. Los resultados de modelos siguen siendo experimentales y no cambian la decisión vigente de GLM-OCR.
+
+**Próximo paso:** revisión nativa de la primera unidad; después, conservar resultados, extracción literal y comparación 2B en unidades separadas.
+**Bloqueos:** el candidato completo excedió el presupuesto de contexto; no hubo autoridad ni aprobación nativa. Sin push ni merge.
+<!-- qwen-experiment-status:end -->
+
+## Historial de estado
 **Pipeline automático de tickets (2026-11-17):** spec `odd/specs/ticket-pipeline.md` adoptada. Dominio (T7) y API (T8) implementados: cola en Postgres, worker E1–E4, GLM-OCR Q4_K_M vía Ollama en E5 (decisión L19, tras el spike T6), persistencia y purga a 30 días. T8 verificado y corregido (timeouts del modelo como intento fallido). Docs alineados (T10, ADR 0005) y web de solo lectura (T9) funcionando contra la API; `pnpm -r typecheck` limpio. Próximo paso: brechas de la API para la web (consentimiento en castellano, login/historial por usuario, países) y mapa de colores en DESIGN.md. Bloqueos: RAM de GLM Q4 en la VM sin medir (3,4–4,3 GB en esta PC vs 3 GB); deploy T4 sin autorizar; disco casi lleno.
 
 **PWA de contribuyentes (2026-11-15):** diseño "Tira térmica" registrado (`DESIGN.md`, `design/contributor-pwa/`) y aplicado a la demo `spikes/s3-extraction/demo/` (procedencia por valor, recorte del fragmento OCR, fuentes propias). Stack: React + Vite (`mvp-p0` Q10). Alexxe ya no forma parte del equipo; Maximiliano tiene todas las áreas. Próximo paso: Panel e Historial en la app. Bloqueos: ninguno.
