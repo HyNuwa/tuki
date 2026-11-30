@@ -4,13 +4,13 @@
 
 <!-- publication-status:start -->
 ## Foco actual
-Publicación autorizada del estado local seguro en `experiment/qwen-text-evaluation` y la nueva rama `staging`, sin modificar `main`. El corpus privado y sus ejemplos de entrenamiento permanecen fuera de Git; se publica solamente un resumen agregado.
+Publicación completada de los avances locales seguros en `experiment/qwen-text-evaluation` y la nueva rama `staging` de HyNuwa/tuki. Push atómico sin fuerza y lectura remota confirmados; `main` local/remota no se modificaron. Corpus privado, anotaciones y pesos de modelos permanecen fuera de Git.
 
-**Comprobaciones:** 29/29 pruebas Qwen aprobadas sobre los bytes corregidos, scanner de secretos aprobado y todos los recursos raster revisados. HyperFrames lint/render no ejecutados: el CLI activa telemetría y procesos de actualización; no se modificó su configuración.
+**Comprobaciones:** auditoría independiente de privacidad/alcance aprobada; scanner de20commits sin secretos;29/29 pruebas aisladas y repetidas en la rama original. Los cierres posteriores solo documentan estos resultados y pasan los hooks. Los42registros sintéticos conservan la evidencia original.
 
-**Próximo paso:** push atómico de experimento/staging y verificación remota; auditoría de seguridad y 29/29 pruebas aprobadas. Main sin cambios.
+**Límites:** HyperFrames no revalidado por los efectos documentados de su CLI; cinco espacios originales se conservaron. No hay entrenamiento Qwen, integración de embeddings ni promoción del modelo a producción.
 
-**Límites:** experimento sin entrenamiento Qwen ni cambio a producción. Publicar no implica una aprobación nativa de revisión; la revisión anterior sigue separada.
+**Próximo paso:** retomar el experimento y aclarar el papel de Android (captura/anotación o entrenamiento); es una decisión separada. Engram sigue pendiente de identidad registrada por el host.
 <!-- publication-status:end -->
 
 <!-- qwen-experiment-status:start -->
@@ -104,3 +104,6 @@ M2b S3 extraction/redaction experiment, branch `feat/m2b-s3-extraction`, locally
 
 
 **Seguridad pre-push 2026-11-30:** verificador independiente PASS en a19bb31; scanner de20commits sin secretos, alcance77paths,42registros sintéticos intactos y29/29 pruebas aisladas, repetidas por el coordinador. Cinco espacios originales se conservan como advertencia; HyperFrames no revalidado. Remoto main verificado b3e8ff2; staging/experimento aún no existen. Siguiente: push atómico autorizado y lectura remota.
+
+
+**Publicación confirmada 2026-11-30:** experimento y staging creadas en GitHub, inicialmente en a569d57, con0/0divergencia y main remota b3e8ff2 intacta. Esta nota de cierre se sincroniza por avance rápido en ambas ramas; prueba remota final conservada fuera de Git.
