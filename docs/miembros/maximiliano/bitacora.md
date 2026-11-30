@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-11-30 - chore(repo): preserve local tooling and experiment brief
+
+**Qué hice:** Conservé el índice de skills, lock, ignores, README del junction local y brief original, sin reinstalar ni actualizar herramientas. Los cinco archivos coinciden por hash con la auditoría inicial; lock JSON válido. El junction .agents/skills sigue ignorado y no se incorpora a Git.
+
+**Archivos clave:** .atl/skill-registry.md, skills-lock.json, .gitignore, .agents/README.md y concepts_brief.md.
+
+**Próximo paso:** auditoría independiente del candidato final y sincronizar las ramas autorizadas sin modificar main. Sin datos reales ni pesos de modelos en Git.
+
 ## 2026-11-30 - docs(demo): preserve local design and review artifacts
 
 **Qué hice:** Conservé fuentes, recursos sintéticos, frames y estado local de diseño sin modificar sus bytes. Acompañé las tres fuentes con licencias completas y documenté que los checks guardados no equivalen a una verificación nueva. JSON y hashes verificados; la auditoría independiente anterior inspeccionó imágenes y fuentes. No se ejecutó HyperFrames por sus efectos de telemetría/actualización.

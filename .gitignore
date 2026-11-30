@@ -5,4 +5,7 @@ dist/
 coverage/
 .DS_Store
 .claude/skills/
+.agents/skills/
 .atl/.skill-registry.cache.json
+# Local AI runtime state
+.atl/

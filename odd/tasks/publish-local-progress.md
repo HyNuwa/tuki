@@ -9,7 +9,7 @@ S3. Preserve local work and private artifacts. Existing project policy excludes 
 
 ## Tasks
 T1 [S1-S3] delegated read-only audit: complete. 62 pending paths, all 23 raster files/three fonts inspected, JSON/Python parsed, secret scanner passed pending text and all 16 local-only commit additions. Font redistribution notices must be added. No private corpus payload found.
-T2 [S1-S3] inline packaging: pending. Keep frozen experiment/design bytes, add missing font notices, public aggregate pilot report, member journal/state and coherent Conventional Commits. Run existing focused tests and offline static lint; no new benchmark/inference/install.
+T2 [S1-S3] inline packaging: complete, final independent safety verification pending under T4. Keep frozen experiment/design bytes, add missing font notices, public aggregate pilot report, member journal/state and coherent Conventional Commits. Run existing focused tests and offline static lint; no new benchmark/inference/install.
 T3 [S2,S3] inline Git publication: pending. Current authorized GitHub session verified; remote staging and experiment refs are absent. Push without force; main remains unchanged.
 T4 [S1-S3] independent pre-publication safety verification and parent remote readback: pending. Verify exact final commit scope and aggregate-only report before push, then confirm both destination refs and preserved main.
 
@@ -51,3 +51,5 @@ L25. Integrated original branch passes29/29 controls. Exact ten-file equality wi
 
 L26. Original branch integration6f49da1 has exact six runtime/test source equality with acknowledged B19f0b6f. Initial assessment required untracked declaration; explicit committed-only exclusion using its canonical inventory succeeded: medium,review_due=false/under_budget. No source-only review repeated.
 L27. Design snapshot preserves44 source/asset/license paths plus a new publication-status note. All original62 pending files retain58 original hashes; four source/test differences are exactly the reviewed corrections. JSON parses; prior raster/font audit remains applicable to identical bytes. No composition edits, HyperFrames command, telemetry, install or render was performed. No fresh render success is claimed.
+
+L28. Design commit31847df assessed medium/executable_change with review_due=false/under_budget after explicit committed-only untracked exclusion; no new review started. Five local-tooling/brief files remain byte-identical to audit; lock parses and ignored junction is not staged. Native/fresh UI checks are not claimed.
