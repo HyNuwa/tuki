@@ -8,6 +8,8 @@
 
 **Próximo paso:** evaluar y publicar el avance seguro; luego generación argentina y OCR. La adquisición real y el muestreo de fuentes siguen pendientes de sus gates, sin descargas de tickets ni modelos.
 
+**Cierre:** código `6aa1d08` sincronizado sin force por staging y luego main, con referencias verificadas. Evaluación medium/under_budget sin nueva revisión requerida; scanner y alcance de 13 archivos aprobados. Corpus privado, producción/Qwen, registros, workspace y dependencias intactos. Siguiente T3, no un modelo entrenado.
+
 ## 2026-11-30 - fix(specs): skip non-executable Git candidates
 
 **Qué hice:** Con autorización puntual y sin otra revisión nativa completa del candidato, agregué el requisito X_OK para elegir Git y una regresión del primer candidato no ejecutable. RED/GREEN observado; 20 pruebas del laboratorio y 29 existentes aprobadas. Verificación independiente limitada 4/4 y spot check del coordinador 3/3 aprobados, sin diferencias no pedidas. En Windows se inyecta únicamente el resultado POSIX de permiso; Docker local no está disponible para una corrida Linux real.
