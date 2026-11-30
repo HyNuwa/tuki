@@ -24,6 +24,20 @@ def snapshot(root):
 
 
 class WorkspaceCLI(unittest.TestCase):
+    def test_bare_git_storage_is_rejected_without_changing_repository_bytes(self):
+        with tempfile.TemporaryDirectory(prefix="receipt-lab-test-") as scratch:
+            repository = Path(scratch) / "storage-with-spaces"
+            result = subprocess.run(["git", "-c", "init.templateDir=", "-c", "init.defaultBranch=main",
+                                     "init", "--bare", str(repository)], capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            before = snapshot(repository)
+            result = invoke("init", "--workspace", repository / "new")
+            self.assertEqual(result.returncode, 3, result.stderr)
+            self.assertEqual(json.loads(result.stderr), {"error": "git_destination"})
+            self.assertEqual(result.stdout, "")
+            self.assertFalse((repository / "new").exists())
+            self.assertEqual(snapshot(repository), before)
+
     def test_git_destinations_and_link_ancestors_are_rejected_without_writes(self):
         with tempfile.TemporaryDirectory(prefix="receipt-lab-test-") as scratch:
             base = Path(scratch)

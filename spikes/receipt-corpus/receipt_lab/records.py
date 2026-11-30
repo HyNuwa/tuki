@@ -158,4 +158,7 @@ def make_example(content):
     """Assign a content ID; do not infer or normalize any target fields."""
     if "example_id" in content:
         raise LabError("example_identity_already_set", 4)
-    return validate_example({**content, "example_id": content_hash(content)})
+    try:
+        return validate_example({**content, "example_id": content_hash(content)})
+    except (ValueError, TypeError, RecursionError):
+        raise LabError("invalid_example", 4) from None

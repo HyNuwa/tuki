@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-11-30 - fix(specs): harden receipt lab input boundaries
+
+**Qué hice:** Reproduje los tres bloqueos de revisión nativa de T1 y apliqué una única corrección acotada: rechazar almacenamiento Git bare, aislar IDs de fuente inválidos y convertir NaN en error seguro sin modificar el registro. RED observado; 17 pruebas del laboratorio y 29 existentes aprobadas. Recheck funcional independiente limitado 3/3 aprobado, con regresiones reproducidas en la base y repetidas por el coordinador. Validación nativa pendiente.
+
+**Archivos clave:** spikes/receipt-corpus/receipt_lab/{workspace,sources,records}.py, pruebas públicas y README; odd/tasks/receipt-learning-lab.md.
+
+**Próximo paso:** completar la validación dirigida de estos tres hallazgos y sincronizar el avance autorizado. Sin entrenamiento, datos reales ni descargas.
+
 ## 2026-11-30 - feat(specs): add offline receipt corpus lab foundation
 
 **Qué hice:** Implementé T1 con CLI local, workspace nuevo fuera de Git, registro de diez fuentes pendientes y envelopes estrictos que reutilizan LiteralReceipt sin modificarlo. Conserva texto/importes literales y distingue cero, faltante y anotación desconocida. RED/GREEN observado; 14 pruebas nuevas y 29 existentes aprobadas. Verificación independiente aprobada tras corregir la captura de RecursionError al leer JSON anidado; recheck limitado y probe del padre aprobados. Evaluación nativa/publicación pendientes; no hay entrenamiento, adquisición ni datos reales nuevos.

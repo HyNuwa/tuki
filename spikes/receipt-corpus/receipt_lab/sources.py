@@ -98,8 +98,9 @@ def audit(workspace, registry, *, network=False):
                 or document["schema_version"] != "lab-sources.v1"
                 or not isinstance(document["sources"], list) or not 1 <= len(document["sources"]) <= 100):
             raise ValueError("registry_shape")
-        ids = [r.get("source_id") for r in document["sources"] if isinstance(r, dict)]
-        if any(not safe_id(i) for i in ids) or len(set(ids)) != len(ids):
+        ids = [r["source_id"] for r in document["sources"]
+               if isinstance(r, dict) and safe_id(r.get("source_id"))]
+        if len(set(ids)) != len(ids):
             raise ValueError("registry_ids")
     except (ValueError, UnicodeError, RecursionError):
         raise LabError("invalid_registry", 4) from None

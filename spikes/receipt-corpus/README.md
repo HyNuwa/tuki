@@ -24,7 +24,8 @@ Choose your own existing outside-Git parent directory; the example is not a priv
 dataset locator. `init` requires a new absolute local path, not `..`, UNC/device paths,
 alternate data streams, a Git directory/worktree or a linked/reparse ancestor.
 It does not create missing parents. Git markers in ancestors include ordinary `.git`
-directories and linked-worktree `.git` files. No prior directory is reused or repaired.
+directories, linked-worktree `.git` files and bare storage (`HEAD` plus `objects`).
+No prior directory is reused or repaired.
 
 The workspace contains only `workspace.json`. Its policy records seed 42, 100
 documents/50 MiB per source, 200 MiB per invocation, one local job, four elapsed

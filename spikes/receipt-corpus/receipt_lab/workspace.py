@@ -46,7 +46,9 @@ def checked_path(destination, *, allow_git=False):
             continue
         if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
             raise LabError("linked_destination", 3)
-        if not allow_git and ((part / ".git").exists() or (part / ".git").is_symlink() or part.name == ".git"):
+        git_storage = (part / "HEAD").is_file() and (part / "objects").is_dir()
+        if not allow_git and ((part / ".git").exists() or (part / ".git").is_symlink()
+                              or part.name == ".git" or git_storage):
             raise LabError("git_destination", 3)
     return root.resolve()
 

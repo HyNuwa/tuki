@@ -8,6 +8,32 @@ from tests.test_cli import CLI, ROOT, invoke, snapshot
 
 
 class SourcesCLI(unittest.TestCase):
+    def test_missing_or_invalid_source_id_blocks_only_its_row(self):
+        registry = json.loads((ROOT / "sources.yaml").read_bytes())
+        with tempfile.TemporaryDirectory(prefix="receipt-lab-test-") as scratch:
+            base = Path(scratch)
+            workspace = base / "v1"
+            self.assertEqual(invoke("init", "--workspace", workspace).returncode, 0)
+            for identifier in (None, "private receipt text", [], {}):
+                value = copy.deepcopy(registry)
+                if identifier is None:
+                    del value["sources"][0]["source_id"]
+                else:
+                    value["sources"][0]["source_id"] = identifier
+                path = base / "registry.yaml"
+                path.write_text(json.dumps(value), encoding="utf-8")
+                before = snapshot(base)
+                result = invoke("sources", "audit", "--workspace", workspace, "--registry", path)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                rows = json.loads(result.stdout)["sources"]
+                self.assertEqual(len(rows), 10)
+                self.assertEqual(rows[0], {"source_id": "invalid-0", "status": "blocked",
+                                          "reason": "invalid_source", "field_coverage": []})
+                self.assertEqual(rows[1]["status"], "pending")
+                self.assertEqual(rows[1]["source_id"], "synthetic-receipts-ocr")
+                self.assertEqual(result.stderr, "")
+                self.assertEqual(snapshot(base), before)
+
     def test_offline_audit_keeps_every_candidate_blocked_without_changing_workspace(self):
         registry = ROOT / "sources.yaml"
         self.assertTrue(registry.is_file())

@@ -36,6 +36,18 @@ def fictional_example():
 
 
 class Records(unittest.TestCase):
+    def test_nonfinite_imported_quantity_returns_safe_error_without_changing_record(self):
+        from receipt_lab.records import make_example
+        from receipt_lab.workspace import LabError
+        value = fictional_example()
+        value["target"]["items"][0]["cantidad_raw"] = float("nan")
+        before = json.dumps(value, sort_keys=True)
+        with self.assertRaises(LabError) as error:
+            make_example(value)
+        self.assertEqual(error.exception.code, "invalid_example")
+        self.assertEqual(error.exception.exit_code, 4)
+        self.assertEqual(json.dumps(value, sort_keys=True), before)
+
     def test_unannotated_null_is_not_eligible_but_can_be_retained_unscored(self):
         from receipt_lab.records import make_example
         from receipt_lab.workspace import LabError
