@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-11-30 - feat(specs): add offline receipt corpus lab foundation
+
+**Qué hice:** Implementé T1 con CLI local, workspace nuevo fuera de Git, registro de diez fuentes pendientes y envelopes estrictos que reutilizan LiteralReceipt sin modificarlo. Conserva texto/importes literales y distingue cero, faltante y anotación desconocida. RED/GREEN observado; 14 pruebas nuevas y 29 existentes aprobadas. Verificación independiente aprobada tras corregir la captura de RecursionError al leer JSON anidado; recheck limitado y probe del padre aprobados. Evaluación nativa/publicación pendientes; no hay entrenamiento, adquisición ni datos reales nuevos.
+
+**Archivos clave:** spikes/receipt-corpus/, odd/tasks/receipt-learning-lab.md y odd/specs/receipt-corpus.md.
+
+**Próximo paso:** cerrar verificación T1 y publicar el avance seguro por staging/main; después adaptadores y generación, sin tocar el corpus privado. Engram pendiente de identidad del host.
+
 ## 2026-11-30 - chore(repo): preserve local tooling and experiment brief
 
 **Qué hice:** Conservé el índice de skills, lock, ignores, README del junction local y brief original, sin reinstalar ni actualizar herramientas. Los cinco archivos coinciden por hash con la auditoría inicial; lock JSON válido. El junction .agents/skills sigue ignorado y no se incorpora a Git.

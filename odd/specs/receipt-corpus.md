@@ -166,7 +166,7 @@ New public code/configuration surfaces, with tests and documentation in the same
 | `receipt_lab/__init__.py`, `workspace.py`, `records.py`, `sources.py` | immutable workspace, typed envelopes and source policy |
 | `receipt_lab/adapters/{__init__,cord,synthetic_receipts}.py` | source-specific mappings, not a universal label guesser |
 | `receipt_lab/{generate,render,ocr,align,splits,exports,report}.py` | deterministic generation through audited export |
-| `tests/{__init__,test_cli,test_sources,test_generate,test_ocr,test_exports}.py` | CLI/public-interface regression and invariant tests |
+| `tests/{__init__,test_cli,test_records,test_sources,test_generate,test_ocr,test_exports}.py` | CLI/public-interface regression and invariant tests |
 | `tests/fixtures/*.json`, `tests/fixtures/*.txt`, `tests/fixtures/*.png` | tiny visibly synthetic fixtures only |
 
 Training/semantic files are enumerated by their companion specs. No other member folder, existing private corpus file, production source, existing schema/helper or root dependency lock is an allowed implementation edit surface. Tracking/aggregate docs may be updated in their existing owner paths.

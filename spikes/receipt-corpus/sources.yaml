@@ -1,0 +1,292 @@
+{
+  "schema_version": "lab-sources.v1",
+  "sources": [
+    {
+      "source_id": "cord-v2",
+      "authoritative_url": "https://huggingface.co/datasets/naver-clova-ix/cord-v2",
+      "revision": null,
+      "retrieved_on": null,
+      "retrieval_sha256": null,
+      "license": {
+        "declared": "CC-BY-4.0",
+        "evidence_url": "https://github.com/clovaai/cord",
+        "evidence_sha256": null
+      },
+      "locale": "id-ID",
+      "task_role": "extraction_auxiliary",
+      "field_coverage": [
+        "items",
+        "groups"
+      ],
+      "official_split_policy": "preserve_official",
+      "allowed_endpoints": [
+        "https://huggingface.co/datasets/naver-clova-ix/cord-v2"
+      ],
+      "sample_limit": 100,
+      "byte_limit": 52428800,
+      "privacy_requirements": [
+        "private_artifacts",
+        "reviewed_projection",
+        "no_redistribution"
+      ],
+      "status": "pending",
+      "reason": "rights_revision_pending"
+    },
+    {
+      "source_id": "synthetic-receipts-ocr",
+      "authoritative_url": "https://huggingface.co/datasets/albertobarnabo/synthetic-receipts-ocr",
+      "revision": null,
+      "retrieved_on": null,
+      "retrieval_sha256": null,
+      "license": {
+        "declared": "Apache-2.0",
+        "evidence_url": "https://huggingface.co/datasets/albertobarnabo/synthetic-receipts-ocr/raw/main/README.md",
+        "evidence_sha256": null
+      },
+      "locale": "multiple-non-AR",
+      "task_role": "extraction_auxiliary",
+      "field_coverage": [
+        "items",
+        "render_reference"
+      ],
+      "official_split_policy": "verify_official",
+      "allowed_endpoints": [
+        "https://huggingface.co/datasets/albertobarnabo/synthetic-receipts-ocr"
+      ],
+      "sample_limit": 100,
+      "byte_limit": 52428800,
+      "privacy_requirements": [
+        "private_artifacts",
+        "reviewed_projection",
+        "no_redistribution"
+      ],
+      "status": "pending",
+      "reason": "rights_revision_pending"
+    },
+    {
+      "source_id": "sroie",
+      "authoritative_url": "https://arxiv.org/html/2103.10213v1",
+      "revision": null,
+      "retrieved_on": null,
+      "retrieval_sha256": null,
+      "license": {
+        "declared": null,
+        "evidence_url": null,
+        "evidence_sha256": null
+      },
+      "locale": "en-MY",
+      "task_role": "ocr_header",
+      "field_coverage": [
+        "ocr",
+        "header"
+      ],
+      "official_split_policy": "preserve_official",
+      "allowed_endpoints": [],
+      "sample_limit": 100,
+      "byte_limit": 52428800,
+      "privacy_requirements": [
+        "private_artifacts",
+        "reviewed_projection",
+        "no_redistribution"
+      ],
+      "status": "pending",
+      "reason": "rights_revision_pending"
+    },
+    {
+      "source_id": "wildreceipt",
+      "authoritative_url": null,
+      "revision": null,
+      "retrieved_on": null,
+      "retrieval_sha256": null,
+      "license": {
+        "declared": null,
+        "evidence_url": null,
+        "evidence_sha256": null
+      },
+      "locale": "unknown",
+      "task_role": "extraction_auxiliary",
+      "field_coverage": [],
+      "official_split_policy": "verify_official",
+      "allowed_endpoints": [],
+      "sample_limit": 100,
+      "byte_limit": 52428800,
+      "privacy_requirements": [
+        "private_artifacts",
+        "reviewed_projection",
+        "no_redistribution"
+      ],
+      "status": "pending",
+      "reason": "rights_revision_pending"
+    },
+    {
+      "source_id": "coru-receiptsense",
+      "authoritative_url": null,
+      "revision": null,
+      "retrieved_on": null,
+      "retrieval_sha256": null,
+      "license": {
+        "declared": null,
+        "evidence_url": null,
+        "evidence_sha256": null
+      },
+      "locale": "unknown",
+      "task_role": "extraction_auxiliary",
+      "field_coverage": [],
+      "official_split_policy": "verify_official",
+      "allowed_endpoints": [],
+      "sample_limit": 100,
+      "byte_limit": 52428800,
+      "privacy_requirements": [
+        "private_artifacts",
+        "reviewed_projection",
+        "no_redistribution"
+      ],
+      "status": "pending",
+      "reason": "rights_revision_pending"
+    },
+    {
+      "source_id": "receiptqa",
+      "authoritative_url": null,
+      "revision": null,
+      "retrieved_on": null,
+      "retrieval_sha256": null,
+      "license": {
+        "declared": null,
+        "evidence_url": null,
+        "evidence_sha256": null
+      },
+      "locale": "unknown",
+      "task_role": "qa_auxiliary",
+      "field_coverage": [
+        "qa"
+      ],
+      "official_split_policy": "verify_official",
+      "allowed_endpoints": [],
+      "sample_limit": 100,
+      "byte_limit": 52428800,
+      "privacy_requirements": [
+        "private_artifacts",
+        "reviewed_projection",
+        "no_redistribution"
+      ],
+      "status": "pending",
+      "reason": "not_extraction_gold"
+    },
+    {
+      "source_id": "open-prices",
+      "authoritative_url": "https://huggingface.co/datasets/openfoodfacts/open-prices",
+      "revision": null,
+      "retrieved_on": null,
+      "retrieval_sha256": null,
+      "license": {
+        "declared": "ODbL-data; CC-BY-SA-proof-images",
+        "evidence_url": "https://huggingface.co/datasets/openfoodfacts/open-prices/raw/main/README.md",
+        "evidence_sha256": null
+      },
+      "locale": "multiple",
+      "task_role": "price_observation",
+      "field_coverage": [
+        "price",
+        "proof_metadata"
+      ],
+      "official_split_policy": "not_receipt_gold",
+      "allowed_endpoints": [
+        "https://huggingface.co/datasets/openfoodfacts/open-prices"
+      ],
+      "sample_limit": 100,
+      "byte_limit": 52428800,
+      "privacy_requirements": [
+        "private_artifacts",
+        "reviewed_projection",
+        "no_redistribution"
+      ],
+      "status": "pending",
+      "reason": "not_extraction_gold"
+    },
+    {
+      "source_id": "sepa",
+      "authoritative_url": "https://www.argentina.gob.ar/economia/industria-y-comercio/defensadelconsumidor/precios-sepa",
+      "revision": null,
+      "retrieved_on": null,
+      "retrieval_sha256": null,
+      "license": {
+        "declared": null,
+        "evidence_url": null,
+        "evidence_sha256": null
+      },
+      "locale": "es-AR",
+      "task_role": "catalog",
+      "field_coverage": [
+        "vocabulary"
+      ],
+      "official_split_policy": "not_receipt_gold",
+      "allowed_endpoints": [],
+      "sample_limit": 100,
+      "byte_limit": 52428800,
+      "privacy_requirements": [
+        "private_artifacts",
+        "reviewed_projection",
+        "no_redistribution"
+      ],
+      "status": "pending",
+      "reason": "rights_revision_pending"
+    },
+    {
+      "source_id": "open-food-facts",
+      "authoritative_url": "https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/",
+      "revision": null,
+      "retrieved_on": null,
+      "retrieval_sha256": null,
+      "license": {
+        "declared": "ODbL-database; separate-content-image-conditions",
+        "evidence_url": "https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/",
+        "evidence_sha256": null
+      },
+      "locale": "multiple",
+      "task_role": "catalog",
+      "field_coverage": [
+        "catalog",
+        "aliases"
+      ],
+      "official_split_policy": "not_receipt_gold",
+      "allowed_endpoints": [],
+      "sample_limit": 100,
+      "byte_limit": 52428800,
+      "privacy_requirements": [
+        "private_artifacts",
+        "reviewed_projection",
+        "no_redistribution"
+      ],
+      "status": "pending",
+      "reason": "rights_revision_pending"
+    },
+    {
+      "source_id": "private-pilot",
+      "authoritative_url": null,
+      "revision": null,
+      "retrieved_on": null,
+      "retrieval_sha256": null,
+      "license": {
+        "declared": null,
+        "evidence_url": null,
+        "evidence_sha256": null
+      },
+      "locale": "mixed",
+      "task_role": "private_diagnostic",
+      "field_coverage": [
+        "diagnostic_pairs"
+      ],
+      "official_split_policy": "preserve_human_groups",
+      "allowed_endpoints": [],
+      "sample_limit": 100,
+      "byte_limit": 52428800,
+      "privacy_requirements": [
+        "private_artifacts",
+        "reviewed_projection",
+        "no_redistribution"
+      ],
+      "status": "pending",
+      "reason": "consent_projection_pending"
+    }
+  ]
+}

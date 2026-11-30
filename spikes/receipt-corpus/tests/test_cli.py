@@ -1,0 +1,117 @@
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CLI = ROOT / "cli.py"
+
+
+def invoke(*arguments):
+    return subprocess.run([sys.executable, "-B", str(CLI), *map(str, arguments)],
+                          capture_output=True, text=True, encoding="utf-8")
+
+
+def snapshot(root):
+    return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in root.rglob("*") if p.is_file() and not p.is_symlink()}
+
+
+class WorkspaceCLI(unittest.TestCase):
+    def test_git_destinations_and_link_ancestors_are_rejected_without_writes(self):
+        with tempfile.TemporaryDirectory(prefix="receipt-lab-test-") as scratch:
+            base = Path(scratch)
+            for kind in ("directory", "worktree"):
+                repository = base / kind
+                repository.mkdir()
+                if kind == "directory":
+                    (repository / ".git").mkdir()
+                else:
+                    (repository / ".git").write_text("gitdir: elsewhere\n")
+                before = snapshot(base)
+                result = invoke("init", "--workspace", repository / "new")
+                self.assertEqual(result.returncode, 3, result.stderr)
+                self.assertEqual(json.loads(result.stderr)["error"], "git_destination")
+                self.assertFalse((repository / "new").exists())
+                self.assertEqual(snapshot(base), before)
+            target, link = base / "target", base / "link"
+            target.mkdir()
+            if os.name == "nt":
+                import _winapi
+                _winapi.CreateJunction(str(target), str(link))
+            else:
+                link.symlink_to(target, target_is_directory=True)
+            result = invoke("init", "--workspace", link / "new")
+            self.assertEqual(result.returncode, 3)
+            self.assertEqual(json.loads(result.stderr)["error"], "linked_destination")
+            self.assertEqual(list(target.iterdir()), [])
+
+    def test_incompatible_flags_and_unknown_commands_have_no_effect_or_input_echo(self):
+        with tempfile.TemporaryDirectory(prefix="receipt-lab-secret-") as scratch:
+            output = Path(scratch) / "new"
+            for extra in (("--network",), ("--work", "private-value"),
+                          ("--seed", "42"), ("--output", "private-value")):
+                result = invoke("init", "--workspace", output, *extra)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertEqual(json.loads(result.stderr), {"error": "invalid_arguments"})
+                self.assertEqual(result.stdout, "")
+                self.assertFalse(output.exists())
+            result = invoke("private-receipt-text", "--workspace", output)
+            self.assertEqual(result.returncode, 2)
+            self.assertNotIn("private-receipt-text", result.stderr)
+
+    def test_interrupted_commit_remains_incomplete_and_preserves_existing_workspace(self):
+        from receipt_lab.workspace import initialize
+        with tempfile.TemporaryDirectory(prefix="receipt-lab-test-") as scratch:
+            base = Path(scratch)
+            initialize(base / "good")
+            before = snapshot(base / "good")
+            with patch("os.link", side_effect=OSError("private-value")):
+                with self.assertRaises(OSError):
+                    initialize(base / "interrupted")
+            self.assertEqual(snapshot(base / "good"), before)
+            self.assertTrue((base / "interrupted" / ".incomplete").is_file())
+            self.assertFalse((base / "interrupted" / "workspace.json").exists())
+            failed = invoke("init", "--workspace", base / "interrupted")
+            self.assertEqual(failed.returncode, 3)
+
+    def test_init_help_remains_available_and_new_audit_flags_do_not_apply_to_init(self):
+        help_result = invoke("init", "--help")
+        self.assertEqual(help_result.returncode, 0)
+        self.assertIn("--workspace", help_result.stdout)
+        self.assertNotIn("--registry", help_result.stdout)
+        with tempfile.TemporaryDirectory(prefix="receipt-lab-test-") as scratch:
+            root = Path(scratch) / "new"
+            result = invoke("init", "--workspace", root, "--registry", "private-value")
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(list(Path(scratch).iterdir()), [])
+
+    def test_init_declares_limits_and_rejects_overwrite_without_changing_bytes(self):
+        with tempfile.TemporaryDirectory(prefix="receipt-lab-test-") as scratch:
+            workspace = Path(scratch) / "v1"
+            first = invoke("init", "--workspace", workspace)
+            self.assertEqual(first.returncode, 0, first.stderr)
+            self.assertEqual(first.stderr, "")
+            self.assertEqual(json.loads(first.stdout)["status"], "initialized")
+            manifest = json.loads((workspace / "workspace.json").read_bytes())
+            self.assertEqual(manifest["schema_version"], "receipt-lab-workspace.v1")
+            self.assertEqual(manifest["policy"]["seed"], 42)
+            self.assertEqual(manifest["policy"]["source_max_bytes"], 52428800)
+            self.assertEqual(manifest["policy"]["invocation_max_bytes"], 209715200)
+            before = snapshot(workspace)
+            second = invoke("init", "--workspace", workspace)
+            self.assertEqual(second.returncode, 3)
+            self.assertEqual(json.loads(second.stderr)["error"], "destination_exists")
+            self.assertEqual(second.stdout, "")
+            self.assertNotIn(scratch, second.stderr)
+            self.assertEqual(snapshot(workspace), before)
+
+
+if __name__ == "__main__":
+    unittest.main()
