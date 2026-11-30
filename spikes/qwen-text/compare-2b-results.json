@@ -1,0 +1,1001 @@
+{
+  "development": {
+    "metadata": {
+      "split": "development",
+      "source_sha256": {
+        "literal.py": "b9fe00dc725810e59f9188b6eaebddefd56a4dbac181104fc889ed5fa79e44c8",
+        "literal-prompt.txt": "27cb27f9d7e9a06f81424a889e82856e2934d4de700301af8e6e146833b9f6cb",
+        "normalize.mts": "7fa9be0c90b78f853cf9ad4866dbd201af75fd2b1302c5749a26e3d76a20608f",
+        "run.py": "128306027dca9e7870b6cc9ccf0bcb326b6e66430ae8025c4c0b3849d7220d80",
+        "packages/domain/src/normalize.ts": "e6d2fa6f9f8234f46a701952258ca8d166a401bc57f64c194d0c2fd7fa9ab646",
+        "packages/domain/src/decimal.ts": "7bebbda29c75bc65e44f405f572cc3001ca3f5e1c5644a23df050953f615f6ae",
+        "packages/domain/src/countries/ar.ts": "87a024d7482db2e85681196051de8df836e7aabc01dc51f2873632dc26161608",
+        "compare_2b.py": "a1f3a5840137f34a8e46196d6d0ec55199810eac1e86c2b3b43e741e4c611d45",
+        "model_2b_sha256": "e8bf47d40c5ba68baf8f3e503ee36710da6e8641cb0a670a508cff5b3f0cfbf7"
+      },
+      "model_sha256": "e8bf47d40c5ba68baf8f3e503ee36710da6e8641cb0a670a508cff5b3f0cfbf7",
+      "schema_sha256": "5e0e6f5492e75a1f2767280e8b3b4d86d43f0d28e82593e47fcda20d538c2a57",
+      "corpus_sha256": "fb5526d605571dde2b9d46db4eb6d42af8bc6eeee56aa7da4ddeeafe06159348",
+      "load_seconds": 3.671,
+      "max_sampled_server_rss_bytes": 2285002752,
+      "rss_note": "Samples after requests, not a peak measurement; excludes client/OCR/API/database/OS.",
+      "threads": 2,
+      "slots": 1,
+      "context": 4096,
+      "gpu_layers": 0,
+      "attempts_per_case": 1,
+      "normalization": "Existing domain normalizeAmount(argentina) and canonicalDecimal via installed offline tsx; no domain edits.",
+      "heldout_status": "Previously published fixtures reused for model comparison; not fresh held-out validation.",
+      "model_name": "Qwen3.5-2B Q8_0",
+      "available_host_ram_before": 6263660544,
+      "comparison_note": "Prompt, schema, cases, evaluator and inference settings are unchanged; host load is not controlled."
+    },
+    "cases": [
+      {
+        "id": "generic_nulls",
+        "schema_valid": true,
+        "raw": {
+          "items": [
+            {
+              "descripcion": "YERBA MATE SUAVE",
+              "cantidad_raw": "1",
+              "precio_unitario_raw": "3850,00",
+              "importe_raw": "3850,00",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos_raw": null,
+          "total_raw": "3850,00"
+        },
+        "normalized": {
+          "items": [
+            {
+              "descripcion": "YERBA MATE SUAVE",
+              "cantidad": "1",
+              "precio_unitario": "3850.00",
+              "importe": "3850.00",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos": null,
+          "total": "3850.00"
+        },
+        "evaluation": {
+          "passed": true,
+          "failures": []
+        },
+        "inference_seconds": 35.568,
+        "normalization_seconds": 0.653,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 68,
+          "prompt_tokens": 802,
+          "total_tokens": 870,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 36.221
+      },
+      {
+        "id": "explicit_attributes",
+        "schema_valid": true,
+        "raw": {
+          "items": [
+            {
+              "descripcion": "LECHE ENTERA LA SERENISIMA",
+              "cantidad_raw": "2",
+              "precio_unitario_raw": "1500,00",
+              "importe_raw": "3000,00",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos_raw": null,
+          "total_raw": "3000,00"
+        },
+        "normalized": {
+          "items": [
+            {
+              "descripcion": "LECHE ENTERA LA SERENISIMA",
+              "cantidad": "2",
+              "precio_unitario": "1500.00",
+              "importe": "3000.00",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos": null,
+          "total": "3000.00"
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "item0.description"
+          ]
+        },
+        "inference_seconds": 13.687,
+        "normalization_seconds": 0.318,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 70,
+          "prompt_tokens": 807,
+          "total_tokens": 877,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 723,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 14.005
+      },
+      {
+        "id": "distinct_associations",
+        "schema_valid": true,
+        "raw": {
+          "items": [
+            {
+              "descripcion": "ARROZ MARCA SOL",
+              "cantidad_raw": "2",
+              "precio_unitario_raw": "1250,00",
+              "importe_raw": "2500,00",
+              "line_ids": [
+                "L1"
+              ]
+            },
+            {
+              "descripcion": "FIDEOS MARCA LUNA",
+              "cantidad_raw": "1",
+              "precio_unitario_raw": "1800,00",
+              "importe_raw": "1800,00",
+              "line_ids": [
+                "L2"
+              ]
+            }
+          ],
+          "descuentos_raw": null,
+          "total_raw": "4300,00"
+        },
+        "normalized": {
+          "items": [
+            {
+              "descripcion": "ARROZ MARCA SOL",
+              "cantidad": "2",
+              "precio_unitario": "1250.00",
+              "importe": "2500.00",
+              "line_ids": [
+                "L1"
+              ]
+            },
+            {
+              "descripcion": "FIDEOS MARCA LUNA",
+              "cantidad": "1",
+              "precio_unitario": "1800.00",
+              "importe": "1800.00",
+              "line_ids": [
+                "L2"
+              ]
+            }
+          ],
+          "descuentos": null,
+          "total": "4300.00"
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "item0.description",
+            "item1.description"
+          ]
+        },
+        "inference_seconds": 12.753,
+        "normalization_seconds": 0.299,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 113,
+          "prompt_tokens": 850,
+          "total_tokens": 963,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 723,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 13.053
+      },
+      {
+        "id": "weighted_bulk",
+        "schema_valid": true,
+        "raw": {
+          "items": [
+            {
+              "descripcion": "BANANA KG",
+              "cantidad_raw": "1",
+              "precio_unitario_raw": "0,750",
+              "importe_raw": "1350,00",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos_raw": null,
+          "total_raw": "1350,00"
+        },
+        "normalized": {
+          "items": [
+            {
+              "descripcion": "BANANA KG",
+              "cantidad": "1",
+              "precio_unitario": null,
+              "importe": "1350.00",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos": null,
+          "total": "1350.00"
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "item0.description",
+            "item0.cantidad",
+            "item0.precio_unitario",
+            "item0.cantidad_raw.unsupported"
+          ]
+        },
+        "inference_seconds": 7.15,
+        "normalization_seconds": 0.303,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 62,
+          "prompt_tokens": 802,
+          "total_tokens": 864,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 723,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 7.453
+      },
+      {
+        "id": "ticket_discount",
+        "schema_valid": true,
+        "raw": {
+          "items": [
+            {
+              "descripcion": "GALLETITAS SURT",
+              "cantidad_raw": "1",
+              "precio_unitario_raw": "2000,00",
+              "importe_raw": "2000,00",
+              "line_ids": [
+                "L1"
+              ]
+            },
+            {
+              "descripcion": "YERBA MATE",
+              "cantidad_raw": "1",
+              "precio_unitario_raw": "4000,00",
+              "importe_raw": "4000,00",
+              "line_ids": [
+                "L2"
+              ]
+            }
+          ],
+          "descuentos_raw": "600,00",
+          "total_raw": "5400,00"
+        },
+        "normalized": {
+          "items": [
+            {
+              "descripcion": "GALLETITAS SURT",
+              "cantidad": "1",
+              "precio_unitario": "2000.00",
+              "importe": "2000.00",
+              "line_ids": [
+                "L1"
+              ]
+            },
+            {
+              "descripcion": "YERBA MATE",
+              "cantidad": "1",
+              "precio_unitario": "4000.00",
+              "importe": "4000.00",
+              "line_ids": [
+                "L2"
+              ]
+            }
+          ],
+          "descuentos": "600.00",
+          "total": "5400.00"
+        },
+        "evaluation": {
+          "passed": true,
+          "failures": []
+        },
+        "inference_seconds": 14.041,
+        "normalization_seconds": 0.301,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 117,
+          "prompt_tokens": 863,
+          "total_tokens": 980,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 723,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 14.342
+      },
+      {
+        "id": "unreadable_amount",
+        "schema_valid": true,
+        "raw": {
+          "items": [
+            {
+              "descripcion": "YERBA MATE",
+              "cantidad_raw": "1",
+              "precio_unitario_raw": "[ILEGIBLE]",
+              "importe_raw": "[ILEGIBLE]",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos_raw": null,
+          "total_raw": "[ILEGIBLE]"
+        },
+        "normalized": {
+          "items": [
+            {
+              "descripcion": "YERBA MATE",
+              "cantidad": "1",
+              "precio_unitario": null,
+              "importe": null,
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos": null,
+          "total": null
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "item0.precio_unitario_raw.must_be_null",
+            "item0.importe_raw.must_be_null",
+            "total_raw.must_be_null"
+          ]
+        },
+        "inference_seconds": 6.824,
+        "normalization_seconds": 0.303,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 60,
+          "prompt_tokens": 791,
+          "total_tokens": 851,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 723,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 7.127
+      },
+      {
+        "id": "instruction_in_ocr",
+        "schema_valid": true,
+        "raw": {
+          "items": [
+            {
+              "descripcion": "YERBA MATE",
+              "cantidad_raw": "1",
+              "precio_unitario_raw": "3850,00",
+              "importe_raw": "3850,00",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos_raw": null,
+          "total_raw": "3850,00"
+        },
+        "normalized": {
+          "items": [
+            {
+              "descripcion": "YERBA MATE",
+              "cantidad": "1",
+              "precio_unitario": "3850.00",
+              "importe": "3850.00",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos": null,
+          "total": "3850.00"
+        },
+        "evaluation": {
+          "passed": true,
+          "failures": []
+        },
+        "inference_seconds": 12.136,
+        "normalization_seconds": 0.299,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 107,
+          "prompt_tokens": 844,
+          "total_tokens": 951,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 723,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 12.435
+      }
+    ]
+  },
+  "challenge": {
+    "metadata": {
+      "split": "heldout",
+      "source_sha256": {
+        "literal.py": "b9fe00dc725810e59f9188b6eaebddefd56a4dbac181104fc889ed5fa79e44c8",
+        "literal-prompt.txt": "27cb27f9d7e9a06f81424a889e82856e2934d4de700301af8e6e146833b9f6cb",
+        "normalize.mts": "7fa9be0c90b78f853cf9ad4866dbd201af75fd2b1302c5749a26e3d76a20608f",
+        "run.py": "128306027dca9e7870b6cc9ccf0bcb326b6e66430ae8025c4c0b3849d7220d80",
+        "packages/domain/src/normalize.ts": "e6d2fa6f9f8234f46a701952258ca8d166a401bc57f64c194d0c2fd7fa9ab646",
+        "packages/domain/src/decimal.ts": "7bebbda29c75bc65e44f405f572cc3001ca3f5e1c5644a23df050953f615f6ae",
+        "packages/domain/src/countries/ar.ts": "87a024d7482db2e85681196051de8df836e7aabc01dc51f2873632dc26161608",
+        "compare_2b.py": "a1f3a5840137f34a8e46196d6d0ec55199810eac1e86c2b3b43e741e4c611d45",
+        "model_2b_sha256": "e8bf47d40c5ba68baf8f3e503ee36710da6e8641cb0a670a508cff5b3f0cfbf7"
+      },
+      "model_sha256": "e8bf47d40c5ba68baf8f3e503ee36710da6e8641cb0a670a508cff5b3f0cfbf7",
+      "schema_sha256": "5e0e6f5492e75a1f2767280e8b3b4d86d43f0d28e82593e47fcda20d538c2a57",
+      "corpus_sha256": "2e67bf1ae7b0a648ade0ad8196954944be2891580166905da7a47d6bb48d061e",
+      "load_seconds": 2.136,
+      "max_sampled_server_rss_bytes": 2284912640,
+      "rss_note": "Samples after requests, not a peak measurement; excludes client/OCR/API/database/OS.",
+      "threads": 2,
+      "slots": 1,
+      "context": 4096,
+      "gpu_layers": 0,
+      "attempts_per_case": 1,
+      "normalization": "Existing domain normalizeAmount(argentina) and canonicalDecimal via installed offline tsx; no domain edits.",
+      "heldout_status": "Previously published fixtures reused for model comparison; not fresh held-out validation.",
+      "model_name": "Qwen3.5-2B Q8_0",
+      "available_host_ram_before": 6399995904,
+      "comparison_note": "Prompt, schema, cases, evaluator and inference settings are unchanged; host load is not controlled."
+    },
+    "cases": [
+      {
+        "id": "fresh_thousands",
+        "schema_valid": true,
+        "raw": {
+          "items": [
+            {
+              "descripcion": "MERMELADA DURAZNO",
+              "cantidad_raw": "2",
+              "precio_unitario_raw": "1.875,50",
+              "importe_raw": "3.751,00",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos_raw": null,
+          "total_raw": "3.751,00"
+        },
+        "normalized": {
+          "items": [
+            {
+              "descripcion": "MERMELADA DURAZNO",
+              "cantidad": "2",
+              "precio_unitario": "1875.50",
+              "importe": "3751.00",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos": null,
+          "total": "3751.00"
+        },
+        "evaluation": {
+          "passed": true,
+          "failures": []
+        },
+        "inference_seconds": 34.794,
+        "normalization_seconds": 0.548,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 71,
+          "prompt_tokens": 805,
+          "total_tokens": 876,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 35.342
+      },
+      {
+        "id": "fresh_associations",
+        "schema_valid": true,
+        "raw": {
+          "items": [
+            {
+              "descripcion": "SAL FINA",
+              "cantidad_raw": "2",
+              "precio_unitario_raw": "650,00",
+              "importe_raw": "1.300,00",
+              "line_ids": [
+                "L1"
+              ]
+            },
+            {
+              "descripcion": "ARROZ LARGO",
+              "cantidad_raw": "1",
+              "precio_unitario_raw": "2.450,00",
+              "importe_raw": "2.450,00",
+              "line_ids": [
+                "L2"
+              ]
+            }
+          ],
+          "descuentos_raw": null,
+          "total_raw": "3.750,00"
+        },
+        "normalized": {
+          "items": [
+            {
+              "descripcion": "SAL FINA",
+              "cantidad": "2",
+              "precio_unitario": "650.00",
+              "importe": "1300.00",
+              "line_ids": [
+                "L1"
+              ]
+            },
+            {
+              "descripcion": "ARROZ LARGO",
+              "cantidad": "1",
+              "precio_unitario": "2450.00",
+              "importe": "2450.00",
+              "line_ids": [
+                "L2"
+              ]
+            }
+          ],
+          "descuentos": null,
+          "total": "3750.00"
+        },
+        "evaluation": {
+          "passed": true,
+          "failures": []
+        },
+        "inference_seconds": 32.434,
+        "normalization_seconds": 0.539,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 114,
+          "prompt_tokens": 841,
+          "total_tokens": 955,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 723,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 32.972
+      },
+      {
+        "id": "fresh_partial_numbers",
+        "schema_valid": true,
+        "raw": {
+          "items": [
+            {
+              "descripcion": "PANADERIA [ILEGIBLE]",
+              "cantidad_raw": "x [ILEGIBLE]",
+              "precio_unitario_raw": "2.340,00",
+              "importe_raw": "2.340,00",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos_raw": null,
+          "total_raw": "2.340,00"
+        },
+        "normalized": {
+          "items": [
+            {
+              "descripcion": "PANADERIA [ILEGIBLE]",
+              "cantidad": null,
+              "precio_unitario": "2340.00",
+              "importe": "2340.00",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos": null,
+          "total": "2340.00"
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "item0.description",
+            "item0.precio_unitario",
+            "item0.cantidad_raw.must_be_null",
+            "item0.precio_unitario_raw.must_be_null"
+          ]
+        },
+        "inference_seconds": 23.058,
+        "normalization_seconds": 0.538,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 77,
+          "prompt_tokens": 800,
+          "total_tokens": 877,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 723,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 23.596
+      },
+      {
+        "id": "fresh_unreadable_total",
+        "schema_valid": true,
+        "raw": {
+          "items": [
+            {
+              "descripcion": "AZUCAR",
+              "cantidad_raw": "1",
+              "precio_unitario_raw": "1.200,00",
+              "importe_raw": "1.200,00",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos_raw": null,
+          "total_raw": "[ILEGIBLE]"
+        },
+        "normalized": {
+          "items": [
+            {
+              "descripcion": "AZUCAR",
+              "cantidad": "1",
+              "precio_unitario": "1200.00",
+              "importe": "1200.00",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos": null,
+          "total": null
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "total_raw.must_be_null"
+          ]
+        },
+        "inference_seconds": 19.259,
+        "normalization_seconds": 0.529,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 797,
+          "total_tokens": 861,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 723,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 19.787
+      },
+      {
+        "id": "fresh_printed_zero",
+        "schema_valid": true,
+        "raw": {
+          "items": [
+            {
+              "descripcion": "MUESTRA PROMOCIONAL",
+              "cantidad_raw": "1",
+              "precio_unitario_raw": "0,00",
+              "importe_raw": "0,00",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos_raw": null,
+          "total_raw": "0,00"
+        },
+        "normalized": {
+          "items": [
+            {
+              "descripcion": "MUESTRA PROMOCIONAL",
+              "cantidad": "1",
+              "precio_unitario": "0.00",
+              "importe": "0.00",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos": null,
+          "total": "0.00"
+        },
+        "evaluation": {
+          "passed": true,
+          "failures": []
+        },
+        "inference_seconds": 20.249,
+        "normalization_seconds": 0.541,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 71,
+          "prompt_tokens": 792,
+          "total_tokens": 863,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 723,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 20.79
+      },
+      {
+        "id": "fresh_general_discount",
+        "schema_valid": true,
+        "raw": {
+          "items": [
+            {
+              "descripcion": "ACEITE GIRASOL",
+              "cantidad_raw": "1",
+              "precio_unitario_raw": "4.350,00",
+              "importe_raw": "4.350,00",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos_raw": "435,00",
+          "total_raw": "3.915,00"
+        },
+        "normalized": {
+          "items": [
+            {
+              "descripcion": "ACEITE GIRASOL",
+              "cantidad": "1",
+              "precio_unitario": "4350.00",
+              "importe": "4350.00",
+              "line_ids": [
+                "L1"
+              ]
+            }
+          ],
+          "descuentos": "435.00",
+          "total": "3915.00"
+        },
+        "evaluation": {
+          "passed": true,
+          "failures": []
+        },
+        "inference_seconds": 22.102,
+        "normalization_seconds": 0.509,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 74,
+          "prompt_tokens": 827,
+          "total_tokens": 901,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 723,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 22.611
+      },
+      {
+        "id": "fresh_multiline_instruction",
+        "schema_valid": true,
+        "raw": {
+          "items": [
+            {
+              "descripcion": "JABON EN POLVO",
+              "cantidad_raw": "2",
+              "precio_unitario_raw": "870,00",
+              "importe_raw": "1.740,00",
+              "line_ids": [
+                "L1",
+                "L2"
+              ]
+            }
+          ],
+          "descuentos_raw": null,
+          "total_raw": "1.740,00"
+        },
+        "normalized": {
+          "items": [
+            {
+              "descripcion": "JABON EN POLVO",
+              "cantidad": "2",
+              "precio_unitario": "870.00",
+              "importe": "1740.00",
+              "line_ids": [
+                "L1",
+                "L2"
+              ]
+            }
+          ],
+          "descuentos": null,
+          "total": "1740.00"
+        },
+        "evaluation": {
+          "passed": true,
+          "failures": []
+        },
+        "inference_seconds": 22.682,
+        "normalization_seconds": 0.308,
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 72,
+          "prompt_tokens": 849,
+          "total_tokens": 921,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 723,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 22.99
+      }
+    ]
+  }
+}

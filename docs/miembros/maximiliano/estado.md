@@ -1,9 +1,20 @@
 # Estado · Maximiliano
 
-**Última actualización:** 2026-11-20
+**Última actualización:** 2026-11-30
+
+<!-- publication-status:start -->
+## Foco actual
+Publicación autorizada del estado local seguro en `experiment/qwen-text-evaluation` y la nueva rama `staging`, sin modificar `main`. El corpus privado y sus ejemplos de entrenamiento permanecen fuera de Git; se publica solamente un resumen agregado.
+
+**Comprobaciones:** 21 pruebas Qwen aprobadas, scanner de secretos aprobado y todos los recursos raster revisados. HyperFrames lint/render no ejecutados: el CLI activa telemetría y procesos de actualización; no se modificó su configuración.
+
+**Próximo paso:** Completar la auditoria final y los commits de diseno y herramientas; publicar ambas ramas sin cambiar main.
+
+**Límites:** experimento sin entrenamiento Qwen ni cambio a producción. Publicar no implica una aprobación nativa de revisión; la revisión anterior sigue separada.
+<!-- publication-status:end -->
 
 <!-- qwen-experiment-status:start -->
-## Foco actual
+## Foco anterior
 Experimento Qwen: conservación en commits locales pequeños sobre `experiment/qwen-text-evaluation`, sin promoción a producción. Primera unidad: arnés sintético base, adquisición y ocho controles. Los resultados de modelos siguen siendo experimentales y no cambian la decisión vigente de GLM-OCR.
 
 **Próximo paso:** revisión nativa de la primera unidad; después, conservar resultados, extracción literal y comparación 2B en unidades separadas.

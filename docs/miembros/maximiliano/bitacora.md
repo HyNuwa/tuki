@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-11-30 - test(domain): preserve Qwen receipt extraction experiments
+
+**Qué hice:** Conserve los experimentos existentes y sus resultados sinteticos, con 21 pruebas aprobadas. Agregue un resumen agregado del piloto privado, sin copiar tickets ni ejemplos. No se ejecuto entrenamiento.
+
+**Archivos clave:** spikes/qwen-text/, odd/tasks/publish-local-progress.md
+
+**Próximo paso:** Completar la auditoria final y los commits de diseno y herramientas; publicar ambas ramas sin cambiar main.
+
 Una entrada por commit que toca código, la más nueva arriba.
 
 ## 2026-11-20 · test(domain): add isolated Qwen receipt experiment harness

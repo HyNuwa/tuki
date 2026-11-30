@@ -1,0 +1,12 @@
+{
+  "source_sha256": {
+    "literal.py": "b9fe00dc725810e59f9188b6eaebddefd56a4dbac181104fc889ed5fa79e44c8",
+    "literal-prompt.txt": "27cb27f9d7e9a06f81424a889e82856e2934d4de700301af8e6e146833b9f6cb",
+    "normalize.mts": "7fa9be0c90b78f853cf9ad4866dbd201af75fd2b1302c5749a26e3d76a20608f",
+    "run.py": "128306027dca9e7870b6cc9ccf0bcb326b6e66430ae8025c4c0b3849d7220d80",
+    "packages/domain/src/normalize.ts": "e6d2fa6f9f8234f46a701952258ca8d166a401bc57f64c194d0c2fd7fa9ab646",
+    "packages/domain/src/decimal.ts": "7bebbda29c75bc65e44f405f572cc3001ca3f5e1c5644a23df050953f615f6ae",
+    "packages/domain/src/countries/ar.ts": "87a024d7482db2e85681196051de8df836e7aabc01dc51f2873632dc26161608"
+  },
+  "schema_sha256": "5e0e6f5492e75a1f2767280e8b3b4d86d43f0d28e82593e47fcda20d538c2a57"
+}

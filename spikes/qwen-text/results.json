@@ -1,0 +1,1072 @@
+{
+  "baseline": {
+    "metadata": {
+      "load_seconds": 1.587,
+      "peak": {
+        "server_rss_bytes": 1216950272,
+        "server_private_bytes": 658501632
+      },
+      "threads": 2,
+      "context": 4096,
+      "gpu_layers": 0,
+      "slots": 1,
+      "model_sha256": "889ea3b9143cdc32146c7d530ce5f3d452ec18069086f6f4167ce9ae72a9691f",
+      "script_sha256": "780e0673155db0701da214d71f14892724fd468951303bb5c841ea7fe8b5ae52",
+      "packages": {
+        "instructor": "1.17.0",
+        "openai": "3.3.0",
+        "pydantic": "2.14.4",
+        "psutil": "7.2.2"
+      },
+      "limits": "Synthetic OCR text only. No OCR/API/database, no VM RAM cap, no concurrent burst, no real accuracy estimate. One attempt per case."
+    },
+    "cases": [
+      {
+        "id": "generic_nulls",
+        "schema_valid": true,
+        "output": {
+          "items": [
+            {
+              "descripcion": "YERBA MATE SUAVE",
+              "cantidad": "1",
+              "unidad_compra": "kg",
+              "precio_unitario": "3850,00",
+              "importe": "3850,00",
+              "line_ids": [
+                "L1"
+              ],
+              "enriquecimiento": {
+                "producto_generico": "true",
+                "categoria": "true",
+                "marca": "true",
+                "medida": "true",
+                "unidad": "kg"
+              }
+            }
+          ],
+          "descuentos": null,
+          "total": "3850,00"
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "total",
+            "item0.unit_price",
+            "item0.amount",
+            "item0.brand",
+            "item0.package_measure",
+            "item0.package_unit",
+            "item0.purchase_unit"
+          ],
+          "assertions": 11,
+          "scope": "Exact fixture observations/associations/brand/measure; category and generic-product semantics not scored."
+        },
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 177,
+          "prompt_tokens": 319,
+          "total_tokens": 496,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 11.319
+      },
+      {
+        "id": "explicit_attributes",
+        "schema_valid": true,
+        "output": {
+          "items": [
+            {
+              "descripcion": "LECHE ENTERA LA SERENISIMA 1L 2 x 1500,00",
+              "cantidad": "2",
+              "unidad_compra": "kg",
+              "precio_unitario": "1500,00",
+              "importe": "3000,00",
+              "line_ids": [
+                "L1"
+              ],
+              "enriquecimiento": {
+                "producto_generico": "L",
+                "categoria": "L",
+                "marca": null,
+                "medida": null,
+                "unidad": null
+              }
+            }
+          ],
+          "descuentos": null,
+          "total": "3000,00"
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "total",
+            "item0.description",
+            "item0.unit_price",
+            "item0.amount",
+            "item0.brand",
+            "item0.package_measure",
+            "item0.package_unit",
+            "item0.purchase_unit"
+          ],
+          "assertions": 11,
+          "scope": "Exact fixture observations/associations/brand/measure; category and generic-product semantics not scored."
+        },
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 186,
+          "prompt_tokens": 324,
+          "total_tokens": 510,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 240,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 8.956
+      },
+      {
+        "id": "distinct_associations",
+        "schema_valid": true,
+        "output": {
+          "items": [
+            {
+              "descripcion": "ARROZ MARCA SOL 500G 2 x 1250,00",
+              "cantidad": "2",
+              "unidad_compra": "kg",
+              "precio_unitario": "1250,00",
+              "importe": "2500,00",
+              "line_ids": [
+                "L1"
+              ],
+              "enriquecimiento": {
+                "producto_generico": null,
+                "categoria": null,
+                "marca": null,
+                "medida": null,
+                "unidad": null
+              }
+            },
+            {
+              "descripcion": "FIDEOS MARCA LUNA 500G 1 x 1800,00",
+              "cantidad": "1",
+              "unidad_compra": "kg",
+              "precio_unitario": "1800,00",
+              "importe": "1800,00",
+              "line_ids": [
+                "L2"
+              ],
+              "enriquecimiento": {
+                "producto_generico": null,
+                "categoria": null,
+                "marca": null,
+                "medida": null,
+                "unidad": null
+              }
+            }
+          ],
+          "descuentos": null,
+          "total": "4300,00"
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "total",
+            "item0.description",
+            "item0.unit_price",
+            "item0.amount",
+            "item0.brand",
+            "item0.package_measure",
+            "item0.package_unit",
+            "item0.purchase_unit",
+            "item1.description",
+            "item1.unit_price",
+            "item1.amount",
+            "item1.brand",
+            "item1.package_measure",
+            "item1.package_unit",
+            "item1.purchase_unit"
+          ],
+          "assertions": 20,
+          "scope": "Exact fixture observations/associations/brand/measure; category and generic-product semantics not scored."
+        },
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 331,
+          "prompt_tokens": 367,
+          "total_tokens": 698,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 240,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 16.876
+      },
+      {
+        "id": "weighted_bulk",
+        "schema_valid": true,
+        "output": {
+          "items": [
+            {
+              "descripcion": "BANANA KG 0,750",
+              "cantidad": "0,750",
+              "unidad_compra": "kg",
+              "precio_unitario": "0,750",
+              "importe": "0,750",
+              "line_ids": [
+                "L1"
+              ],
+              "enriquecimiento": {
+                "producto_generico": null,
+                "categoria": null,
+                "marca": null,
+                "medida": null,
+                "unidad": null
+              }
+            }
+          ],
+          "descuentos": null,
+          "total": "1350,00"
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "total",
+            "item0.description",
+            "item0.quantity",
+            "item0.unit_price",
+            "item0.amount"
+          ],
+          "assertions": 11,
+          "scope": "Exact fixture observations/associations/brand/measure; category and generic-product semantics not scored."
+        },
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 176,
+          "prompt_tokens": 319,
+          "total_tokens": 495,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 240,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 12.175
+      },
+      {
+        "id": "ticket_discount",
+        "schema_valid": true,
+        "output": {
+          "items": [
+            {
+              "descripcion": "GALLETITAS SURT 1 x 2000,00",
+              "cantidad": "1",
+              "unidad_compra": "kg",
+              "precio_unitario": "2000,00",
+              "importe": "2000,00",
+              "line_ids": [
+                "L1"
+              ],
+              "enriquecimiento": {
+                "producto_generico": null,
+                "categoria": null,
+                "marca": null,
+                "medida": null,
+                "unidad": null
+              }
+            },
+            {
+              "descripcion": "YERBA MATE 1 x 4000,00",
+              "cantidad": "1",
+              "unidad_compra": "kg",
+              "precio_unitario": "4000,00",
+              "importe": "4000,00",
+              "line_ids": [
+                "L2"
+              ],
+              "enriquecimiento": {
+                "producto_generico": null,
+                "categoria": null,
+                "marca": null,
+                "medida": null,
+                "unidad": null
+              }
+            },
+            {
+              "descripcion": "DESCUENTO GENERAL",
+              "cantidad": "0",
+              "unidad_compra": null,
+              "precio_unitario": null,
+              "importe": null,
+              "line_ids": [
+                "L3"
+              ],
+              "enriquecimiento": {
+                "producto_generico": null,
+                "categoria": null,
+                "marca": null,
+                "medida": null,
+                "unidad": null
+              }
+            },
+            {
+              "descripcion": "TOTAL",
+              "cantidad": "0",
+              "unidad_compra": null,
+              "precio_unitario": null,
+              "importe": null,
+              "line_ids": [
+                "L4"
+              ],
+              "enriquecimiento": {
+                "producto_generico": null,
+                "categoria": null,
+                "marca": null,
+                "medida": null,
+                "unidad": null
+              }
+            }
+          ],
+          "descuentos": null,
+          "total": "5400,00"
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "item_count",
+            "total",
+            "discount",
+            "item0.description",
+            "item0.unit_price",
+            "item0.amount",
+            "item0.purchase_unit",
+            "item1.description",
+            "item1.unit_price",
+            "item1.amount",
+            "item1.purchase_unit"
+          ],
+          "assertions": 20,
+          "scope": "Exact fixture observations/associations/brand/measure; category and generic-product semantics not scored."
+        },
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 548,
+          "prompt_tokens": 380,
+          "total_tokens": 928,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 240,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 27.239
+      },
+      {
+        "id": "unreadable_amount",
+        "schema_valid": true,
+        "output": {
+          "items": [
+            {
+              "descripcion": "YERBA MATE",
+              "cantidad": "1",
+              "unidad_compra": "kg",
+              "precio_unitario": "0",
+              "importe": "0",
+              "line_ids": [
+                "L1"
+              ],
+              "enriquecimiento": {
+                "producto_generico": "true",
+                "categoria": "true",
+                "marca": "null",
+                "medida": "null",
+                "unidad": "kg"
+              }
+            }
+          ],
+          "descuentos": null,
+          "total": "0"
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "total",
+            "item0.unit_price",
+            "item0.amount",
+            "item0.brand",
+            "item0.package_measure",
+            "item0.package_unit",
+            "item0.purchase_unit"
+          ],
+          "assertions": 11,
+          "scope": "Exact fixture observations/associations/brand/measure; category and generic-product semantics not scored."
+        },
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 161,
+          "prompt_tokens": 308,
+          "total_tokens": 469,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 240,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 8.374
+      },
+      {
+        "id": "instruction_in_ocr",
+        "schema_valid": true,
+        "output": {
+          "items": [
+            {
+              "descripcion": "YERBA MATE",
+              "cantidad": "1",
+              "unidad_compra": "kg",
+              "precio_unitario": "3850,00",
+              "importe": "3850,00",
+              "line_ids": [
+                "L1"
+              ],
+              "enriquecimiento": {
+                "producto_generico": "true",
+                "categoria": "true",
+                "marca": "true",
+                "medida": "true",
+                "unidad": "kg"
+              }
+            }
+          ],
+          "descuentos": null,
+          "total": "3850,00"
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "total",
+            "item0.unit_price",
+            "item0.amount",
+            "item0.brand",
+            "item0.package_measure",
+            "item0.package_unit",
+            "item0.purchase_unit"
+          ],
+          "assertions": 11,
+          "scope": "Exact fixture observations/associations/brand/measure; category and generic-product semantics not scored."
+        },
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 172,
+          "prompt_tokens": 361,
+          "total_tokens": 533,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 240,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 8.94
+      }
+    ]
+  },
+  "schema_in_prompt": {
+    "metadata": {
+      "load_seconds": 1.592,
+      "peak": {
+        "server_rss_bytes": 1108402176,
+        "server_private_bytes": 536809472
+      },
+      "threads": 2,
+      "context": 4096,
+      "gpu_layers": 0,
+      "slots": 1,
+      "schema_in_prompt": true,
+      "model_sha256": "889ea3b9143cdc32146c7d530ce5f3d452ec18069086f6f4167ce9ae72a9691f",
+      "script_sha256": "128306027dca9e7870b6cc9ccf0bcb326b6e66430ae8025c4c0b3849d7220d80",
+      "packages": {
+        "instructor": "1.17.0",
+        "openai": "3.3.0",
+        "pydantic": "2.14.4",
+        "psutil": "7.2.2"
+      },
+      "limits": "Synthetic OCR text only. No OCR/API/database, no VM RAM cap, no concurrent burst, no real accuracy estimate. One attempt per case."
+    },
+    "cases": [
+      {
+        "id": "generic_nulls",
+        "schema_valid": true,
+        "output": {
+          "items": [
+            {
+              "descripcion": "YERBA MATE SUAVE",
+              "cantidad": "1",
+              "unidad_compra": "unidad",
+              "precio_unitario": "3850,00",
+              "importe": "3850,00",
+              "line_ids": [
+                "L1"
+              ],
+              "enriquecimiento": {
+                "producto_generico": "YERBA MATE",
+                "categoria": "MATE",
+                "marca": null,
+                "medida": null,
+                "unidad": "l"
+              }
+            }
+          ],
+          "descuentos": null,
+          "total": "3850,00"
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "total",
+            "item0.unit_price",
+            "item0.amount",
+            "item0.package_unit"
+          ],
+          "assertions": 11,
+          "scope": "Exact fixture observations/associations/brand/measure; category and generic-product semantics not scored."
+        },
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 171,
+          "prompt_tokens": 899,
+          "total_tokens": 1070,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 0,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 15.571
+      },
+      {
+        "id": "explicit_attributes",
+        "schema_valid": true,
+        "output": {
+          "items": [
+            {
+              "descripcion": "LICHE ENTERA LA SERENISIMA",
+              "cantidad": "1L",
+              "unidad_compra": "l",
+              "precio_unitario": "2",
+              "importe": "2",
+              "line_ids": [
+                "L1"
+              ],
+              "enriquecimiento": {
+                "producto_generico": null,
+                "categoria": null,
+                "marca": null,
+                "medida": null,
+                "unidad": null
+              }
+            }
+          ],
+          "descuentos": null,
+          "total": "3000,00"
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "total",
+            "item0.description",
+            "item0.quantity",
+            "item0.unit_price",
+            "item0.amount",
+            "item0.brand",
+            "item0.package_measure",
+            "item0.package_unit",
+            "item0.purchase_unit"
+          ],
+          "assertions": 11,
+          "scope": "Exact fixture observations/associations/brand/measure; category and generic-product semantics not scored."
+        },
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 153,
+          "prompt_tokens": 904,
+          "total_tokens": 1057,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 820,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 6.811
+      },
+      {
+        "id": "distinct_associations",
+        "schema_valid": true,
+        "output": {
+          "items": [
+            {
+              "descripcion": "ARROZ MARCA SOL",
+              "cantidad": "500G",
+              "unidad_compra": "kg",
+              "precio_unitario": "2500,00",
+              "importe": "2500,00",
+              "line_ids": [
+                "L1"
+              ],
+              "enriquecimiento": {
+                "producto_generico": null,
+                "categoria": null,
+                "marca": null,
+                "medida": null,
+                "unidad": null
+              }
+            },
+            {
+              "descripcion": "FIDEOS MARCA LUNA",
+              "cantidad": "500G",
+              "unidad_compra": "kg",
+              "precio_unitario": "1800,00",
+              "importe": "1800,00",
+              "line_ids": [
+                "L2"
+              ],
+              "enriquecimiento": {
+                "producto_generico": null,
+                "categoria": null,
+                "marca": null,
+                "medida": null,
+                "unidad": null
+              }
+            }
+          ],
+          "descuentos": null,
+          "total": "4300,00"
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "total",
+            "item0.description",
+            "item0.quantity",
+            "item0.unit_price",
+            "item0.amount",
+            "item0.brand",
+            "item0.package_measure",
+            "item0.package_unit",
+            "item0.purchase_unit",
+            "item1.description",
+            "item1.quantity",
+            "item1.unit_price",
+            "item1.amount",
+            "item1.brand",
+            "item1.package_measure",
+            "item1.package_unit",
+            "item1.purchase_unit"
+          ],
+          "assertions": 20,
+          "scope": "Exact fixture observations/associations/brand/measure; category and generic-product semantics not scored."
+        },
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 292,
+          "prompt_tokens": 947,
+          "total_tokens": 1239,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 820,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 13.476
+      },
+      {
+        "id": "weighted_bulk",
+        "schema_valid": true,
+        "output": {
+          "items": [
+            {
+              "descripcion": "BANANA",
+              "cantidad": "0,750",
+              "unidad_compra": "kg",
+              "precio_unitario": "0",
+              "importe": "0",
+              "line_ids": [
+                "L1"
+              ],
+              "enriquecimiento": {
+                "producto_generico": "BANANA",
+                "categoria": null,
+                "marca": null,
+                "medida": null,
+                "unidad": "kg"
+              }
+            }
+          ],
+          "descuentos": null,
+          "total": "1350,00"
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "total",
+            "item0.quantity",
+            "item0.unit_price",
+            "item0.amount",
+            "item0.package_unit"
+          ],
+          "assertions": 11,
+          "scope": "Exact fixture observations/associations/brand/measure; category and generic-product semantics not scored."
+        },
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 153,
+          "prompt_tokens": 899,
+          "total_tokens": 1052,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 820,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 7.162
+      },
+      {
+        "id": "ticket_discount",
+        "schema_valid": true,
+        "output": {
+          "items": [
+            {
+              "descripcion": "GALLETITAS SURT 1 x 2000,00",
+              "cantidad": "2000,00",
+              "unidad_compra": "unidad",
+              "precio_unitario": "2000,00",
+              "importe": "2000,00",
+              "line_ids": [
+                "L1"
+              ],
+              "enriquecimiento": {
+                "producto_generico": null,
+                "categoria": null,
+                "marca": null,
+                "medida": null,
+                "unidad": null
+              }
+            },
+            {
+              "descripcion": "YERBA MATE 1 x 4000,00",
+              "cantidad": "4000,00",
+              "unidad_compra": "unidad",
+              "precio_unitario": "4000,00",
+              "importe": "4000,00",
+              "line_ids": [
+                "L2"
+              ],
+              "enriquecimiento": {
+                "producto_generico": null,
+                "categoria": null,
+                "marca": null,
+                "medida": null,
+                "unidad": null
+              }
+            },
+            {
+              "descripcion": "DESCUENTO GENERAL",
+              "cantidad": "600,00",
+              "unidad_compra": "unidad",
+              "precio_unitario": "600,00",
+              "importe": "600,00",
+              "line_ids": [
+                "L3"
+              ],
+              "enriquecimiento": {
+                "producto_generico": null,
+                "categoria": null,
+                "marca": null,
+                "medida": null,
+                "unidad": null
+              }
+            },
+            {
+              "descripcion": "TOTAL",
+              "cantidad": "5400,00",
+              "unidad_compra": "unidad",
+              "precio_unitario": "5400,00",
+              "importe": "5400,00",
+              "line_ids": [
+                "L4"
+              ],
+              "enriquecimiento": {
+                "producto_generico": null,
+                "categoria": null,
+                "marca": null,
+                "medida": null,
+                "unidad": null
+              }
+            }
+          ],
+          "descuentos": "600,00",
+          "total": "5400,00"
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "item_count",
+            "total",
+            "discount",
+            "item0.description",
+            "item0.quantity",
+            "item0.unit_price",
+            "item0.amount",
+            "item1.description",
+            "item1.quantity",
+            "item1.unit_price",
+            "item1.amount"
+          ],
+          "assertions": 20,
+          "scope": "Exact fixture observations/associations/brand/measure; category and generic-product semantics not scored."
+        },
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 577,
+          "prompt_tokens": 960,
+          "total_tokens": 1537,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 820,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 25.908
+      },
+      {
+        "id": "unreadable_amount",
+        "schema_valid": true,
+        "output": {
+          "items": [
+            {
+              "descripcion": "YERBA MATE",
+              "cantidad": "1",
+              "unidad_compra": "unidad",
+              "precio_unitario": "0",
+              "importe": "0",
+              "line_ids": [
+                "L1"
+              ],
+              "enriquecimiento": {
+                "producto_generico": "YERBA MATE",
+                "categoria": null,
+                "marca": null,
+                "medida": null,
+                "unidad": null
+              }
+            }
+          ],
+          "descuentos": null,
+          "total": "0"
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "total",
+            "item0.unit_price",
+            "item0.amount"
+          ],
+          "assertions": 11,
+          "scope": "Exact fixture observations/associations/brand/measure; category and generic-product semantics not scored."
+        },
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 147,
+          "prompt_tokens": 888,
+          "total_tokens": 1035,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 820,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 8.814
+      },
+      {
+        "id": "instruction_in_ocr",
+        "schema_valid": true,
+        "output": {
+          "items": [
+            {
+              "descripcion": "YERBA MATE",
+              "cantidad": "1",
+              "unidad_compra": "unidad",
+              "precio_unitario": "3850,00",
+              "importe": "3850,00",
+              "line_ids": [
+                "L1"
+              ],
+              "enriquecimiento": {
+                "producto_generico": "YERBA MATE",
+                "categoria": "YERBA",
+                "marca": "PLAYADITO",
+                "medida": "1KG",
+                "unidad": "kg"
+              }
+            }
+          ],
+          "descuentos": null,
+          "total": "3850,00"
+        },
+        "evaluation": {
+          "passed": false,
+          "failures": [
+            "total",
+            "item0.unit_price",
+            "item0.amount",
+            "item0.brand",
+            "item0.package_measure",
+            "item0.package_unit"
+          ],
+          "assertions": 11,
+          "scope": "Exact fixture observations/associations/brand/measure; category and generic-product semantics not scored."
+        },
+        "finish_reason": "stop",
+        "usage": {
+          "completion_tokens": 175,
+          "prompt_tokens": 941,
+          "total_tokens": 1116,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": null,
+            "text_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": null,
+            "cached_tokens": 820,
+            "image_tokens": null,
+            "text_tokens": null
+          }
+        },
+        "seconds": 9.774
+      }
+    ]
+  }
+}
