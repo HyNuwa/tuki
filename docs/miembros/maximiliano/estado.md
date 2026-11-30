@@ -6,19 +6,19 @@
 ## Foco actual
 Publicación autorizada del estado local seguro en `experiment/qwen-text-evaluation` y la nueva rama `staging`, sin modificar `main`. El corpus privado y sus ejemplos de entrenamiento permanecen fuera de Git; se publica solamente un resumen agregado.
 
-**Comprobaciones:** 21 pruebas Qwen aprobadas, scanner de secretos aprobado y todos los recursos raster revisados. HyperFrames lint/render no ejecutados: el CLI activa telemetría y procesos de actualización; no se modificó su configuración.
+**Comprobaciones:** 29/29 pruebas Qwen aprobadas sobre los bytes corregidos, scanner de secretos aprobado y todos los recursos raster revisados. HyperFrames lint/render no ejecutados: el CLI activa telemetría y procesos de actualización; no se modificó su configuración.
 
-**Próximo paso:** Completar la auditoria final y los commits de diseno y herramientas; publicar ambas ramas sin cambiar main.
+**Próximo paso:** Empaquetar diseño/herramientas y verificar el candidato final antes del push de ambas ramas, sin cambiar main.
 
 **Límites:** experimento sin entrenamiento Qwen ni cambio a producción. Publicar no implica una aprobación nativa de revisión; la revisión anterior sigue separada.
 <!-- publication-status:end -->
 
 <!-- qwen-experiment-status:start -->
-## Foco anterior
-Experimento Qwen: conservación en commits locales pequeños sobre `experiment/qwen-text-evaluation`, sin promoción a producción. Primera unidad: arnés sintético base, adquisición y ocho controles. Los resultados de modelos siguen siendo experimentales y no cambian la decisión vigente de GLM-OCR.
+## Estado del experimento
+Publicación segura de avances locales: arnes, extracción literal y comparación 2B revisados y aprobados en el worktree aislado. Se conservan las evidencias históricas completas, sin repetir ni recalificar inferencias. No hay entrenamiento ni promoción del modelo a producción.
 
-**Próximo paso:** revisión nativa de la primera unidad; después, conservar resultados, extracción literal y comparación 2B en unidades separadas.
-**Bloqueos:** el candidato completo excedió el presupuesto de contexto; no hubo autoridad ni aprobación nativa. Sin push ni merge.
+**Próximo paso:** completar evidencias, diseño y herramientas locales, integrar hacia adelante y verificar privacidad antes de publicar las ramas autorizadas. Main no se modifica; aún no hay push ni staging.
+**Bloqueos:** consentimiento nativo por candidato cuando corresponda; Engram pendiente de identidad registrada por el host.
 <!-- qwen-experiment-status:end -->
 
 ## Historial de estado
@@ -77,3 +77,21 @@ M2b S3 extraction/redaction experiment, branch `feat/m2b-s3-extraction`, locally
 **M3 T3 (2026-11-15):** PWA implementada con Tira térmica, API relativa, revisión persistente y módulos honestos. Pruebas: 23 Vitest totales (6 integraciones PostgreSQL16 reales), typecheck/build y 18 Python aprobados. Smoke real sintético terminó en fiscal_pending; segundo ejemplo emitió advertencia aritmética sin ajustar importes. Corregido bloqueo por orden de claves JSON con RED/GREEN. Próximo: verificación independiente del coordinador y T4 solo con autorización remota. Sin R2, .env, push ni PR; instalación nativa no verificada. Engram bloqueado por host no registrado.
 
 **Corrección M3 B1/B2 (2026-11-15):** propiedad del temporal movida al padre superviviente y STORAGE_DIR validado por ruta canónica/ancestros/junctions. Ambos bloqueos reproducidos RED y resueltos GREEN; 25 Vitest totales, typecheck y 19 Python aprobados. Próximo: recheck independiente limitado a estos dos hallazgos. Riesgos 2/4; sin push ni cambios fuera del alcance. Scratch del verificador intacto; temporales propios de regresión eliminados al terminar.
+
+
+**Publicación Qwen 2026-11-30:** primer bloque aprobado y acknowledgement confirmado en 2616a69. Se prepara la unidad literal con bytes originales; 8/8 controles focales y 20/20 pruebas de la suite aprobados. Próximo paso: consentimiento/revisión de la unidad nueva. Sin push ni cambios a main.
+
+
+**Corrección literal 2026-11-30:** R3-001 reproducido y corregido excluyendo la descripción esperada de la evidencia de cantidad. 9/9 pruebas focales y 21/21 totales aprobadas. Pendientes: verificador funcional independiente y validación nativa dirigida. Datos originales/freeze/resultados conservados; sin push ni cambios a main.
+
+
+**Publicación 2B 2026-11-30:** Q2 aprobado y acknowledgement consumido en b5035d6; cinco advertencias no bloqueantes preservadas como seguimiento separado. Q3 conserva los tres archivos originales y su guía; 5/5 controles y 26/26 pruebas aprobados, sin descargas/inferencia. Pendientes: verificador funcional y consentimiento nativo. Sin push ni cambios a main.
+
+
+**Corrección 2B 2026-11-30:** opciones de experimento rechazadas en modo --acquire con salida 2 antes de efectos; RED observado y 8/8 controles, 29/29 suite GREEN. Ayuda/guía actualizadas. Pendientes: verificador funcional y validación nativa dirigida; sin descargas, inferencias, push ni cambios a main.
+
+
+**Evidencia literal 2026-11-30:** informe y 14 registros completos conservados por hash; 3/7 y 2/7 respuestas completas, cero pases estrictos. Lectura estructural y conteos verificados; no se repiten inferencias ni se recalifica evidencia. Siguiente: evidencia 2B e investigación.
+
+
+**Evidencia Qwen completa 2026-11-30:** los 42 registros sintéticos y sus informes permanecen completos, con investigación y resumen agregado del piloto; datos reales fuera de Git. Índice nuevo distingue historia de instrucciones actuales. Próximo paso: integrar hacia adelante, empaquetar diseño/herramientas y verificación final de privacidad. Sin entrenamiento, push ni cambios a main.

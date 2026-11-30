@@ -1,5 +1,85 @@
 # Bitácora · Maximiliano
 
+## 2026-11-30 - fix(domain): integrate reviewed Qwen harness corrections
+
+**Qué hice:** Integré hacia adelante los bytes ya revisados en el worktree aislado, sin merge, rebase ni reescritura de commits. Se incorporan correcciones de diagnóstico/checkpoint, evidencia de cantidades y opciones de adquisición, con sus pruebas y guías. Los 42 resultados históricos siguen intactos; se preservan ambas bitácoras propias.
+
+**Archivos clave:** spikes/qwen-text/{run.py,literal.py,compare_2b.py,test_*.py,*HARNESS.md,EVIDENCE-INDEX.md} y odd/tasks/publish-local-progress.md.
+
+**Próximo paso:** 29/29 controles aprobados en la rama original; empaquetar diseño/herramientas y verificar privacidad antes del push autorizado. Sin cambios a main.
+
+## 2026-11-30 - docs(domain): preserve comparison evidence and research
+
+**Qué hice:** Conservé los cinco archivos originales restantes: evidencia 2B completa (14 respuestas, 3/7 y 5/7 pases), README, investigación y estado agregado del piloto privado. Agregué un índice para distinguir informes históricos de guías actuales y correcciones posteriores. JSON, conteos, hashes y enlaces locales verificados; sin repetir modelos ni incluir datos privados.
+
+**Archivos clave:** spikes/qwen-text/EVIDENCE-INDEX.md, compare-2b-results.json, QWEN2B-RESULTS.md, README.md, TRAINING-SEMANTICS-RESEARCH.md y PRIVATE-PILOT-STATUS.md.
+
+**Próximo paso:** integrar la cadena revisada hacia la rama experimental y empaquetar diseño/herramientas pendientes; verificación final de privacidad antes del push autorizado. Main sin cambios.
+
+## 2026-11-30 - docs(domain): preserve literal experiment evidence
+
+**Qué hice:** Conservé completos e idénticos al original el informe y 14 registros literales: 3/7 respuestas completas en desarrollo y 2/7 en el desafío, ambos con 0 pases estrictos. JSON, conteos y hashes verificados. Son resultados históricos, no recalificados ni repetidos.
+
+**Archivos clave:** spikes/qwen-text/LITERAL-RESULTS.md y literal-results.json.
+
+**Próximo paso:** completar evidencia 2B e informe de investigación; sin entrenamiento, push ni cambios a main.
+
+## 2026-11-30 - docs(domain): preserve initial synthetic Qwen results
+
+**Qué hice:** Conservé completos el informe y JSON iniciales, con hash idéntico al original: 14 respuestas sintéticas, 0/7 pases estrictos por brazo. No se recalculan con el evaluador corregido ni se repiten inferencias. Q3 aprobado y acknowledgement consumido en 19f0b6f.
+
+**Archivos clave:** spikes/qwen-text/RESULTS.md y results.json.
+
+**Próximo paso:** conservar las otras evidencias completas; revisión/evaluación nativa del nuevo rango según corresponda. Sin push ni cambios a main.
+
+## 2026-11-30 - fix(domain): reject unused acquisition options
+
+**Qué hice:** Corregí R2-001/R3-001/R4-001: --acquire rechaza --output, --split y --freeze antes de descargar o escribir, incluso si --split explicita development. Reproduje cuatro fallos RED y luego 8/8 controles y 29/29 pruebas GREEN. Adquisición válida y split implícito/explicito conservados; sin modelos ni red.
+
+**Archivos clave:** spikes/qwen-text/compare_2b.py, test_compare_2b.py y COMPARISON-HARNESS.md.
+
+**Próximo paso:** verificación funcional y validación nativa dirigida del mismo lote; sin push ni cambios a main.
+
+## 2026-11-30 - test(domain): preserve isolated Qwen 2B comparison
+
+**Qué hice:** Conservé los tres archivos originales de comparación 2B sin cambiar sus bytes y documenté adquisición opcional, límite de memoria y freeze histórico. Pasaron 5/5 controles focales y 26/26 totales, sin descargas ni inferencia. La unidad literal anterior quedó aprobada con acknowledgement consumido.
+
+**Archivos clave:** spikes/qwen-text/compare_2b.py, test_compare_2b.py, compare-2b-freeze.json y COMPARISON-HARNESS.md.
+
+**Próximo paso:** verificación funcional independiente y consentimiento/revisión nativa del bloque 2B; sin push ni cambios a main.
+
+## 2026-11-30 - fix(domain): reject description numbers as purchase quantities
+
+**Qué hice:** Reproduje R3-001: una cantidad copiada del nombre del producto pasaba por equivalencia numérica. El evaluador ahora excluye la descripción esperada de la evidencia de cantidad; el texto esperado proviene del fixture, no del modelo. Una prueba RED y luego 9/9 focales y 21/21 totales GREEN; sin inferencia ni cambios de datos históricos.
+
+**Archivos clave:** spikes/qwen-text/literal.py, test_literal.py y LITERAL-HARNESS.md.
+
+**Próximo paso:** verificación funcional independiente por el consumidor compartido y validación nativa dirigida del único hallazgo; sin push ni cambios a main.
+
+## 2026-11-30 - test(domain): preserve literal extraction experiment
+
+**Qué hice:** Conservé los seis archivos originales del experimento literal sin cambiar sus bytes. Agregué una guía que separa pruebas deterministas, inferencia y evidencia histórica; el freeze original no se regenera. La unidad previa quedó aprobada y su autoridad fue consumida. Pruebas: 8/8 focales y 20/20 de suite; no se repitieron inferencias ni descargas.
+
+**Archivos clave:** spikes/qwen-text/literal.py, normalize.mts, test_literal.py y LITERAL-HARNESS.md.
+
+**Próximo paso:** revisión nativa de esta unidad y luego comparación 2B; sin push ni cambios a main.
+
+## 2026-11-30 - test(domain): cover failed fixture checkpoint recovery
+
+**Qué hice:** Incorporé al test la variante de primer fixture fallido, comprobada de forma independiente: se preservan bytes, estado y mensaje de error ante falta de espacio. La verificación funcional aprobó R3/R4 y mantiene los campos previos del evaluador; no hay aprobación nativa todavía.
+
+**Archivos clave:** spikes/qwen-text/test_evaluator.py.
+
+**Próximo paso:** cerrar la validación nativa dirigida del mismo lote de corrección, sin nueva revisión general.
+
+## 2026-11-30 - fix(domain): separate scoring errors and preserve checkpoints
+
+**Qué hice:** Corregí los hallazgos R3-001 y R4-001 del arnes: diagnósticos separados de formato/valor y checkpoints atómicos. Observé RED antes de cada corrección y GREEN con 12 pruebas, sin modelos ni llamadas externas.
+
+**Archivos clave:** spikes/qwen-text/run.py, test_evaluator.py y HARNESS.md.
+
+**Próximo paso:** verificación funcional independiente y validación nativa dirigida; sin push ni cambios a main.
+
 ## 2026-11-30 - test(domain): preserve Qwen receipt extraction experiments
 
 **Qué hice:** Conserve los experimentos existentes y sus resultados sinteticos, con 21 pruebas aprobadas. Agregue un resumen agregado del piloto privado, sin copiar tickets ni ejemplos. No se ejecuto entrenamiento.

@@ -84,7 +84,9 @@ def evaluate(case, raw, normalized):
         text = " ".join(case["lines"][int(line[1:])-1] for line in gold_lines)
         for name in ("cantidad_raw", "precio_unitario_raw", "importe_raw"):
             value = getattr(item, name)
-            if not supported_literal(value, text):
+            # Fixture gold, not the model description, excludes package numbers.
+            evidence = text.replace(description, "", 1) if name == "cantidad_raw" else text
+            if not supported_literal(value, evidence):
                 failures.append(f"item{i}.{name}.unsupported")
         for name, gold in (("cantidad_raw", quantity), ("precio_unitario_raw", price), ("importe_raw", amount)):
             if gold is None and getattr(item, name) is not None:

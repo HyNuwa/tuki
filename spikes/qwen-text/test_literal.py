@@ -5,6 +5,25 @@ from literal import CASES, LiteralReceipt, evaluate, normalize_batch, normalize_
 
 
 class LiteralTests(unittest.TestCase):
+    def test_description_number_cannot_substitute_for_printed_quantity(self):
+        case = {"id": "quantity_not_package_number",
+                "lines": ["QUESO 0.75 KG ENVASE 0,750 x 1000,00 = 750,00", "TOTAL 750,00"],
+                "expected": [["QUESO 0.75 KG ENVASE", "0.750", "1000.00", "750.00"]],
+                "total": "750.00"}
+        receipt = LiteralReceipt.model_validate({"items": [{"descripcion": "QUESO 0.75 KG ENVASE",
+            "cantidad_raw": "0.75", "precio_unitario_raw": "1000,00", "importe_raw": "750,00",
+            "line_ids": ["L1"]}], "descuentos_raw": None, "total_raw": "750,00"})
+        original = receipt.model_dump_json()
+        normalized = normalize_receipt(receipt)
+        self.assertEqual(normalized["items"][0]["cantidad"], "0.75")
+        result = evaluate(case, receipt, normalized)
+        self.assertFalse(result["passed"])
+        self.assertIn("item0.cantidad_raw.unsupported", result["failures"])
+        self.assertEqual(receipt.model_dump_json(), original)
+        receipt.items[0].cantidad_raw = "0,750"
+        self.assertEqual(normalize_receipt(receipt), normalized)
+        self.assertEqual(evaluate(case, receipt, normalized), {"passed": True, "failures": []})
+
     def test_zero_is_not_supported_by_digits_inside_a_price(self):
         self.assertFalse(supported_literal("0", "YERBA 3850,00"))
 

@@ -68,13 +68,17 @@ def main():
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--acquire", action="store_true", help="Download and verify the pinned text-only model; do not infer.")
     modes.add_argument("--freeze-only", action="store_true")
-    parser.add_argument("--split", choices=("development", "heldout"), default="development")
-    parser.add_argument("--freeze", type=Path)
-    parser.add_argument("--output", type=Path)
+    parser.add_argument("--split", choices=("development", "heldout"),
+                        help="Experiment only; defaults to development when not acquiring.")
+    parser.add_argument("--freeze", type=Path, help="Experiment freeze manifest; incompatible with --acquire.")
+    parser.add_argument("--output", type=Path, help="New experiment output directory; incompatible with --acquire.")
     args = parser.parse_args()
     if args.acquire:
+        if any(value is not None for value in (args.output, args.split, args.freeze)):
+            parser.error("--acquire cannot be combined with --output, --split or --freeze")
         acquire(args.root)
         return 0
+    args.split = args.split or "development"
     if args.output is None:
         parser.error("--output is required unless --acquire is selected")
     if args.split == "heldout" and not args.freeze_only and args.freeze is None:

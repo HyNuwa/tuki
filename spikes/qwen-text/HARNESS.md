@@ -18,7 +18,9 @@ python -m venv "$root/venv"
 
 Each inference run uses one attempt per case, two generation/batch threads, one slot, a 4096-token context and zero GPU layers. It starts a temporary loopback-only server and stops that process afterward. HTTP proxies and SDK retries are disabled. An exit code of 1 means at least one fixture failed; it is not a passing model result.
 
-The two modes differ only by showing the output schema in the prompt. Expected answers are never supplied to the model. The evaluator checks full observations, associations, strict nulls and package attributes; category and generic-product semantics are not scored. Its eight unit controls verify scoring, not model accuracy. Exact canonical-decimal expectations also flag comma formatting separately from changes in numerical value.
+The two modes differ only by showing the output schema in the prompt. Expected answers are never supplied to the model. The evaluator checks full observations, associations, strict nulls and package attributes; category and generic-product semantics are not scored. Its twelve unit controls verify scoring/checkpoint behavior, not model accuracy. Strict pass/failure labels and numeric_equal semantics are unchanged. Additive format_failures report comma-containing fields; numeric_failures independently compare their Argentine decimal value, so a correctly valued comma response is distinguishable from a wrong amount.
+
+Checkpoint writes use a unique sibling temporary file and replace results.json only after the complete write succeeds. A failed write retains the previous checkpoint; this is not a power-loss durability guarantee. Historical benchmark artifacts retain their original evaluator revision and are not silently rescored.
 
 Use new output directories. Preserve failed outputs, and do not silently repair prices or descriptions to make a run pass. Package versions are pinned, but the lock is not a wheel-hash or hermetic environment lock. The acquisition helper is not a hardened general installer.
 

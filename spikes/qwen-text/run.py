@@ -3,6 +3,8 @@ import argparse
 import hashlib
 import importlib.metadata
 import json
+import os
+import tempfile
 import socket
 import subprocess
 import threading
@@ -92,24 +94,35 @@ def numeric_equal(actual, expected):
 
 
 def evaluate(case, receipt):
-    failures = []
+    failures, numeric_failures, format_failures = [], [], []
+
+    def check_numeric(label, actual, expected):
+        comma = isinstance(actual, str) and "," in actual
+        if comma:
+            format_failures.append(label)
+        # Diagnose Argentine comma formatting without changing strict scoring.
+        semantic = actual.replace(".", "").replace(",", ".") if comma else actual
+        if not numeric_equal(semantic, expected):
+            numeric_failures.append(label)
+        return numeric_equal(actual, expected)
+
     if len(receipt.items) != len(case["expected"]):
         failures.append("item_count")
-    if not numeric_equal(receipt.total, case["total"]):
+    if not check_numeric("total", receipt.total, case["total"]):
         failures.append("total")
-    if not numeric_equal(receipt.descuentos, case.get("discount")):
+    if not check_numeric("discount", receipt.descuentos, case.get("discount")):
         failures.append("discount")
     checks = 2
     for index, (item, expected) in enumerate(zip(receipt.items, case["expected"])):
         description, quantity, price, amount, brand, measure, unit = expected
         values = {
             "description": item.descripcion == description,
-            "quantity": numeric_equal(item.cantidad, quantity),
-            "unit_price": numeric_equal(item.precio_unitario, price),
-            "amount": numeric_equal(item.importe, amount),
+            "quantity": check_numeric(f"item{index}.quantity", item.cantidad, quantity),
+            "unit_price": check_numeric(f"item{index}.unit_price", item.precio_unitario, price),
+            "amount": check_numeric(f"item{index}.amount", item.importe, amount),
             "brand": item.enriquecimiento.marca is None if brand is None else
                      item.enriquecimiento.marca is not None and item.enriquecimiento.marca.upper() == brand.upper(),
-            "package_measure": numeric_equal(item.enriquecimiento.medida, measure),
+            "package_measure": check_numeric(f"item{index}.package_measure", item.enriquecimiento.medida, measure),
             "package_unit": item.enriquecimiento.unidad == unit,
             "purchase_unit": item.unidad_compra == case.get("purchase_unit", "unidad"),
             "line_association": item.line_ids == [f"L{index + 1}"],
@@ -117,7 +130,21 @@ def evaluate(case, receipt):
         checks += len(values)
         failures.extend(f"item{index}.{name}" for name, ok in values.items() if not ok)
     return {"passed": not failures, "failures": failures, "assertions": checks,
+            "numeric_failures": numeric_failures, "format_failures": format_failures,
             "scope": "Exact fixture observations/associations/brand/measure; category and generic-product semantics not scored."}
+
+
+def write_checkpoint(path, results):
+    payload = json.dumps(results, indent=2, ensure_ascii=False)
+    path = path.parent.resolve() / path.name
+    descriptor, name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    temporary = Path(name)
+    try:
+        os.close(descriptor)
+        temporary.write_text(payload, encoding="utf-8")
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def run(args):
@@ -180,7 +207,7 @@ def run(args):
                     row.update(schema_valid=False, error_type=type(error).__name__, error=str(error)[:2000])
                 row["seconds"] = round(time.perf_counter() - case_start, 3)
                 results.append(row)
-                (args.output / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
+                write_checkpoint(args.output / "results.json", results)
                 print(json.dumps({"id": row["id"], "seconds": row["seconds"], "schema_valid": row["schema_valid"],
                                   "evaluation": row.get("evaluation"), "error": row.get("error_type")}), flush=True)
         finally:
