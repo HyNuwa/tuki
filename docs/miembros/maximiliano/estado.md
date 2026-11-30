@@ -4,13 +4,13 @@
 
 <!-- publication-status:start -->
 ## Foco actual
-Retomar el piloto privado de extracción literal para Qwen3.5-0.8B. GitHub `staging` y `main` se sincronizaron en `a4933fb`, conservando ambos historiales y exactamente los archivos ya verificados. La copia local de `main` en el otro worktree no se modificó.
+Preparar la implementación del laboratorio de corpus, sintéticos, entrenamiento Qwen3.5-0.8B y recuperación semántica, con las [tres specs enlazadas](../../../odd/specs/receipt-corpus.md) y el [plan de ejecución](../../../odd/tasks/receipt-learning-lab.md). GitHub `staging` y `main` quedaron sincronizados en `91a4dfc` antes de esta documentación; la copia local de `main` en el otro worktree no se modificó.
 
-**Estado del piloto:** PP-OCRv6 procesó las 17 imágenes autorizadas. Hay 7 imágenes con confirmaciones humanas, correspondientes a 6 grupos de compra, y 9 filas de productos en el piloto técnico privado. Otras 10 imágenes siguen pendientes de revisión/preparación. Ver [resumen agregado](../../../spikes/qwen-text/PRIVATE-PILOT-STATUS.md).
+**Estado del piloto:** PP-OCRv6 procesó las 17 imágenes autorizadas. Hay 7 imágenes con confirmaciones humanas, correspondientes a 6 grupos de compra, y 9 filas de productos en el piloto técnico privado. La revisión visual/OCR de las otras 10 encontró 2 comprobantes de pago, 3 tickets extranjeros y 5 argentinos parciales/inconsistentes, incluyendo dos versiones de una misma foto. Esa revisión del asistente no amplió el gold humano ni modificó los exports. Ver [resumen histórico agregado](../../../spikes/qwen-text/PRIVATE-PILOT-STATUS.md).
 
 **No realizado:** entrenamiento/fine-tuning de Qwen, integración de embeddings ni reemplazo del extractor productivo. El diseño productivo sigue con PP-OCRv6 + GLM-OCR. La PC disponible tiene 16 GB RAM, Ryzen 5 4600G y no tiene GPU; no hay una medición de entrenamiento en ese equipo.
 
-**Próximo paso:** completar las 10 revisiones pendientes del corpus y cerrar la configuración/cómputo del entrenamiento antes de ejecutarlo. Falta aclarar si Android se usaría para captura/anotación o para entrenar; no se supone una respuesta.
+**Próximo paso:** T1 del plan: CLI/workspace externo, registro de fuentes y contratos con pruebas sintéticas; luego generación y alineación contra OCR. La factibilidad del entrenamiento CPU se mide antes de una corrida acotada. Falta acceso/licencia de EmbeddingGemma si se usa ese brazo; su ausencia no bloquea corpus ni baseline léxico. Android y cualquier cómputo externo siguen sin asumirse autorizados.
 
 **Publicación:** aplicar el [flujo incremental acordado](../../tareas/README.md#publicación-incremental), con avances frecuentes a staging y promoción a main dentro del alcance autorizado. Corpus, etiquetas y pesos permanecen fuera de Git. Engram continúa pendiente de identidad registrada por el host.
 <!-- publication-status:end -->

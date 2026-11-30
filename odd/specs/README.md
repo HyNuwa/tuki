@@ -12,6 +12,9 @@
 | [`m5-aggregation-provenance-poc-mcp-demo.md`](m5-aggregation-provenance-poc-mcp-demo.md) | 5 — aggregation, provenance, PoC, MCP, demo client | Maximiliano (delivery, capture, PoC) · Alexxe (aggregation, MCP, demo) | M2a, M3, M4 | partly after M2a |
 | [`m6-integral-validation.md`](m6-integral-validation.md) | 6 — INT-01, INT-02, final demo | Maximiliano (INT-02) · Alexxe (INT-01) | M1–M5 | — |
 | [`ticket-pipeline.md`](ticket-pipeline.md) | 3 — ticket pipeline (PP-OCRv6 + GLM-OCR, automatic score); supersedes the manual-review flow of M3 | Maximiliano | M3 | — |
+| [`receipt-corpus.md`](receipt-corpus.md) | Isolated receipt-learning lab: source eligibility, synthetic data, OCR-grounded labels and exports | Maximiliano | Existing OCR worker and literal experiment; no production replacement | Semantic lexical baseline |
+| [`receipt-model-training.md`](receipt-model-training.md) | Isolated Qwen adapter training, CPU feasibility and paired evaluation | Maximiliano | Receipt corpus and successful measured preflight | Semantic retrieval |
+| [`receipt-semantic-retrieval.md`](receipt-semantic-retrieval.md) | Isolated level-2 alias/catalog retrieval; optional EmbeddingGemma | Maximiliano | Corpus contracts; embedding access only for its optional arm | Corpus/model preparation |
 
 ```text
 M1 ─────────────┐
