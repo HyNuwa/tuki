@@ -4,21 +4,22 @@
 
 <!-- publication-status:start -->
 ## Foco actual
-Publicación completada de los avances locales seguros en `experiment/qwen-text-evaluation` y la nueva rama `staging` de HyNuwa/tuki. Push atómico sin fuerza y lectura remota confirmados; `main` local/remota no se modificaron. Corpus privado, anotaciones y pesos de modelos permanecen fuera de Git.
+Retomar el piloto privado de extracción literal para Qwen3.5-0.8B. GitHub `staging` y `main` se sincronizaron en `a4933fb`, conservando ambos historiales y exactamente los archivos ya verificados. La copia local de `main` en el otro worktree no se modificó.
 
-**Comprobaciones:** auditoría independiente de privacidad/alcance aprobada; scanner de20commits sin secretos;29/29 pruebas aisladas y repetidas en la rama original. Los cierres posteriores solo documentan estos resultados y pasan los hooks. Los42registros sintéticos conservan la evidencia original.
+**Estado del piloto:** PP-OCRv6 procesó las 17 imágenes autorizadas. Hay 7 imágenes con confirmaciones humanas, correspondientes a 6 grupos de compra, y 9 filas de productos en el piloto técnico privado. Otras 10 imágenes siguen pendientes de revisión/preparación. Ver [resumen agregado](../../../spikes/qwen-text/PRIVATE-PILOT-STATUS.md).
 
-**Límites:** HyperFrames no revalidado por los efectos documentados de su CLI; cinco espacios originales se conservaron. No hay entrenamiento Qwen, integración de embeddings ni promoción del modelo a producción.
+**No realizado:** entrenamiento/fine-tuning de Qwen, integración de embeddings ni reemplazo del extractor productivo. El diseño productivo sigue con PP-OCRv6 + GLM-OCR. La PC disponible tiene 16 GB RAM, Ryzen 5 4600G y no tiene GPU; no hay una medición de entrenamiento en ese equipo.
 
-**Próximo paso:** retomar el experimento y aclarar el papel de Android (captura/anotación o entrenamiento); es una decisión separada. Engram sigue pendiente de identidad registrada por el host.
+**Próximo paso:** completar las 10 revisiones pendientes del corpus y cerrar la configuración/cómputo del entrenamiento antes de ejecutarlo. Falta aclarar si Android se usaría para captura/anotación o para entrenar; no se supone una respuesta.
+
+**Publicación:** aplicar el [flujo incremental acordado](../../tareas/README.md#publicación-incremental), con avances frecuentes a staging y promoción a main dentro del alcance autorizado. Corpus, etiquetas y pesos permanecen fuera de Git. Engram continúa pendiente de identidad registrada por el host.
 <!-- publication-status:end -->
 
 <!-- qwen-experiment-status:start -->
 ## Estado del experimento
-Publicación segura de avances locales: arnes, extracción literal y comparación 2B revisados y aprobados en el worktree aislado. Se conservan las evidencias históricas completas, sin repetir ni recalificar inferencias. No hay entrenamiento ni promoción del modelo a producción.
+Arnes, extracción literal y comparación 2B revisados; correcciones integradas y 29/29 controles aprobados. Los 42 registros sintéticos y sus informes se conservan completos, sin recalificar resultados históricos. La publicación en staging/main ya se completó; no es una validación de calidad del modelo.
 
-**Próximo paso:** completar evidencias, diseño y herramientas locales, integrar hacia adelante y verificar privacidad antes de publicar las ramas autorizadas. Main no se modifica; aún no hay push ni staging.
-**Bloqueos:** consentimiento nativo por candidato cuando corresponda; Engram pendiente de identidad registrada por el host.
+Los benchmarks siguen siendo experimentales: el piloto privado es preparación de datos, no un modelo entrenado. Ver [índice de evidencia](../../../spikes/qwen-text/EVIDENCE-INDEX.md).
 <!-- qwen-experiment-status:end -->
 
 ## Historial de estado

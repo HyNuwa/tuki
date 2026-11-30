@@ -41,6 +41,17 @@ Estas secciones son el contrato entre las dos áreas. Se cambian **en el mismo c
 3. Cada commit que toca código lleva su entrada en `bitacora.md` y el `estado.md` al día (lo exige el hook).
 4. Al terminar un criterio de aceptación de una spec, marcarlo en la lista de tareas con el commit.
 
+## Publicación incremental
+
+Acuerdo del 2026-11-30: mantener GitHub al día con avances pequeños y frecuentes, sin acumular semanas de trabajo local.
+
+1. Crear commits coherentes con sus pruebas/documentación y publicar avances terminados de forma incremental.
+2. Cuando se solicita sincronizar GitHub, completar el recorrido **rama de trabajo → staging → main** y verificar ambas referencias remotas; no detenerse en una rama experimental.
+3. Ejecutar las comprobaciones pertinentes al cambio. Reutilizar la evidencia sobre contenido idéntico, sin repetir revisiones ya cerradas ni pedir confirmaciones para cada transición autorizada.
+4. Conservar el historial, no usar force push y mantener secretos, tickets reales y datasets privados fuera del repositorio. Ante conflictos, permisos o una decisión real pendiente, detener solo el paso afectado y explicar el bloqueo concreto.
+
+Esta preferencia no desactiva las revisiones configuradas ni amplía la autorización a otros destinos, credenciales o despliegues.
+
 ## Onboarding (una vez por compu)
 
 ```sh
