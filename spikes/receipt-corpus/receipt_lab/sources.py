@@ -1,6 +1,7 @@
 """Offline source-policy audit. No HTTP client, credentials or dataset loading."""
 
 import ipaddress
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -115,3 +116,63 @@ def audit(workspace, registry, *, network=False):
                      "reason": row["reason"] if valid else "invalid_source",
                      "field_coverage": row["field_coverage"] if valid else []})
     return {"status": "audited", "network_used": False, "sources": rows}
+
+
+def inspect_source(workspace, source_id, input_path, limit):
+    """Read-only engineering report; never print source values or claim ingestion."""
+    from receipt_lab.adapters import STATES, parse_annotation
+    from receipt_lab.adapters import cord, synthetic_receipts
+
+    if limit < 1:
+        raise LabError("invalid_arguments", 2)
+    if limit > POLICY["source_max_documents"]:
+        raise LabError("source_budget_exceeded", 5)
+    read_workspace(workspace)
+    path = checked_path(Path(input_path).absolute(), allow_git=True)
+    if path.stat().st_size > 1024 * 1024:
+        raise LabError("inspection_budget_exceeded", 5)
+    raw = path.read_bytes()
+    try:
+        bundle = parse_annotation(raw.decode("utf-8"))
+        if (not isinstance(bundle, dict) or set(bundle) != {"schema_version", "source_id", "source_revision", "source_kind", "split", "records"}
+                or bundle["schema_version"] != "source-annotations.v1" or bundle["source_id"] != source_id
+                or bundle["source_kind"] not in ("fixture", "external")
+                or not isinstance(bundle["records"], list)):
+            raise ValueError("bundle_shape")
+        revision = bundle["source_revision"]
+        if revision is not None and (type(revision) is not str or not re.fullmatch(r"[a-f0-9]{40}", revision)):
+            raise ValueError("revision")
+    except (LabError, ValueError, UnicodeError, RecursionError):
+        raise LabError("invalid_source_bundle", 4) from None
+    adapter = {cord.SOURCE_ID: cord, synthetic_receipts.SOURCE_ID: synthetic_receipts}.get(source_id)
+    if adapter is None or bundle["split"] not in adapter.SPLITS:
+        raise LabError("invalid_source_bundle", 4)
+    records = bundle["records"]
+    if len(records) > POLICY["source_max_documents"]:
+        raise LabError("source_budget_exceeded", 5)
+    states, exclusions = dict.fromkeys(STATES, 0), {}
+    supported = canonical = invalid = 0
+    for row in records[:limit]:
+        try:
+            mapping = adapter.adapt(row, bundle["split"])
+        except LabError:
+            invalid += 1
+            exclusions["invalid_source_record"] = exclusions.get("invalid_source_record", 0) + 1
+            continue
+        supported += not mapping.blockers
+        for reason in mapping.blockers:
+            exclusions[reason] = exclusions.get(reason, 0) + 1
+        for field in mapping.fields:
+            states[field.state] += 1
+            canonical += field.canonical_value is not None
+    return {"status": "inspected", "source_id": source_id, "source_kind": bundle["source_kind"],
+            "schema_revision": adapter.REVISION, "declared_source_revision": revision,
+            "revision_matches_documented_schema": revision == adapter.REVISION,
+            "input_sha256": hashlib.sha256(raw).hexdigest(), "official_split": bundle["split"],
+            "provided_records": len(records), "inspected_records": min(len(records), limit),
+            "supported_structure_records": supported, "invalid_records": invalid,
+            "field_state_counts": states, "canonical_candidate_fields": canonical,
+            "exclusion_counts": exclusions, "training_eligible_records": 0, "network_used": False,
+            "stage_blockers": ["source_eligibility_review_pending", "recorded_ocr_missing",
+                               "role_alignment_missing", "privacy_projection_missing"]
+                              + ([] if revision == adapter.REVISION else ["source_revision_unverified"])}

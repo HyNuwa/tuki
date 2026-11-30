@@ -1,0 +1,10 @@
+{
+  "schema_version": "source-annotations.v1",
+  "source_id": "cord-v2",
+  "source_revision": "7f0115a4b758a71d6473b8d085751692da2fef98",
+  "source_kind": "fixture",
+  "split": "validation",
+  "records": [
+    {"ground_truth": "{\"valid_line\":[{\"category\":\"menu.nm\",\"group_id\":1,\"words\":[{\"text\":\"ITEM A 1L\",\"row_id\":0}]},{\"category\":\"menu.price\",\"group_id\":1,\"words\":[{\"text\":\"12.00\",\"row_id\":0}]}]}"}
+  ]
+}

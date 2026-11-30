@@ -26,12 +26,20 @@ def main(argv=None):
         audit.add_argument("--workspace", required=True)
         audit.add_argument("--registry", required=True)
         audit.add_argument("--network", action="store_true", help="Reserved acquisition gate; T1 reports exit 3.")
+        inspect = actions.add_parser("inspect", help="Audit local annotation mappings; no training output or network.", allow_abbrev=False)
+        inspect.add_argument("--workspace", required=True)
+        inspect.add_argument("--source", required=True, choices=("cord-v2", "synthetic-receipts-ocr"))
+        inspect.add_argument("--input", required=True, help="Local source-annotations.v1 JSON bundle, at most 1 MiB.")
+        inspect.add_argument("--limit", type=int, default=100, help="Inspect 1-100 supplied records (default: 100).")
         args = parser.parse_args(argv)
         if args.command == "init":
             result = initialize(args.workspace)
-        else:
+        elif args.action == "audit":
             from receipt_lab.sources import audit as audit_sources
             result = audit_sources(args.workspace, args.registry, network=args.network)
+        else:
+            from receipt_lab.sources import inspect_source
+            result = inspect_source(args.workspace, args.source, args.input, args.limit)
         print(json.dumps(result, sort_keys=True))
         return 0
     except LabError as error:

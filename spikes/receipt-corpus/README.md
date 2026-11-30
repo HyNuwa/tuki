@@ -1,7 +1,7 @@
 # Receipt corpus lab
 
 Offline experimental foundation for [corpus C1-C3/C9-C10](../../odd/specs/receipt-corpus.md)
-and [execution task T1](../../odd/tasks/receipt-learning-lab.md). Not a trained model,
+and [execution tasks T1-T2](../../odd/tasks/receipt-learning-lab.md). Not a trained model,
 source acquisition tool, privacy detector or production pipeline replacement.
 
 ## Run
@@ -64,6 +64,60 @@ implementation: those checks are mandatory in the later acquisition adapter.
 `--network` currently returns `network_stage_unavailable` (exit 3), without network
 or writes. No ambient credentials, proxies or authenticated sessions are consulted.
 
+### Local annotation inspection (T2)
+
+Two offline adapters map **source annotations**, not PP-OCRv6 output. Inspect a
+small local bundle without downloading, writing rows or emitting training targets:
+
+```powershell
+$LabPython -B spikes/receipt-corpus/cli.py sources inspect --workspace C:\outside-git\receipt-lab-v1 --source cord-v2 --input spikes/receipt-corpus/tests/fixtures/cord-annotations.json --limit 10
+$LabPython -B spikes/receipt-corpus/cli.py sources inspect --workspace C:\outside-git\receipt-lab-v1 --source synthetic-receipts-ocr --input spikes/receipt-corpus/tests/fixtures/synthetic-annotations.json
+```
+
+These two input files contain invented annotation subsets, not source receipts.
+The bundle keys are `schema_version: source-annotations.v1`, `source_id`,
+`source_revision` (declared SHA or null), `source_kind` (`fixture` or `external`),
+`split`, and `records`. A declared SHA matching the documented schema is not proof
+of acquisition provenance. Local inputs must remain immutable and operator-controlled.
+
+| Adapter | Supported annotation subset | Deliberate limits |
+| --- | --- | --- |
+| CORD | `ground_truth` JSON string, `valid_line` words/categories/groups; item name/count/unit-price/amount and explicit receipt total/discount | Source transcription is not recorded OCR. Duplicate roles, missing groups, subgroup metadata and unsupported item/discount structures block structural readiness. No `gt_parse` fallback. |
+| Synthetic | `fields` JSON string, `lines[].name/qty/unit_price/total`, receipt total | Values remain canonical candidates. Rendered `words`, `words_photo`, `full_text` and hidden `source_title` never become observed OCR or target context. |
+
+Missing annotation and explicit source null both remain unannotated, never confidently
+absent; source pointers distinguish presence. Canonical numeric lexemes retain zero
+and precision without a float conversion. They are explicitly typed `json_number`
+candidates, not printed raw tokens. No monetary normalization or inference occurs.
+Source records are unchanged; ignored structures remain available in the original.
+
+Inspection accepts at most 1 MiB and 100 provided records. `--limit` inspects a prefix
+and reports both provided/inspected counts. Nonpositive limits are invalid arguments;
+limits above 100 are budget errors. Invalid records are counted without hiding valid
+siblings. Reports contain only aggregate state/reason counts, lineage hashes and
+fixed metadata, never product/payment/person values. Inspection is read-only;
+`--network` and flags belonging to another command are rejected before processing.
+
+Official partitions remain `train/validation/test` for CORD and `train/eval` for
+synthetic receipts. The synthetic row's held-out policy must match its declared
+partition. Unverified source revisions are reported, not silently promoted.
+
+The fixture audit exercises ten invented mappings per adapter: five structurally
+supported records each, one invalid CORD record and two invalid synthetic records,
+with all other blockers explicit. **Training-eligible records: zero.** The live
+ten-sample mapping audit is still required before larger ingestion. Source approval,
+recorded OCR, role alignment and reviewed privacy projection remain blocking gates.
+Live acquisition and `ingest` are not implemented by this offline unit; an example
+count limit alone would not establish revision pinning or a network byte cap.
+
+Documentary evidence (checked 2026-11-30, no receipt/image acquisition):
+- [CORD schema/categories](https://github.com/clovaai/cord/blob/327310ce58c1623255821d062b3a759ff3789e3c/README.md) and [CC-BY declaration](https://huggingface.co/datasets/naver-clova-ix/cord-v2/raw/7f0115a4b758a71d6473b8d085751692da2fef98/README.md).
+- [Synthetic card and declared Apache-2.0 license](https://huggingface.co/datasets/albertobarnabo/synthetic-receipts-ocr/raw/ed46e02b9b1136f6b54847c1d4bce9e94d11e55c/README.md) and [author's field serialization](https://huggingface.co/datasets/albertobarnabo/synthetic-receipts-ocr/blob/ed46e02b9b1136f6b54847c1d4bce9e94d11e55c/generator/build.py).
+
+The registry pins documentary revisions and README hashes, not downloaded corpus
+hashes or legal approval. All ten sources remain pending. License conditions,
+attribution/privacy and actual sample provenance must be closed separately.
+
 ## Typed records
 
 `receipt_lab.records.make_example(content)` assigns a SHA-256 identity to the
@@ -89,7 +143,7 @@ is an audit envelope, **not** a training prompt or production `DatasetRecord`.
   separate gate; a valid envelope does not grant source rights.
 
 Semantic targets, training prompt projection, acquisition, generation, OCR, exports,
-indexes and training are not implemented in T1. Their CLI names return invalid
+indexes and training remain unimplemented. Their CLI names return invalid
 arguments rather than pretending to complete. Generator truth/provenance must never
 be sent as model input; no prompt builder exists yet.
 

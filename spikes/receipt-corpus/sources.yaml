@@ -4,13 +4,13 @@
     {
       "source_id": "cord-v2",
       "authoritative_url": "https://huggingface.co/datasets/naver-clova-ix/cord-v2",
-      "revision": null,
+      "revision": "7f0115a4b758a71d6473b8d085751692da2fef98",
       "retrieved_on": null,
       "retrieval_sha256": null,
       "license": {
         "declared": "CC-BY-4.0",
-        "evidence_url": "https://github.com/clovaai/cord",
-        "evidence_sha256": null
+        "evidence_url": "https://huggingface.co/datasets/naver-clova-ix/cord-v2/raw/7f0115a4b758a71d6473b8d085751692da2fef98/README.md",
+        "evidence_sha256": "835f3f7d88a86e05a882c6a6b6333da6ab874776385f85473798769d767c2fca"
       },
       "locale": "id-ID",
       "task_role": "extraction_auxiliary",
@@ -35,13 +35,13 @@
     {
       "source_id": "synthetic-receipts-ocr",
       "authoritative_url": "https://huggingface.co/datasets/albertobarnabo/synthetic-receipts-ocr",
-      "revision": null,
+      "revision": "ed46e02b9b1136f6b54847c1d4bce9e94d11e55c",
       "retrieved_on": null,
       "retrieval_sha256": null,
       "license": {
         "declared": "Apache-2.0",
-        "evidence_url": "https://huggingface.co/datasets/albertobarnabo/synthetic-receipts-ocr/raw/main/README.md",
-        "evidence_sha256": null
+        "evidence_url": "https://huggingface.co/datasets/albertobarnabo/synthetic-receipts-ocr/raw/ed46e02b9b1136f6b54847c1d4bce9e94d11e55c/README.md",
+        "evidence_sha256": "391d78cde961fe6433a51a57896453314babcf3ed441774bc2fc1f51dfdaf8dc"
       },
       "locale": "multiple-non-AR",
       "task_role": "extraction_auxiliary",
@@ -49,7 +49,7 @@
         "items",
         "render_reference"
       ],
-      "official_split_policy": "verify_official",
+      "official_split_policy": "preserve_official",
       "allowed_endpoints": [
         "https://huggingface.co/datasets/albertobarnabo/synthetic-receipts-ocr"
       ],

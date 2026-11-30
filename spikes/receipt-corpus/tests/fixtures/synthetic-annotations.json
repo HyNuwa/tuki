@@ -1,0 +1,17 @@
+{
+  "schema_version": "source-annotations.v1",
+  "source_id": "synthetic-receipts-ocr",
+  "source_revision": "ed46e02b9b1136f6b54847c1d4bce9e94d11e55c",
+  "source_kind": "fixture",
+  "split": "eval",
+  "records": [
+    {
+      "id": "fictional-eval-1",
+      "locale": "US",
+      "full_text": "ITEM A 1L 12.00",
+      "words": "[{\"text\":\"ITEM A 1L\",\"x0\":1,\"y0\":1,\"x1\":90,\"y1\":10}]",
+      "fields": "{\"lines\":[{\"name\":\"ITEM A 1L\",\"unit_price\":12.0,\"total\":12.0,\"tax_rate\":0.0,\"source_title\":\"NEVER_COPY_HIDDEN_TITLE\"}],\"total\":12.0}",
+      "split_policy": "heldout-font+vocab+merchants"
+    }
+  ]
+}

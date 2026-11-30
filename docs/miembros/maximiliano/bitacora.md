@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-11-30 - feat(specs): inspect receipt source annotations offline
+
+**Qué hice:** Implementé adaptadores offline de CORD y Synthetic Receipts OCR y un informe CLI de cobertura/exclusiones. No convierten anotaciones ni cajas del generador en OCR real; tampoco completan cantidades o copian source_title. RED/GREEN observado; 32 pruebas del laboratorio y 29 existentes aprobadas también por verificador independiente. Seis controles previos conservan salidas/códigos exactos. Diez casos inventados por fuente auditados, cero ejemplos habilitados para entrenamiento; privacidad/errores y hashes sin cambios verificados.
+
+**Archivos clave:** spikes/receipt-corpus/receipt_lab/adapters/, sources.py, cli.py, tests/test_sources.py, fixtures y sources.yaml.
+
+**Próximo paso:** evaluar y publicar el avance seguro; luego generación argentina y OCR. La adquisición real y el muestreo de fuentes siguen pendientes de sus gates, sin descargas de tickets ni modelos.
+
 ## 2026-11-30 - fix(specs): skip non-executable Git candidates
 
 **Qué hice:** Con autorización puntual y sin otra revisión nativa completa del candidato, agregué el requisito X_OK para elegir Git y una regresión del primer candidato no ejecutable. RED/GREEN observado; 20 pruebas del laboratorio y 29 existentes aprobadas. Verificación independiente limitada 4/4 y spot check del coordinador 3/3 aprobados, sin diferencias no pedidas. En Windows se inyecta únicamente el resultado POSIX de permiso; Docker local no está disponible para una corrida Linux real.
