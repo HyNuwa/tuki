@@ -8,6 +8,8 @@
 
 **Próximo paso:** completar la validación dirigida de estos tres hallazgos y sincronizar el avance autorizado. Sin entrenamiento, datos reales ni descargas.
 
+**Resultado posterior:** la validación nativa confirmó los tres arreglos, pero rechazó `5f73538` por TV-001, un falso positivo de Git bare reproducido por el coordinador contra `79a28ba`. La tanda nativa está agotada: revisión escalada sin aprobación ni publicación. Pendiente decisión humana sobre corrección puntual adicional; commits y datos intactos.
+
 ## 2026-11-30 - feat(specs): add offline receipt corpus lab foundation
 
 **Qué hice:** Implementé T1 con CLI local, workspace nuevo fuera de Git, registro de diez fuentes pendientes y envelopes estrictos que reutilizan LiteralReceipt sin modificarlo. Conserva texto/importes literales y distingue cero, faltante y anotación desconocida. RED/GREEN observado; 14 pruebas nuevas y 29 existentes aprobadas. Verificación independiente aprobada tras corregir la captura de RecursionError al leer JSON anidado; recheck limitado y probe del padre aprobados. Evaluación nativa/publicación pendientes; no hay entrenamiento, adquisición ni datos reales nuevos.
