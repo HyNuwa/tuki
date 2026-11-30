@@ -8,6 +8,8 @@
 
 **Próximo paso:** sincronizar el avance seguro a staging/main. Las revisiones globales no se desactivan y los estados históricos escalados se conservan.
 
+**Cierre:** `df68570` publicado sin force por staging y luego main, con ambas referencias verificadas. Scanner de ocho commits y alcance de 15 archivos aprobados; producción/Qwen/corpus privado intactos. Evaluación medium/under_budget, sin otra revisión nativa del candidato por autorización puntual. Próximo trabajo: T2; todavía no hay entrenamiento ni embeddings.
+
 ## 2026-11-30 - fix(specs): constrain Git probe execution and storage access
 
 **Qué hice:** Reproduje los bloqueos de la revisión autorizada y acoté la selección del ejecutable y el acceso a objects; 19 pruebas del laboratorio y 29 existentes aprobadas. Verificación independiente limitada aprobada; validación nativa pendiente.
