@@ -31,6 +31,8 @@ a five-second timeout, no inherited Git overrides or user/system configuration,
 and no network or credential operation. Missing/failed Git inspection returns
 `git_inspection_unavailable` (exit 3) before writes. Ordinary paths without these
 markers need no Git subprocess. No prior directory is reused or repaired.
+Executable lookup uses absolute, non-current-directory PATH entries. Object-store
+search/read access is checked before accepting a negative Git classification.
 
 The workspace contains only `workspace.json`. Its policy records seed 42, 100
 documents/50 MiB per source, 200 MiB per invocation, one local job, four elapsed

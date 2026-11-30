@@ -1,5 +1,11 @@
 # Bitácora · Maximiliano
 
+## 2026-11-30 - fix(specs): constrain Git probe execution and storage access
+
+**Qué hice:** Reproduje los bloqueos de la revisión autorizada y acoté la selección del ejecutable y el acceso a objects; 19 pruebas del laboratorio y 29 existentes aprobadas. Verificación independiente limitada aprobada; validación nativa pendiente.
+**Archivos clave:** spikes/receipt-corpus/receipt_lab/workspace.py, tests/test_cli.py y README.md.
+**Próximo paso:** completar validación dirigida sin reabrir revisiones anteriores ni publicar datos privados.
+
 ## 2026-11-30 - fix(specs): distinguish Git storage from ordinary directories
 
 **Qué hice:** Con autorización puntual del usuario, reproduje TV-001 y reemplacé la inferencia por nombres con una validación local acotada de Git. La carpeta común vuelve a servir para init/audit; repositorios bare, worktrees y junctions siguen rechazados. RED/GREEN observado; 19 pruebas del laboratorio y 29 existentes aprobadas. Verificación independiente limitada 6/6, diferencial sin cambios no pedidos y spot check del coordinador 3/3 aprobados. Sin cambios de corpus, modelos ni paquetes.

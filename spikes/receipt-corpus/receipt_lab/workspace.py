@@ -38,11 +38,21 @@ def is_git_storage(directory):
     """Ask Git to validate ambiguous storage names, without repository discovery."""
     if not ((directory / "HEAD").is_file() and (directory / "objects").is_dir()):
         return False
+    name = "git.exe" if os.name == "nt" else "git"
+    executable = next((str(Path(folder) / name) for folder in os.get_exec_path()
+                       if Path(folder).is_absolute() and Path(folder).resolve() != Path.cwd().resolve()
+                       and (Path(folder) / name).is_file()), None)
+    if executable is None:
+        raise LabError("git_inspection_unavailable", 3)
     environment = {key: os.environ[key] for key in ("PATH", "SystemRoot", "WINDIR") if key in os.environ}
     environment.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
                        GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0", GIT_NO_LAZY_FETCH="1")
     try:
-        result = subprocess.run(["git", "rev-parse", "--resolve-git-dir", str(directory)],
+        if not os.access(directory / "objects", os.R_OK | os.X_OK):
+            raise LabError("git_inspection_unavailable", 3)
+        with os.scandir(directory / "objects") as entries:
+            next(entries, None)
+        result = subprocess.run([executable, "rev-parse", "--resolve-git-dir", str(directory)],
                                 env=environment, stdin=subprocess.DEVNULL,
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                 timeout=5, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))

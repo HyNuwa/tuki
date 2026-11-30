@@ -13,9 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "cli.py"
 
 
-def invoke(*arguments):
+def invoke(*arguments, cwd=None):
     return subprocess.run([sys.executable, "-B", str(CLI), *map(str, arguments)],
-                          capture_output=True, text=True, encoding="utf-8")
+                          capture_output=True, text=True, encoding="utf-8", cwd=cwd)
 
 
 def snapshot(root):
@@ -31,6 +31,15 @@ class WorkspaceCLI(unittest.TestCase):
             (root / "HEAD").write_text("ordinary document\n")
             (root / "objects").mkdir()
             before = snapshot(root)
+            with patch("os.access", return_value=False), patch("subprocess.run", return_value=subprocess.CompletedProcess([], 128)):
+                with self.assertRaises(LabError):
+                    initialize(root / "new")
+            self.assertEqual(snapshot(root), before)
+            self.assertFalse((root / "new").exists())
+            with patch("os.scandir", side_effect=PermissionError("private-path")):
+                with self.assertRaises(LabError):
+                    initialize(root / "new")
+            self.assertEqual(snapshot(root), before)
             for failure in (OSError("private-path"), subprocess.TimeoutExpired("git", 5)):
                 with self.subTest(failure=type(failure).__name__):
                     with patch("subprocess.run", side_effect=failure):
@@ -46,9 +55,10 @@ class WorkspaceCLI(unittest.TestCase):
             ordinary = Path(scratch)
             (ordinary / "HEAD").write_text("ordinary non-git document\n")
             (ordinary / "objects").mkdir()
+            (ordinary / "git.exe").write_bytes(b"not an executable")
             existing = snapshot(ordinary)
             workspace = ordinary / "new"
-            initialized = invoke("init", "--workspace", workspace)
+            initialized = invoke("init", "--workspace", workspace, cwd=ordinary)
             self.assertEqual(initialized.returncode, 0, initialized.stderr)
             self.assertEqual(initialized.stderr, "")
             self.assertEqual(json.loads(initialized.stdout)["status"], "initialized")

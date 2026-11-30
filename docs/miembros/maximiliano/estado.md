@@ -4,7 +4,7 @@
 
 <!-- publication-status:start -->
 ## Foco actual
-TV-001 corregido en `0c545e1` bajo autorización puntual: Git valida la carpeta ambigua en vez de inferir por HEAD/objects. Pasan 19 pruebas del laboratorio, 29 existentes, recheck funcional independiente 6/6 y spot check del coordinador 3/3; sin bloqueos funcionales conocidos. Evaluación nativa del candidato nuevo: high/process_boundary por invocar Git local; consentimiento propio pendiente antes de revisar. La revisión histórica permanece escalada, sin aprobación ni acknowledgement y sin reabrirse. Publicación pendiente; GitHub `staging` y `main` siguen en `3735aec`.
+TV-001: revisión propia autorizada; tres hallazgos sobre ejecutable Git y acceso a objects corregidos en una tanda de hasta 44 líneas. Pasan 19 pruebas del laboratorio, 29 existentes y verificación independiente limitada; validación nativa pendiente. La revisión histórica permanece escalada, sin reabrirse. Sin publicación: GitHub `staging` y `main` siguen en `3735aec`.
 
 **Estado del piloto:** PP-OCRv6 procesó las 17 imágenes autorizadas. Hay 7 imágenes con confirmaciones humanas, correspondientes a 6 grupos de compra, y 9 filas de productos en el piloto técnico privado. La revisión visual/OCR de las otras 10 encontró 2 comprobantes de pago, 3 tickets extranjeros y 5 argentinos parciales/inconsistentes, incluyendo dos versiones de una misma foto. Esa revisión del asistente no amplió el gold humano ni modificó los exports. Ver [resumen histórico agregado](../../../spikes/qwen-text/PRIVATE-PILOT-STATUS.md).
 
