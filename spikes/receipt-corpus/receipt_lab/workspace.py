@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import stat
+import subprocess
 import uuid
 
 
@@ -33,6 +34,25 @@ def encoded(value):
                        allow_nan=False, indent=2) + "\n").encode("utf-8")
 
 
+def is_git_storage(directory):
+    """Ask Git to validate ambiguous storage names, without repository discovery."""
+    if not ((directory / "HEAD").is_file() and (directory / "objects").is_dir()):
+        return False
+    environment = {key: os.environ[key] for key in ("PATH", "SystemRoot", "WINDIR") if key in os.environ}
+    environment.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+                       GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0", GIT_NO_LAZY_FETCH="1")
+    try:
+        result = subprocess.run(["git", "rev-parse", "--resolve-git-dir", str(directory)],
+                                env=environment, stdin=subprocess.DEVNULL,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                timeout=5, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except (OSError, subprocess.TimeoutExpired):
+        raise LabError("git_inspection_unavailable", 3) from None
+    if result.returncode not in (0, 128):
+        raise LabError("git_inspection_unavailable", 3)
+    return result.returncode == 0
+
+
 def checked_path(destination, *, allow_git=False):
     root = Path(destination)
     if not root.is_absolute() or ".." in root.parts:
@@ -46,9 +66,8 @@ def checked_path(destination, *, allow_git=False):
             continue
         if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
             raise LabError("linked_destination", 3)
-        git_storage = (part / "HEAD").is_file() and (part / "objects").is_dir()
         if not allow_git and ((part / ".git").exists() or (part / ".git").is_symlink()
-                              or part.name == ".git" or git_storage):
+                              or part.name == ".git" or is_git_storage(part)):
             raise LabError("git_destination", 3)
     return root.resolve()
 

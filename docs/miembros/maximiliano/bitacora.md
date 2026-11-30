@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-11-30 - fix(specs): distinguish Git storage from ordinary directories
+
+**Qué hice:** Con autorización puntual del usuario, reproduje TV-001 y reemplacé la inferencia por nombres con una validación local acotada de Git. La carpeta común vuelve a servir para init/audit; repositorios bare, worktrees y junctions siguen rechazados. RED/GREEN observado; 19 pruebas del laboratorio y 29 existentes aprobadas. Verificación independiente limitada 6/6, diferencial sin cambios no pedidos y spot check del coordinador 3/3 aprobados. Sin cambios de corpus, modelos ni paquetes.
+
+**Archivos clave:** spikes/receipt-corpus/receipt_lab/workspace.py, tests/test_cli.py, README.md y odd/tasks/receipt-learning-lab.md.
+
+**Próximo paso:** evaluación del candidato nuevo y sincronización autorizada staging/main. La revisión anterior queda escalada, sin fingir aprobación ni reabrir su tanda agotada.
+
 ## 2026-11-30 - fix(specs): harden receipt lab input boundaries
 
 **Qué hice:** Reproduje los tres bloqueos de revisión nativa de T1 y apliqué una única corrección acotada: rechazar almacenamiento Git bare, aislar IDs de fuente inválidos y convertir NaN en error seguro sin modificar el registro. RED observado; 17 pruebas del laboratorio y 29 existentes aprobadas. Recheck funcional independiente limitado 3/3 aprobado, con regresiones reproducidas en la base y repetidas por el coordinador. Validación nativa pendiente.

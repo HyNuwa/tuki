@@ -11,7 +11,7 @@ bytecode. No installation, `.env`, credential loading or model execution is need
 The CLI uses only the standard library. The typed-record API imports the unchanged
 `LiteralReceipt` from `../qwen-text/literal.py`, which transitively imports the existing
 Qwen dependencies. That environment's `requirements.lock.txt` remains authoritative;
-no second lock, global install or dependency change is introduced in T1.
+no second lock, global install or Python dependency change is introduced in T1.
 
 ```powershell
 $LabPython -B spikes/receipt-corpus/cli.py init --workspace C:\outside-git\receipt-lab-v1
@@ -24,8 +24,13 @@ Choose your own existing outside-Git parent directory; the example is not a priv
 dataset locator. `init` requires a new absolute local path, not `..`, UNC/device paths,
 alternate data streams, a Git directory/worktree or a linked/reparse ancestor.
 It does not create missing parents. Git markers in ancestors include ordinary `.git`
-directories, linked-worktree `.git` files and bare storage (`HEAD` plus `objects`).
-No prior directory is reused or repaired.
+directories and linked-worktree `.git` files. For ambiguous `HEAD`/`objects` names,
+local Git validates the exact directory with `rev-parse --resolve-git-dir` before
+treating it as bare storage; names alone are not evidence. That read-only probe has
+a five-second timeout, no inherited Git overrides or user/system configuration,
+and no network or credential operation. Missing/failed Git inspection returns
+`git_inspection_unavailable` (exit 3) before writes. Ordinary paths without these
+markers need no Git subprocess. No prior directory is reused or repaired.
 
 The workspace contains only `workspace.json`. Its policy records seed 42, 100
 documents/50 MiB per source, 200 MiB per invocation, one local job, four elapsed

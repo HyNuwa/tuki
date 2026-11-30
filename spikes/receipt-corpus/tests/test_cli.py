@@ -24,6 +24,42 @@ def snapshot(root):
 
 
 class WorkspaceCLI(unittest.TestCase):
+    def test_unavailable_git_probe_preserves_ambiguous_destination_and_prior_bytes(self):
+        from receipt_lab.workspace import LabError, initialize
+        with tempfile.TemporaryDirectory(prefix="receipt-lab-test-") as scratch:
+            root = Path(scratch)
+            (root / "HEAD").write_text("ordinary document\n")
+            (root / "objects").mkdir()
+            before = snapshot(root)
+            for failure in (OSError("private-path"), subprocess.TimeoutExpired("git", 5)):
+                with self.subTest(failure=type(failure).__name__):
+                    with patch("subprocess.run", side_effect=failure):
+                        with self.assertRaises(LabError) as error:
+                            initialize(root / "new")
+                    self.assertEqual(error.exception.code, "git_inspection_unavailable")
+                    self.assertEqual(error.exception.exit_code, 3)
+                    self.assertEqual(snapshot(root), before)
+                    self.assertFalse((root / "new").exists())
+
+    def test_ordinary_head_and_objects_names_allow_workspace_and_offline_audit(self):
+        with tempfile.TemporaryDirectory(prefix="receipt-lab-test-") as scratch:
+            ordinary = Path(scratch)
+            (ordinary / "HEAD").write_text("ordinary non-git document\n")
+            (ordinary / "objects").mkdir()
+            existing = snapshot(ordinary)
+            workspace = ordinary / "new"
+            initialized = invoke("init", "--workspace", workspace)
+            self.assertEqual(initialized.returncode, 0, initialized.stderr)
+            self.assertEqual(initialized.stderr, "")
+            self.assertEqual(json.loads(initialized.stdout)["status"], "initialized")
+            for path, digest in existing.items():
+                self.assertEqual(hashlib.sha256((ordinary / path).read_bytes()).hexdigest(), digest)
+            before = snapshot(ordinary)
+            audit = invoke("sources", "audit", "--workspace", workspace, "--registry", ROOT / "sources.yaml")
+            self.assertEqual(audit.returncode, 0, audit.stderr)
+            self.assertEqual(json.loads(audit.stdout)["status"], "audited")
+            self.assertEqual(snapshot(ordinary), before)
+
     def test_bare_git_storage_is_rejected_without_changing_repository_bytes(self):
         with tempfile.TemporaryDirectory(prefix="receipt-lab-test-") as scratch:
             repository = Path(scratch) / "storage-with-spaces"
