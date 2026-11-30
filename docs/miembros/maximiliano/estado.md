@@ -8,7 +8,7 @@ Publicación autorizada del estado local seguro en `experiment/qwen-text-evaluat
 
 **Comprobaciones:** 29/29 pruebas Qwen aprobadas sobre los bytes corregidos, scanner de secretos aprobado y todos los recursos raster revisados. HyperFrames lint/render no ejecutados: el CLI activa telemetría y procesos de actualización; no se modificó su configuración.
 
-**Próximo paso:** Empaquetar diseño/herramientas y verificar el candidato final antes del push de ambas ramas, sin cambiar main.
+**Próximo paso:** Conservar herramientas locales y verificar el candidato final antes del push de ambas ramas, sin cambiar main.
 
 **Límites:** experimento sin entrenamiento Qwen ni cambio a producción. Publicar no implica una aprobación nativa de revisión; la revisión anterior sigue separada.
 <!-- publication-status:end -->
@@ -95,3 +95,6 @@ M2b S3 extraction/redaction experiment, branch `feat/m2b-s3-extraction`, locally
 
 
 **Evidencia Qwen completa 2026-11-30:** los 42 registros sintéticos y sus informes permanecen completos, con investigación y resumen agregado del piloto; datos reales fuera de Git. Índice nuevo distingue historia de instrucciones actuales. Próximo paso: integrar hacia adelante, empaquetar diseño/herramientas y verificación final de privacidad. Sin entrenamiento, push ni cambios a main.
+
+
+**Diseño preservado 2026-11-30:** fuentes y recursos originales sin cambios, tres licencias de fuentes completas y nota explícita sobre verificación HyperFrames no ejecutada. Estado/frames generados incluidos por el alcance autorizado, no presentados como checks nuevos. Pendientes: herramientas locales y auditoría final de publicación.

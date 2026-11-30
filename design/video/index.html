@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Schibsted Grotesk"; src: url("assets/schibsted-grotesk-latin.woff2") format("woff2"); font-weight: 400 900; }
+      @font-face { font-family: "Martian Mono"; src: url("assets/martian-mono-latin.woff2") format("woff2"); font-weight: 100 800; }
+      @font-face { font-family: "Silkscreen"; src: url("assets/silkscreen-latin.woff2") format("woff2"); }
+      :root {
+        --ground: #121210; --ground-line: #34342f; --on-ground: #fcfcf9; --on-ground-2: #b9b9ae;
+        --paper: #fcfcf9; --paper-3: #e6e6de; --ink: #121210; --ink-2: #45453f; --ink-3: #64645c;
+        --lilac: #c9b0f5; --lilac-deep: #9d7ae6; --yellow: #ffe14d; --cyan: #7fd3ef; --coral: #ff8a6b; --mint: #9be3b5;
+        --f-ui: "Schibsted Grotesk", sans-serif; --f-mono: "Martian Mono", monospace; --f-pix: "Silkscreen", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); color: var(--on-ground); font-family: var(--f-ui); }
+      #root { position: relative; width: 100%; height: 100%; }
+      .clip { position: absolute; inset: 0; padding: 120px 150px; display: flex; flex-direction: column; justify-content: center; }
+      .kicker { font: 400 26px/1 var(--f-pix); text-transform: uppercase; color: var(--on-ground-2); margin-bottom: 34px; }
+      .h1 { font: 900 220px/0.9 var(--f-ui); letter-spacing: -0.045em; }
+      .h2 { font: 900 104px/0.98 var(--f-ui); letter-spacing: -0.035em; max-width: 1400px; }
+      .lede { font-size: 38px; line-height: 1.35; color: var(--on-ground-2); max-width: 1100px; margin-top: 34px; }
+      .stamp { display: inline-block; border: 5px solid var(--on-ground); border-radius: 50%; padding: 10px 60px 18px; transform: rotate(-4deg); }
+      .tape { display: inline-block; background: var(--yellow); color: var(--ink); font: 700 26px/1.25 var(--f-mono); text-transform: uppercase; padding: 12px 22px; border: 2px solid var(--ink); transform: rotate(-1.5deg); }
+      .tape.ink { background: var(--on-ground); }
+      .row { display: flex; gap: 34px; align-items: center; }
+      .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; margin-top: 60px; }
+      .card { border: 2px solid var(--ground-line); border-radius: 34px; padding: 40px; }
+      .card .n { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; color: var(--ink); font: 400 26px/1 var(--f-pix); margin-bottom: 26px; }
+      .card h3 { font: 800 44px/1.1 var(--f-ui); margin-bottom: 14px; }
+      .card p { font-size: 30px; line-height: 1.35; color: var(--on-ground-2); }
+      .flow { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; margin-top: 70px; }
+      .step { border: 2px solid var(--on-ground); border-radius: 999px; padding: 22px 34px; font: 600 36px/1 var(--f-ui); }
+      .step.hl { background: var(--yellow); color: var(--ink); border-color: var(--yellow); }
+      .arr { font: 400 40px/1 var(--f-mono); color: var(--on-ground-2); }
+      .paper { position: relative; background: var(--paper); color: var(--ink); padding: 54px 60px; }
+      .paper::before, .paper::after { content: ""; position: absolute; left: 0; right: 0; height: 14px; background-size: 22px 14px; background-repeat: repeat-x; }
+      .paper::before { top: -13px; background-image: radial-gradient(circle at 50% 0, transparent 8px, var(--paper) 8.5px); }
+      .paper::after { bottom: -13px; background-image: radial-gradient(circle at 50% 14px, transparent 8px, var(--paper) 8.5px); }
+      .leader { display: flex; align-items: flex-end; gap: 16px; padding: 16px 0; font: 500 38px/1.3 var(--f-mono); }
+      .leader .k { font: 600 26px/1.3 var(--f-mono); text-transform: uppercase; color: var(--ink-2); padding-bottom: 6px; }
+      .leader .dots { flex: 1; border-bottom: 3px dotted var(--ink-3); margin-bottom: 16px; }
+      .mark { display: inline-block; width: 24px; height: 24px; margin-bottom: 12px; flex: none; }
+      .mark.e { background: var(--ink); }
+      .mark.c { background: var(--lilac-deep); border: 2px solid var(--ink); transform: rotate(45deg) scale(0.92); }
+      .mark.m { border: 3px solid var(--ink); }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 90px; align-items: center; }
+      .shot { border: 2px solid var(--ground-line); border-radius: 28px; overflow: hidden; box-shadow: 0 40px 80px -40px #000; }
+      .shot img { display: block; width: 100%; }
+      .caption { font: 500 28px/1.4 var(--f-mono); color: var(--on-ground-2); margin-top: 28px; text-transform: uppercase; }
+      .ocrline { font: 600 40px/1.3 var(--f-mono); background: var(--paper); color: var(--ink); padding: 22px 30px; border-radius: 14px; display: inline-block; }
+      .ocrline span { background: rgba(255, 225, 77, 0.6); }
+      .lane { display: grid; grid-template-columns: 330px 1fr; gap: 26px; align-items: center; margin-top: 26px; }
+      .lane .who { font: 400 24px/1.2 var(--f-pix); text-transform: uppercase; color: var(--on-ground-2); }
+      .json { font: 500 30px/1.45 var(--f-mono); color: var(--on-ground); background: #1c1c19; border: 2px solid var(--ground-line); border-radius: 18px; padding: 22px 28px; }
+      .json b { color: var(--yellow); font-weight: 600; }
+      .q { display: grid; grid-template-columns: 420px 1fr 120px; gap: 22px; align-items: center; font: 500 30px/1.2 var(--f-mono); margin: 12px 0; }
+      .bar { height: 26px; border-radius: 999px; background: #1c1c19; border: 2px solid var(--ground-line); overflow: hidden; }
+      .bar i { display: block; height: 100%; width: 0; background: var(--mint); }
+      .bar.lo i { background: var(--coral); }
+      .badge { display: inline-block; font: 700 24px/1 var(--f-mono); text-transform: uppercase; padding: 12px 20px; border-radius: 999px; background: var(--lilac); color: var(--ink); }
+      .sticker { display: grid; place-items: center; text-align: center; width: 380px; height: 380px; border-radius: 50%; background: var(--lilac); color: var(--ink); border: 2px solid var(--ink); font: 800 38px/1.05 var(--f-ui); text-transform: uppercase; padding: 50px; }
+      .no { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 50px; }
+      .no span { font: 600 28px/1 var(--f-mono); padding: 16px 24px; border: 3px dashed var(--coral); color: var(--coral); border-radius: 999px; text-decoration: line-through; }
+      .list { margin-top: 50px; border-top: 2px solid var(--ground-line); }
+      .list div { display: flex; gap: 30px; align-items: center; padding: 22px 0; border-bottom: 2px solid var(--ground-line); font-size: 36px; }
+      .list b { font: 700 24px/1 var(--f-mono); text-transform: uppercase; padding: 12px 18px; border-radius: 999px; color: var(--ink); min-width: 210px; text-align: center; }
+      .ok { background: var(--mint); } .wip { background: var(--yellow); } .next { background: var(--paper-3); }
+      .foot { position: absolute; left: 150px; right: 150px; bottom: 54px; display: flex; justify-content: space-between; font: 500 28px/1 var(--f-mono); color: var(--on-ground-2); text-transform: uppercase; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="60" data-width="1920" data-height="1080">
+
+      <section id="s1" class="clip" data-hold data-start="0" data-duration="5.5" data-track-index="0">
+        <div class="row" id="s1-top" style="margin-bottom:60px"><span class="tape">Datos sintéticos · demo</span></div>
+        <div class="h1"><span class="stamp" id="s1-stamp">TUKI</span></div>
+        <p class="lede" id="s1-lede">Del ticket de compra a datos verificables para agentes de IA, con la privacidad de quien contribuye protegida.</p>
+      </section>
+
+      <section id="s2" class="clip" data-hold data-start="5.5" data-duration="6.5" data-track-index="0">
+        <p class="kicker">01 · El problema</p>
+        <h2 class="h2" id="s2-h">Los agentes necesitan precios reales. Los tickets ya los tienen.</h2>
+        <div class="cards">
+          <div class="card s2c"><div class="n" style="background:var(--cyan)">A</div><h3>Mundo real</h3><p>Lo que se paga queda impreso en papel térmico, no en una API.</p></div>
+          <div class="card s2c"><div class="n" style="background:var(--yellow)">B</div><h3>Difícil de leer</h3><p>Papel borroso, cantidades ambiguas, totales que no cierran.</p></div>
+          <div class="card s2c"><div class="n" style="background:var(--coral)">C</div><h3>Datos personales</h3><p>Nada que identifique a una persona llega al comprador.</p></div>
+        </div>
+      </section>
+
+      <section id="s3" class="clip" data-start="12" data-duration="6.5" data-track-index="0">
+        <p class="kicker">02 · Cómo funciona</p>
+        <h2 class="h2">Contribuir, revisar, verificar, agregar.</h2>
+        <div class="flow">
+          <span class="step s3p">Foto del ticket</span><span class="arr s3p">→</span>
+          <span class="step hl s3p">OCR real</span><span class="arr s3p">→</span>
+          <span class="step hl s3p">Borrador editable</span><span class="arr s3p">→</span>
+          <span class="step s3p">Validación fiscal</span><span class="arr s3p">→</span>
+          <span class="step s3p">Verificación 2 de 2</span><span class="arr s3p">→</span>
+          <span class="step s3p">Agregado para agentes</span>
+        </div>
+        <p class="lede">En amarillo: lo que ya funciona.</p>
+      </section>
+
+      <section id="s4" class="clip" data-start="18.5" data-duration="7" data-track-index="0">
+        <div class="grid2" style="grid-template-columns:0.8fr 1.2fr">
+          <div>
+            <p class="kicker">03 · La app</p>
+            <h2 class="h2" style="font-size:88px">OCR real en el servidor. Revisión en tus manos.</h2>
+            <p class="caption">PaddleOCR local · sin enviar imágenes afuera</p>
+          </div>
+          <div class="shot" id="s4-shot"><img id="s4-img" src="assets/app-review.png" alt="Revisión de un ticket sintético con OCR real" /></div>
+        </div>
+      </section>
+
+      <section id="s5" class="clip" data-hold data-start="25.5" data-duration="6.5" data-track-index="0">
+        <div class="grid2">
+          <div>
+            <p class="kicker">04 · Principio</p>
+            <h2 class="h2" style="font-size:92px">Lo que leyó el OCR no se toca.</h2>
+            <p class="lede" style="font-size:32px">Cada valor muestra de dónde viene. Lo que no se pudo leer queda pendiente.</p>
+          </div>
+          <div class="paper">
+            <div class="leader s5l"><span class="k">Producto</span><span class="dots"></span><span>LECHE</span><span class="mark e"></span></div>
+            <div class="leader s5l"><span class="k">Cantidad</span><span class="dots"></span><span>2</span><span class="mark c"></span></div>
+            <div class="leader s5l"><span class="k">Precio unit.</span><span class="dots"></span><span style="color:var(--ink-3);font-style:italic">Por revisar</span><span class="mark m"></span></div>
+            <div class="leader s5l"><span class="k">Importe</span><span class="dots"></span><span>2.500,00</span><span class="mark e"></span></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="s6" class="clip" data-hold data-start="32" data-duration="11" data-track-index="0">
+        <div class="row" style="justify-content:space-between">
+          <p class="kicker" style="margin:0">05 · Próximo paso: IA local</p>
+          <span class="badge">Propuesta · en evaluación</span>
+        </div>
+        <h2 class="h2" style="font-size:80px;margin-top:26px">Ordenar el ticket sin que salga del servidor.</h2>
+        <div class="lane s6a"><span class="who">Texto OCR</span><span><span class="ocrline">2 x 1.250,00 <span>LECHE</span> 2.500,00</span></span></div>
+        <div class="lane s6a"><span class="who">LLM pequeño<br />Qwen / LFM</span><span class="json">{ <b>producto</b>: "LECHE", <b>cantidad</b>: 2, <b>precio</b>: "1.250,00", <b>importe</b>: "2.500,00" }</span></div>
+        <div class="lane s6a" style="align-items:start"><span class="who" style="padding-top:12px">Laya<br />decisiones</span>
+          <div>
+            <div class="q"><span>¿Es un producto?</span><span class="bar"><i id="b1"></i></span><span>0,97</span></div>
+            <div class="q"><span>¿Es un descuento?</span><span class="bar lo"><i id="b2"></i></span><span>0,03</span></div>
+            <div class="q"><span>¿Es el total?</span><span class="bar lo"><i id="b3"></i></span><span>0,01</span></div>
+          </div>
+        </div>
+        <p class="caption s6a" style="margin-top:24px">Valores ilustrativos · cada importe debe existir en el OCR · todo pasa por revisión</p>
+      </section>
+
+      <section id="s7" class="clip" data-start="43" data-duration="5.5" data-track-index="0">
+        <div class="grid2">
+          <div>
+            <p class="kicker">06 · Honestidad</p>
+            <h2 class="h2">Revisar no es aceptar.</h2>
+            <div class="no"><span class="s7n">Aceptado</span><span class="s7n">Verificado</span><span class="s7n">Entregable</span><span class="s7n">Recompensa aprobada</span></div>
+          </div>
+          <div style="display:grid;place-items:center"><div class="sticker" id="s7-st">Validación fiscal pendiente</div></div>
+        </div>
+      </section>
+
+      <section id="s8" class="clip" data-hold data-start="48.5" data-duration="6" data-track-index="0">
+        <p class="kicker">07 · Dónde estamos</p>
+        <h2 class="h2" style="font-size:84px">Lo que funciona y lo que sigue.</h2>
+        <div class="list">
+          <div class="s8r"><b class="ok">Hecho</b>Contratos probados en Base Sepolia con transacciones reales</div>
+          <div class="s8r"><b class="ok">Hecho</b>OCR local, revisión con procedencia, API con PostgreSQL</div>
+          <div class="s8r"><b class="wip">En curso</b>Imágenes privadas en R2 · IA local para ordenar tickets</div>
+          <div class="s8r"><b class="next">Sigue</b>Staging en Fluence, login con wallet, validación fiscal</div>
+        </div>
+      </section>
+
+      <section id="s9" class="clip" data-start="54.5" data-duration="5.5" data-track-index="0">
+        <div class="grid2" style="grid-template-columns:1fr 1fr">
+          <div>
+            <p class="kicker">08 · Demo</p>
+            <h2 class="h2" style="font-size:110px">Del ticket a los datos.</h2>
+            <p class="caption" style="color:var(--yellow);font-size:30px">hynuwa.github.io/tuki</p>
+          </div>
+          <div class="shot" id="s9-shot"><img src="assets/proto-panel.png" alt="Panel del prototipo con datos sintéticos" /></div>
+        </div>
+      </section>
+
+      <div class="foot clip" id="foot" data-start="0" data-duration="60" data-track-index="1" style="padding:0;top:auto;left:150px;right:auto;bottom:54px;width:1620px;height:auto;flex-direction:row;justify-content:space-between;white-space:nowrap">
+        <span>Tuki · evidencia antes que confianza  ·  Datos sintéticos — no representan compras reales</span>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const E = "power3.out";
+      const enter = (sel, t, extra = {}) => tl.fromTo(sel, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, ease: E, stagger: 0.12, ...extra }, t);
+      const leave = (sel, t) => tl.to(sel, { opacity: 0, duration: 0.4, ease: "power2.in" }, t);
+
+      // S1
+      tl.fromTo("#s1-stamp", { scale: 0.6, rotation: -20, opacity: 0 }, { scale: 1, rotation: -4, opacity: 1, duration: 0.8, ease: "back.out(1.6)" }, 0.2);
+      enter("#s1-top", 0.6); enter("#s1-lede", 1.0);
+      leave("#s1", 5.1);
+      // S2
+      enter("#s2 .kicker, #s2-h", 5.6); enter(".s2c", 6.4, { stagger: 0.25 });
+      leave("#s2", 11.6);
+      // S3
+      enter("#s3 .kicker, #s3 .h2", 12.1); enter(".s3p", 12.8, { stagger: 0.14, y: 20 }); enter("#s3 .lede", 15);
+      leave("#s3", 18.1);
+      // S4
+      enter("#s4 .kicker, #s4 .h2, #s4 .caption", 18.6);
+      tl.fromTo("#s4-shot", { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 0.8, ease: E }, 19.0);
+      tl.fromTo("#s4-img", { scale: 1 }, { scale: 1.12, duration: 6, ease: "none", transformOrigin: "75% 30%" }, 19.2);
+      leave("#s4", 25.1);
+      // S5
+      enter("#s5 .kicker, #s5 .h2, #s5 .lede", 25.6);
+      tl.fromTo("#s5 .paper", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.7, ease: E }, 26.0);
+      enter(".s5l", 26.5, { stagger: 0.35, y: 16 });
+      leave("#s5", 31.6);
+      // S6 Laya
+      enter("#s6 .kicker, #s6 .badge, #s6 .h2", 32.1);
+      enter(".s6a", 33.2, { stagger: 1.2 });
+      tl.to("#b1", { width: "97%", duration: 0.8, ease: E }, 36.0);
+      tl.to("#b2", { width: "3%", duration: 0.8, ease: E }, 36.3);
+      tl.to("#b3", { width: "1%", duration: 0.8, ease: E }, 36.6);
+      leave("#s6", 42.6);
+      // S7
+      enter("#s7 .kicker, #s7 .h2", 43.1); enter(".s7n", 43.8, { stagger: 0.15, y: 10 });
+      tl.fromTo("#s7-st", { scale: 0.5, rotation: 20, opacity: 0 }, { scale: 1, rotation: -9, opacity: 1, duration: 0.8, ease: "back.out(1.7)" }, 44.4);
+      leave("#s7", 48.1);
+      // S8
+      enter("#s8 .kicker, #s8 .h2", 48.6); enter(".s8r", 49.3, { stagger: 0.3, y: 16 });
+      leave("#s8", 54.1);
+      // S9
+      enter("#s9 .kicker, #s9 .h2, #s9 .caption", 54.6);
+      tl.fromTo("#s9-shot", { opacity: 0, y: 60, rotation: 2 }, { opacity: 1, y: 0, rotation: 0, duration: 0.8, ease: E }, 55.0);
+      tl.to("#s9-shot", { scale: 1.04, duration: 4.5, ease: "none" }, 55.5);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

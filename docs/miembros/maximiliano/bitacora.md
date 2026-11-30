@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-11-30 - docs(demo): preserve local design and review artifacts
+
+**Qué hice:** Conservé fuentes, recursos sintéticos, frames y estado local de diseño sin modificar sus bytes. Acompañé las tres fuentes con licencias completas y documenté que los checks guardados no equivalen a una verificación nueva. JSON y hashes verificados; la auditoría independiente anterior inspeccionó imágenes y fuentes. No se ejecutó HyperFrames por sus efectos de telemetría/actualización.
+
+**Archivos clave:** design/slides/, design/video/, design/PUBLICATION-STATUS.md y .impeccable/review/.
+
+**Próximo paso:** conservar herramientas locales y completar la verificación final de privacidad antes del push autorizado; sin cambios a main.
+
 ## 2026-11-30 - fix(domain): integrate reviewed Qwen harness corrections
 
 **Qué hice:** Integré hacia adelante los bytes ya revisados en el worktree aislado, sin merge, rebase ni reescritura de commits. Se incorporan correcciones de diagnóstico/checkpoint, evidencia de cantidades y opciones de adquisición, con sus pruebas y guías. Los 42 resultados históricos siguen intactos; se preservan ambas bitácoras propias.
