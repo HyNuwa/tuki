@@ -4,13 +4,13 @@
 
 <!-- publication-status:start -->
 ## Foco actual
-TV-001: revisión propia autorizada; tres hallazgos sobre ejecutable Git y acceso a objects corregidos en una tanda de hasta 44 líneas. Pasan 19 pruebas del laboratorio, 29 existentes y verificación independiente limitada; validación nativa pendiente. La revisión histórica permanece escalada, sin reabrirse. Sin publicación: GitHub `staging` y `main` siguen en `3735aec`.
+La validación nativa de `f01d2b5` confirmó los tres arreglos originales, pero escaló TV-REG-001: en POSIX se podría seleccionar un archivo git sin permiso de ejecución antes de otro válido en PATH. Evidencia estática, no corrida POSIX en esta PC Windows. Pasan 19 pruebas del laboratorio, 29 existentes y verificación independiente limitada en Windows. Sin aprobación nativa ni publicación; ambas revisiones escaladas se conservan, no se reabren.
 
 **Estado del piloto:** PP-OCRv6 procesó las 17 imágenes autorizadas. Hay 7 imágenes con confirmaciones humanas, correspondientes a 6 grupos de compra, y 9 filas de productos en el piloto técnico privado. La revisión visual/OCR de las otras 10 encontró 2 comprobantes de pago, 3 tickets extranjeros y 5 argentinos parciales/inconsistentes, incluyendo dos versiones de una misma foto. Esa revisión del asistente no amplió el gold humano ni modificó los exports. Ver [resumen histórico agregado](../../../spikes/qwen-text/PRIVATE-PILOT-STATUS.md).
 
 **No realizado:** entrenamiento/fine-tuning de Qwen, integración de embeddings ni reemplazo del extractor productivo. El diseño productivo sigue con PP-OCRv6 + GLM-OCR. La PC disponible tiene 16 GB RAM, Ryzen 5 4600G y no tiene GPU; no hay una medición de entrenamiento en ese equipo.
 
-**Próximo paso:** evaluación del candidato nuevo, luego publicación incremental autorizada. No se reabre la revisión escalada ni se repite una revisión completa por rutina. Después siguen adaptadores, generación y OCR; todavía no hay corpus generado ni entrenamiento. Falta medir factibilidad CPU y acceso/licencia de EmbeddingGemma si se usa ese brazo. Android y cómputo externo siguen sin asumirse autorizados.
+**Próximo paso:** decisión sobre un arreglo puntual del permiso de ejecución y su prueba, aclarando si el candidato nuevo continúa sin otra revisión nativa completa. No hay desactivación global ni reintento automático de las tandas agotadas. Después del cierre siguen adaptadores, generación y OCR; todavía no hay corpus generado ni entrenamiento. Android y cómputo externo siguen sin asumirse autorizados.
 
 **Publicación:** aplicar el [flujo incremental acordado](../../tareas/README.md#publicación-incremental), con avances frecuentes a staging y promoción a main dentro del alcance autorizado. Corpus, etiquetas y pesos permanecen fuera de Git. Engram continúa pendiente de identidad registrada por el host.
 <!-- publication-status:end -->
