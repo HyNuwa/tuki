@@ -24,6 +24,31 @@ def snapshot(root):
 
 
 class WorkspaceCLI(unittest.TestCase):
+    def test_nonexecutable_path_entry_does_not_shadow_later_git(self):
+        from receipt_lab.workspace import initialize
+        with tempfile.TemporaryDirectory(prefix="receipt-lab-test-") as scratch:
+            root = Path(scratch)
+            (root / "HEAD").write_text("ordinary document\n")
+            (root / "objects").mkdir()
+            blocked = root / "first-path-entry"
+            blocked.mkdir()
+            candidate = blocked / ("git.exe" if os.name == "nt" else "git")
+            candidate.write_bytes(b"not an executable")
+            candidate.chmod(0o600)
+            before = snapshot(root)
+            actual_access = os.access
+
+            def access(path, mode):
+                # Windows cannot express POSIX execute bits; inject that OS result only.
+                if os.name == "nt" and Path(path) == candidate and mode == os.X_OK:
+                    return False
+                return actual_access(path, mode)
+
+            with patch.dict(os.environ, {"PATH": str(blocked) + os.pathsep + os.environ["PATH"]}), patch("os.access", side_effect=access):
+                self.assertEqual(initialize(root / "new")["status"], "initialized")
+            for path, digest in before.items():
+                self.assertEqual(hashlib.sha256((root / path).read_bytes()).hexdigest(), digest)
+
     def test_unavailable_git_probe_preserves_ambiguous_destination_and_prior_bytes(self):
         from receipt_lab.workspace import LabError, initialize
         with tempfile.TemporaryDirectory(prefix="receipt-lab-test-") as scratch:
@@ -31,7 +56,11 @@ class WorkspaceCLI(unittest.TestCase):
             (root / "HEAD").write_text("ordinary document\n")
             (root / "objects").mkdir()
             before = snapshot(root)
-            with patch("os.access", return_value=False), patch("subprocess.run", return_value=subprocess.CompletedProcess([], 128)):
+            actual_access = os.access
+            with (
+                patch("os.access", side_effect=lambda path, mode: Path(path) != root / "objects" and actual_access(path, mode)),
+                patch("subprocess.run", return_value=subprocess.CompletedProcess([], 128)),
+            ):
                 with self.assertRaises(LabError):
                     initialize(root / "new")
             self.assertEqual(snapshot(root), before)

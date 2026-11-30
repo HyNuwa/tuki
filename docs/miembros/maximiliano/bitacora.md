@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-11-30 - fix(specs): skip non-executable Git candidates
+
+**Qué hice:** Con autorización puntual y sin otra revisión nativa completa del candidato, agregué el requisito X_OK para elegir Git y una regresión del primer candidato no ejecutable. RED/GREEN observado; 20 pruebas del laboratorio y 29 existentes aprobadas. Verificación independiente limitada 4/4 y spot check del coordinador 3/3 aprobados, sin diferencias no pedidas. En Windows se inyecta únicamente el resultado POSIX de permiso; Docker local no está disponible para una corrida Linux real.
+
+**Archivos clave:** spikes/receipt-corpus/receipt_lab/workspace.py, tests/test_cli.py y README.md.
+
+**Próximo paso:** sincronizar el avance seguro a staging/main. Las revisiones globales no se desactivan y los estados históricos escalados se conservan.
+
 ## 2026-11-30 - fix(specs): constrain Git probe execution and storage access
 
 **Qué hice:** Reproduje los bloqueos de la revisión autorizada y acoté la selección del ejecutable y el acceso a objects; 19 pruebas del laboratorio y 29 existentes aprobadas. Verificación independiente limitada aprobada; validación nativa pendiente.

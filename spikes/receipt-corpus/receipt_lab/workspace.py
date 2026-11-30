@@ -41,7 +41,8 @@ def is_git_storage(directory):
     name = "git.exe" if os.name == "nt" else "git"
     executable = next((str(Path(folder) / name) for folder in os.get_exec_path()
                        if Path(folder).is_absolute() and Path(folder).resolve() != Path.cwd().resolve()
-                       and (Path(folder) / name).is_file()), None)
+                       and (Path(folder) / name).is_file()
+                       and os.access(Path(folder) / name, os.X_OK)), None)
     if executable is None:
         raise LabError("git_inspection_unavailable", 3)
     environment = {key: os.environ[key] for key in ("PATH", "SystemRoot", "WINDIR") if key in os.environ}
