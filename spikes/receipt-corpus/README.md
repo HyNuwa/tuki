@@ -248,10 +248,11 @@ Existing private receipts, production code and model weights are unchanged.
 ## Training acquisition/install outcome (T7, 2026-12-01)
 
 The authorized isolated environment now contains all 62 verified candidate
-wheels. Offline installation and `pip check` passed; eight nonweight model files
-also passed size/hash checks. Original weights are **not acquired**: their
-595,329,024-byte partial exhausted the 30-minute transfer budget and remains
-immutable/unverified. No model load, generation, optimization or adapter exists.
+wheels and **all nine original model files**. Offline installation and `pip check`
+passed. After the first transfer stopped at 30 minutes, the explicitly authorized
+90-minute range-resume completed in 114.265 seconds. Full weights passed the
+approved SHA-256; the old 595,329,024-byte partial remains immutable. No model
+load, generation, optimization or adapter exists.
 
 The first request rejected an official CDN missing from the operational exact-host
 list. A HEAD-only diagnosis and [official HF documentation](https://huggingface.co/docs/hub/en/models-downloading)
@@ -261,13 +262,15 @@ rejection. Only that host was added, with unchanged sources, revision and caps.
 | Observed stage | Result |
 | --- | --- |
 | Eight nonweight model files | 22,973,815 bytes, fully verified |
+| Original weight file | 1,746,942,600 bytes; full SHA-256 `04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696` |
+| Authorized range resume | HTTP 206; exact suffix 1,151,613,576 bytes; 114.265 seconds; original partial preserved |
 | 62 package wheels | 204,759,373 bytes, fully verified |
 | Separate small-file/package download | 46.188 seconds; no weight retry |
 | Offline exact-wheel installation | Exit 0, 221.516 seconds |
 | Dependency integrity | `pip check` exit 0 |
 | Corrected offline imports | Torch, Transformers, PEFT, TRL, Accelerate and Datasets imported; CPU/version assertions passed |
 | Tokenizer/mask audit | Independent diagnosis verifies two unpadded synthetic masks; original failed assertion compared `BatchEncoding` to a list, not token IDs; M3 incomplete |
-| Actual training capability | M4 `not_run`; incomplete checkpoint and insufficient observed headroom prevent a model load |
+| Actual training capability | M4 `not_run`; checkpoint complete, but observed RAM headroom remains below language weights alone |
 
 The scrubbed Windows child initially failed Torch cache initialization through
 `getpass.getuser()`/Unix `pwd`. An explicit owned `TORCHINDUCTOR_CACHE_DIR` resolved
@@ -280,9 +283,15 @@ collator masks remain untested. The secondary `multiprocess.resource_tracker`
 shutdown warning is retained separately; the fresh diagnostic had empty stderr.
 Successful imports and fixture masks do not establish training compatibility.
 The corrected import child peaked at 528,691,200 RSS bytes with minimum host
-availability 4,432,887,808 bytes, preserving the 3 GiB reserve. Tentative partial-header
-metadata implies about 2.803 GiB for float32 language weights alone, before other
-allocations; it is not full-checkpoint integrity proof. Prior data/environments and
+availability 4,432,887,808 bytes, preserving the 3 GiB reserve. The fully verified
+checkpoint header contains 320 language tensors/752,393,024 elements: float32
+language weights alone need 3,009,572,096 bytes (about 2.803 GiB), excluding other
+allocations and without duplicating the tied output head. After acquisition,
+4,565,753,856 bytes were available; only 1,335,472,128 remain above the 3 GiB floor.
+That is insufficient for language weights alone, so no model load was attempted.
+Parent independently streamed all nine model hashes, checked the Safetensors
+index/header inventory and full extent, and rehashed the unchanged original
+partial. The complete nine-file payload totals 1,769,916,415 bytes. Prior data/environments and
 failed attempts remain intact. The planned repository training CLI is still
 unimplemented; private operational commands are not that public interface.
 Independent acquisition/install verification and the parent's repeated offline

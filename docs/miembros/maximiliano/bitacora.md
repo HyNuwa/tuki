@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-12-01 - docs(specs): record verified Qwen weight acquisition
+
+**Qué hice:** Reanudé únicamente los pesos con autorización de hasta 90 minutos. La respuesta HTTP 206 entregó el tramo exacto restante en 114,265 segundos; archivo completo de 1.746.942.600 bytes verificado por SHA-256 antes de publicarlo en la ubicación privada. El parcial original sigue intacto y los nueve archivos del modelo fueron verificados nuevamente por el coordinador.
+
+**Archivos clave:** README del laboratorio, odd/tasks/receipt-learning-lab.md y estado propio; pesos, parcial y auditorías fuera de Git. No cambiaron código, paquetes, corpus ni entornos anteriores.
+
+**Próximo paso:** disponer de RAM suficiente antes del preflight. Se observaron unos 4,25 GiB disponibles; pesos de lenguaje float32 y reserva ya requieren unos 5,8 GiB, sin otras asignaciones. Faltan pruebas de longitudes y padding; no se cargó el modelo ni se inició entrenamiento o embeddings.
+
 ## 2026-12-01 - docs(specs): record isolated Qwen environment acquisition
 
 **Qué hice:** Con autorización explícita, adquirí y verifiqué 62 wheels y ocho archivos pequeños del modelo en un entorno nuevo. Instalación offline y pip check aprobados. La transferencia de pesos agotó su límite de 30 minutos; se conservan 595.329.024 bytes parciales, todavía sin integridad completa. El CDN oficial faltante se verificó antes de corregir la lista de hosts.
