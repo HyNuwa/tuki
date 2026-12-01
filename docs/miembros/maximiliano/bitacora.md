@@ -12,6 +12,8 @@
 
 **Verificación:** revalidación limitada aprobada; timeout124 con hijo terminado en ambos casos y control de RSS correcto. Spot check propio 2/2. Export privado final 5/1/1 validado sin cambiar hashes. Evaluación nativa high/due; no aprobación ni publicación de este candidato todavía.
 
+**Commit:** avance `012c3f0` guardado en la rama experimental con hooks/scanner activos. Evaluación exacta del commit: high/due; elección nativa del candidato pendiente. No se publicó ni se tocó main local; staging/main siguen en su último estado verificado `c4692ca`.
+
 ## 2026-11-30 - feat(specs): inspect receipt source annotations offline
 
 **Qué hice:** Implementé adaptadores offline de CORD y Synthetic Receipts OCR y un informe CLI de cobertura/exclusiones. No convierten anotaciones ni cajas del generador en OCR real; tampoco completan cantidades o copian source_title. RED/GREEN observado; 32 pruebas del laboratorio y 29 existentes aprobadas también por verificador independiente. Seis controles previos conservan salidas/códigos exactos. Diez casos inventados por fuente auditados, cero ejemplos habilitados para entrenamiento; privacidad/errores y hashes sin cambios verificados.
