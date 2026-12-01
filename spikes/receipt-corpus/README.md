@@ -245,6 +245,55 @@ worker observations, never represent them as real OCR, and never load model weig
 Acquisition/`ingest`, semantic targets/indexes and training remain unimplemented.
 Existing private receipts, production code and model weights are unchanged.
 
+## Training acquisition audit (T7, 2026-12-01)
+
+The corpus is ready, but the training stack and original checkpoint are not
+installed. This is a metadata/documentation audit, **not** a successful CPU
+preflight or a tested dependency lock. No weight/tokenizer payload, wheel,
+environment installation, model computation or credential access occurred.
+
+| Candidate / boundary | Verified evidence or pending gate |
+| --- | --- |
+| Original model | Public, ungated, Apache-2.0 `Qwen/Qwen3.5-0.8B`, post-trained Transformers format, revision `2fc06364715b967f1860aea9cf38778875588b17`; not `-Base` or serving GGUF |
+| Model files | Nine text-loading files including weights, index, tokenizer/config/template and license; declared total 1,769,916,415 bytes (about 1.648 GiB); separate cap 4 GiB |
+| Package plan | 62 released Windows CPython 3.12-compatible wheels; 111 active dependency edges checked; declared total 204,759,373 bytes (about 195.3 MiB); separate cap 512 MiB |
+| Artifact sources | Pinned Hugging Face model repository; public PyPI/files.pythonhosted.org; official PyTorch CPU index and its download-r2.pytorch.org artifacts; no authentication needed for this plan |
+| Candidate versions | Python 3.12, CPU Torch 2.10.0+cpu, Transformers 5.3.0, PEFT 0.18.1, TRL 0.29.0, Accelerate 1.12.0, Hub 1.4.1, Tokenizers 0.22.2, Safetensors 0.7.0 |
+| Isolation | New outside-Git training environment/cache only; do not modify the OCR, original Qwen or global environments; no CUDA/fused-kernel/sdist fallback |
+| Resource evidence | Snapshot: 19.13 GiB free disk, 3.59 GiB available RAM; installed footprint unknown. Recheck the 12 GiB disk prerequisite and preserve the training 3 GiB host floor/12 GiB child RSS ceiling |
+
+The exact package allowlist/hash plan is retained privately; its metadata file
+SHA-256 is `75892427b6b2f200217ed5d07dab045463e394d2d8a84c7fe26fc3a72f356ca6`.
+Expected combined model/package transfer is about **1.839 GiB**. Caps provide
+failure bounds, not permission to substitute packages or additional artifacts.
+An explicit acquisition approval is still required before fetching payloads.
+
+Released source provides `Qwen3_5ForCausalLM` with nested `Qwen3_5TextConfig` and
+the language-prefix conversion. Vision/MTP omissions must be deliberate; missing
+or newly initialized language weights block preflight. Pure-Torch delta/convolution
+fallbacks are documentary candidates, not measured CPU backward support. The
+pinned template supports `enable_thinking=False` but lacks generation markers, so
+`assistant_only_loss` alone cannot prove correct masks. Real load, mask fixtures,
+finite backward/update, frozen-base evidence and adapter reload remain mandatory.
+The RAM snapshot leaves less headroom above the guard than even the float32 token
+embedding needs; do not infer capacity or start a model load from that snapshot.
+
+Training should reuse existing extraction helpers without changing their frozen
+bytes merely to add new modules; otherwise the validated corpus bindings change.
+Corpus privacy/rights, no uploads/cloud, and the separate embedding-access gate
+remain unchanged.
+
+Primary evidence: [pinned model metadata](https://huggingface.co/api/models/Qwen/Qwen3.5-0.8B/revision/2fc06364715b967f1860aea9cf38778875588b17?blobs=true),
+[model card](https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/2fc06364715b967f1860aea9cf38778875588b17/README.md),
+[released text loader](https://github.com/huggingface/transformers/blob/v5.3.0/src/transformers/models/qwen3_5/modeling_qwen3_5.py),
+[released conversion mapping](https://github.com/huggingface/transformers/blob/v5.3.0/src/transformers/conversion_mapping.py),
+[Transformers metadata](https://pypi.org/pypi/transformers/5.3.0/json),
+[PEFT metadata](https://pypi.org/pypi/peft/0.18.1/json),
+[TRL metadata](https://pypi.org/pypi/trl/0.29.0/json),
+[official CPU Torch index](https://download.pytorch.org/whl/cpu/torch/).
+Version-sensitive evidence uses actual release tags: Context7 substituted 5.6.0
+when queried for Transformers 5.3.0, so that substitution was not used as proof.
+
 ## Failure contract and checks
 
 Errors are JSON on stderr with stable codes, no offending input/path/receipt text;

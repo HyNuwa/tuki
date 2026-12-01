@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-12-01 - docs(specs): audit Qwen CPU training prerequisites
+
+**Qué hice:** Audité el checkpoint original Qwen3.5-0.8B, no el GGUF, y una selección de releases para CPU/Python 3.12. Metadatos primarios: nueve archivos del modelo, unos 1,648 GiB; 62 wheels con 111 dependencias activas verificadas, unos 195,3 MiB. Se comprobaron revisión, hashes declarados, tamaños, plataformas y restricciones; no se descargaron pesos, tokenizer ni paquetes. El loader textual y los fallbacks requieren prueba real, no se declararon compatibles por documentación solamente.
+
+**Archivos clave:** README del laboratorio y odd/tasks/receipt-learning-lab.md; plan completo y auditoría fuera de Git. Código, corpus y entornos anteriores intactos. El snapshot de RAM no habilita asumir capacidad para entrenar.
+
+**Próximo paso:** autorización del plan de adquisición limitado y entorno aislado; después probar máscaras, carga completa del lenguaje y forward/backward/update/reload con límites. No entrenamiento, embeddings, credenciales, subidas privadas ni cambios del extractor en esta etapa.
+
 ## 2026-12-01 - docs(specs): close first synthetic receipt corpus
 
 **Qué hice:** Completé el lote de 100 imágenes con el controlador aprobado: 100 OCR correctos, 92 ejecuciones nuevas y ocho reutilizadas. La alineación conservadora aceptó 84 comprobantes con 192 ítems y excluyó 16 casos sin inventar etiquetas. Export congelado en 66/8/10, con 42 grupos y siete familias aceptadas; ocho cantidades y diez precios unitarios quedan nulos.
