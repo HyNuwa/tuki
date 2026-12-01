@@ -1,5 +1,15 @@
 # Bitácora · Maximiliano
 
+## 2026-11-30 - fix(specs): harden receipt corpus cache and output boundaries
+
+**Qué hice:** Con revisión nativa autorizada, reproduje cinco problemas: probe fuera del presupuesto, modelos omitidos al reutilizar caché, fallos que impedían reanudar, texto adyacente absorbido por productos y reportes con texto libre. Corregí dentro del único plan de 200 líneas: reloj completo, verify_models existente, caché de éxitos e intentos inmutables, atestación estricta del producto y allowlist de agregados. RED/GREEN observado; suites propias 52/52 y 29/29.
+
+**Archivos clave:** receipt_lab/{ocr,align,report}.py, tests/test_ocr.py y tests/test_exports.py, con README y logbook.
+
+**Próximo paso:** verificación independiente acotada y validación nativa del árbol corregido, sin nueva revisión completa. Los 100 OCR siguen bloqueados por RAM; no inferencia nueva, entrenamiento, embeddings ni publicación en este paso.
+
+**Verificación:** cinco temas aprobados independientemente, baseline 7 fallos/1 error y candidato 4/4; spot check propio 4/4. Probe real contra modelos vacíos rechazado en 0,388 s sin inferencia. Export privado v4 conserva 5/1/1 y valida; resta validación nativa del commit corregido.
+
 ## 2026-11-30 - feat(specs): add synthetic receipt OCR corpus pipeline
 
 **Qué hice:** Implementé generación reproducible de tickets argentinos, OCR real secuencial y reanudable, alineación conservadora por geometría, proyección sintética y export JSONL separado de auditoría. Generadas 100 imágenes/50 grupos; plan 80/10/10 sin cruces de formato o pares. Piloto real: ocho OCR, siete comprobantes aceptados y uno excluido por descripción multirregión; export diagnóstico 5/1/1. La tanda de 100 se detuvo tras cuatro chunks al bajar la RAM disponible de 1 GiB. Corregí la medición del launcher de Windows mediante regresión RED/GREEN para incluir y terminar descendientes; no recalifiqué la evidencia histórica.

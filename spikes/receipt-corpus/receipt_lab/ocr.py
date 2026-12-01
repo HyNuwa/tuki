@@ -232,6 +232,12 @@ def run_ocr(workspace, generation_run, python, models, cache, *, limit=None, tim
     runner = runner or execute_worker
     if not 1 <= timeout <= 180 or not 1 <= budget <= POLICY["run_max_seconds"]:
         raise LabError("invalid_ocr_budget", 2)
+    started = time.monotonic()
+    def remaining():
+        seconds = budget - (time.monotonic() - started)
+        if seconds <= 0:
+            raise LabError("ocr_wall_budget",5)
+        return seconds
     directory, generation = read_run(workspace, generation_run)
     plan = read_json(directory / "plan.json")["samples"]
     limit = len(plan) if limit is None else limit
@@ -242,12 +248,17 @@ def run_ocr(workspace, generation_run, python, models, cache, *, limit=None, tim
     if not python.is_file() or not models.is_dir() or not cache.is_dir():
         raise LabError("ocr_runtime_unavailable", 3)
     environment = worker_environment()
-    probe = "import json,sys,importlib.metadata as m; print(json.dumps({'python':sys.version.split()[0],'packages':{d.metadata['Name']:d.version for d in m.distributions()}}))"
-    measured = runner([str(python), "-B", "-c", probe], environment, min(timeout, 30))
+    probe = ("import json,sys,hashlib,importlib.metadata as m; from pathlib import Path; "
+             "sys.path.insert(0,sys.argv[1]); from assets import verify_models; verify_models(sys.argv[2]); "
+             "print(json.dumps({'python':sys.version.split()[0],'packages':{d.metadata['Name']:d.version for d in m.distributions()},"
+             "'models_sha256':hashlib.sha256((Path(sys.argv[1])/'models.json').read_bytes()).hexdigest()}))")
+    measured = runner([str(python), "-B", "-c", probe, str(WORKER), str(models)], environment, min(timeout,30,remaining()))
+    remaining()
     try:
         runtime = json.loads(measured["stdout"])
         packages = {name.lower(): version for name, version in runtime["packages"].items()}
-        if measured["returncode"] or not runtime["python"].startswith("3.12.") or any(packages.get(k.lower()) != v for k, v in PACKAGES.items()):
+        if (measured["returncode"] or runtime["models_sha256"] != hashlib.sha256((WORKER/"models.json").read_bytes()).hexdigest()
+                or not runtime["python"].startswith("3.12.") or any(packages.get(k.lower()) != v for k, v in PACKAGES.items())):
             raise ValueError("runtime")
     except (ValueError, KeyError, TypeError, AttributeError):
         raise LabError("ocr_runtime_unavailable", 3) from None
@@ -275,24 +286,26 @@ def run_ocr(workspace, generation_run, python, models, cache, *, limit=None, tim
     except FileExistsError:
         raise LabError("ocr_job_locked", 3) from None
     observations, executed, reused, durations = [], 0, 0, []
-    started = time.monotonic()
     try:
         for sample in selected:
             if time.monotonic() - started >= budget:
                 raise LabError("ocr_wall_budget", 5)
             image = directory / f"images/{sample['sample_id']}.png"
             image_sha = hashlib.sha256(image.read_bytes()).hexdigest()
-            observation_id = "obs-" + hashlib.sha256((key + image_sha).encode()).hexdigest()[:32]
+            observation_id = "obs-" + hashlib.sha256((key + image_sha).encode()).hexdigest()[:32] + "-ok"
             observation_path = Path(workspace) / "runs" / observation_id
             if observation_path.exists():
                 _, prior = read_run(workspace, observation_id)
                 outcome = prior["metadata"]
+                if outcome["status"] != "ok":
+                    raise LabError("invalid_cached_observation",4)
                 reused += 1
             else:
+                effective_timeout = min(timeout,remaining())
                 try:
                     result = runner([str(python), "-B", str(WORKER / "worker.py"), "--input", str(image),
                                      "--models-dir", str(models), "--cache-dir", str(cache)], environment,
-                                    min(timeout, max(1, int(budget - (time.monotonic() - started)))))
+                                    effective_timeout)
                 except LabError as error:
                     if error.exit_code == 5:
                         report = {"status":"resource_blocked","error":error.code,"completed":len(observations),
@@ -310,12 +323,16 @@ def run_ocr(workspace, generation_run, python, models, cache, *, limit=None, tim
                     raise LabError("ocr_source_changed", 4)
                 outcome = {"status": status, "input_sha256": image_sha, "pin_sha256": hashlib.sha256(encoded(pin)).hexdigest(),
                            "seconds": result["seconds"], "max_sampled_rss_bytes": result["max_rss_bytes"], "returncode": result["returncode"],
-                           "error_code": parsed.get("code")}
+                           "error_code": parsed.get("code"), "effective_timeout_seconds":effective_timeout}
+                if status != "ok":
+                    observation_id = "attempt-" + uuid.uuid4().hex
                 publish_run(workspace, observation_id, {"response.json": result["stdout"], "stderr.txt": result["stderr"]}, outcome)
                 durations.append(result["seconds"])
                 executed += 1
                 if parsed.get("code") in {"runtime_unavailable", "model_missing", "model_integrity", "network_disabled"}:
                     raise LabError("ocr_prerequisite_blocked", 3)
+                if parsed.get("code") == "upstream_timeout" and effective_timeout < timeout:
+                    raise LabError("ocr_wall_budget",5)
             if outcome["input_sha256"] != image_sha or outcome["pin_sha256"] != hashlib.sha256(encoded(pin)).hexdigest():
                 raise LabError("ocr_lineage_changed", 4)
             observations.append({"sample_id": sample["sample_id"], "observation_run": observation_id, **outcome})
@@ -324,6 +341,9 @@ def run_ocr(workspace, generation_run, python, models, cache, *, limit=None, tim
             if len(durations) == 8 and statistics.median(durations) * (limit - len(observations)) * 1.5 > budget - (time.monotonic() - started):
                 raise LabError("ocr_forecast_over_budget", 5)
         successful = sum(row["status"] == "ok" for row in observations)
+        remaining()
+        if successful != limit:
+            summary_id = "attempt-" + uuid.uuid4().hex
         report = {"status": "ocr_complete" if successful == limit else "processed_with_failures", "run_id": summary_id,
                   "requested": limit, "successful": successful, "failed": limit - successful,
                   "executed": executed, "reused": reused, "elapsed_seconds": round(time.monotonic() - started, 3),

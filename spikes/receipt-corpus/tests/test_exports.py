@@ -30,6 +30,23 @@ def observation():
 
 
 class Exports(unittest.TestCase):
+    def test_report_rejects_imported_receipt_text_even_with_valid_file_digest(self):
+        with tempfile.TemporaryDirectory(prefix="receipt-lab-report-") as scratch:
+            workspace=Path(scratch)/"workspace"
+            initialize(workspace)
+            publish_run(workspace,"report-fixture",{"report.json":encoded({"status":"ocr_complete","requested":"PRIVATE CUSTOMER BOB"})},{"stage":"ocr"})
+            before=snapshot(workspace)
+            result=invoke("report","--workspace",workspace,"--run","report-fixture")
+            self.assertEqual(result.returncode,4)
+            self.assertNotIn("BOB",result.stdout+result.stderr)
+            self.assertEqual(snapshot(workspace),before)
+
+    def test_product_span_does_not_absorb_adjacent_untraced_text(self):
+        from receipt_lab.align import align_observation
+        sample,trace,response=observation()
+        response["regions"][0]["text"]="LCHE 1L STAFF BOB"
+        self.assertFalse(align_observation(sample,trace,response,{})["included"])
+
     def test_cli_align_export_validate_binds_ocr_trace_and_exact_messages(self):
         with tempfile.TemporaryDirectory(prefix="receipt-lab-chain-") as scratch:
             root = Path(scratch); workspace = root/"workspace"

@@ -1,5 +1,6 @@
 import base64
 import json
+import hashlib
 import os
 from pathlib import Path
 import sys
@@ -14,6 +15,8 @@ from tests.test_cli import snapshot
 
 
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lXcAAAAASUVORK5CYII=")
+PROBE = {"python":"3.12.0", "packages":{"Pillow":"13.0.0","paddleocr":"3.7.0","paddlex":"3.7.2","paddlepaddle":"3.3.1"},
+         "models_sha256":hashlib.sha256((Path(__file__).parents[2]/"s3-extraction/ocr-worker/models.json").read_bytes()).hexdigest()}
 
 
 class OCRController(unittest.TestCase):
@@ -55,7 +58,7 @@ class OCRController(unittest.TestCase):
             original = snapshot(workspace/"runs/gen-fixture")
             def runner(argv, environment, timeout):
                 if "--input" in argv: raise LabError("ocr_memory_budget",5)
-                return {"returncode":0,"stdout":encoded({"python":"3.12.0","packages":{"Pillow":"13.0.0","paddleocr":"3.7.0","paddlex":"3.7.2","paddlepaddle":"3.3.1"}})}
+                return {"returncode":0,"stdout":encoded(PROBE)}
             with self.assertRaises(LabError) as error:
                 run_ocr(workspace,"gen-fixture",sys.executable,root/"models",root/"cache",runner=runner)
             self.assertEqual(error.exception.exit_code,5)
@@ -85,7 +88,7 @@ class OCRController(unittest.TestCase):
                              "image": {"width": 1, "height": 1, "coordinateSpace": "decoded_pixels_top_left"},
                              "regions": [{"text": "0", "score": 0.9, "polygon": [[0, 0], [1, 0], [1, 1], [0, 1]]}]}
                 else:
-                    value = {"python": "3.12.0", "packages": {"Pillow": "13.0.0", "paddleocr": "3.7.0", "paddlex": "3.7.2", "paddlepaddle": "3.3.1"}}
+                    value = PROBE
                 return {"returncode": 0, "stdout": encoded(value), "stderr": b"", "seconds": 0.01, "max_rss_bytes": 0}
 
             first = run_ocr(workspace, "gen-fixture", sys.executable, models, cache, limit=1, runner=runner)
@@ -95,6 +98,64 @@ class OCRController(unittest.TestCase):
             self.assertEqual(second["successful"], 2)
             self.assertEqual(second["reused"], 1)
             self.assertEqual(snapshot(workspace / "runs" / first["run_id"]), old)
+            for name in ("gen-models","gen-budget"):
+                publish_run(workspace,name,{"plan.json":encoded(plan),"images/a.png":PNG,"images/b.png":PNG+b"fixture"})
+            empty = root/"empty"
+            empty.mkdir()
+            before = snapshot(workspace)
+            def invalid_models(argv, environment, timeout):
+                if argv[-1] == str(empty):
+                    return {"returncode":2,"stdout":b""}
+                return runner(argv,environment,timeout)
+            with self.subTest("selected_models_checked_before_cache"):
+                with self.assertRaises(LabError) as error:
+                    run_ocr(workspace,"gen-models",sys.executable,empty,cache,runner=invalid_models)
+                self.assertEqual(error.exception.exit_code,3)
+            clock = [0.0]
+            def slow_probe(argv, environment, timeout):
+                clock[0] += 2
+                return runner(argv,environment,timeout)
+            with self.subTest("probe_in_run_budget"), patch("receipt_lab.ocr.time.monotonic",side_effect=lambda:clock[0]):
+                with self.assertRaises(LabError) as error:
+                    run_ocr(workspace,"gen-budget",sys.executable,models,cache,budget=1,runner=slow_probe)
+                self.assertEqual(error.exception.exit_code,5)
+            self.assertEqual(snapshot(workspace),before)
+
+    def test_manual_resume_reexecutes_failed_attempts_without_overwriting_history(self):
+        from receipt_lab.ocr import run_ocr
+        for code,budget,exit_code in (("model_missing",14400,3),("upstream_timeout",1,5),("inference_failed",14400,None)):
+            with self.subTest(code=code), tempfile.TemporaryDirectory(prefix="receipt-lab-retry-") as scratch:
+                root=Path(scratch)
+                workspace=root/"workspace"
+                initialize(workspace)
+                (root/"models").mkdir()
+                (root/"cache").mkdir()
+                publish_run(workspace,"gen-fixture",{"plan.json":encoded({"samples":[{"sample_id":"a","family":"compact"}]}),"images/a.png":PNG})
+                failed,clock,calls=[True],[0.0],[]
+                def runner(argv,environment,timeout):
+                    value=PROBE
+                    if "--input" in argv:
+                        calls.append(1)
+                        value={"schemaVersion":1,"status":"ok","models":{"detection":"PP-OCRv6_small_det","recognition":"PP-OCRv6_small_rec"},
+                               "image":{"width":1,"height":1,"coordinateSpace":"decoded_pixels_top_left"},"regions":[]}
+                        if failed[0]:
+                            value={"status":"error","code":code}
+                            if code=="upstream_timeout":
+                                clock[0]+=2
+                    return {"returncode":2 if value.get("status")=="error" else 0,"stdout":encoded(value),"stderr":b"","seconds":0.01,"max_rss_bytes":0}
+                with patch("receipt_lab.ocr.time.monotonic",side_effect=lambda:clock[0]):
+                    if exit_code:
+                        with self.assertRaises(LabError) as error:
+                            run_ocr(workspace,"gen-fixture",sys.executable,root/"models",root/"cache",budget=budget,runner=runner)
+                        self.assertEqual(error.exception.exit_code,exit_code)
+                    else:
+                        self.assertEqual(run_ocr(workspace,"gen-fixture",sys.executable,root/"models",root/"cache",runner=runner)["failed"],1)
+                    old=snapshot(workspace)
+                    failed[0]=False
+                    clock[0]=0
+                    result=run_ocr(workspace,"gen-fixture",sys.executable,root/"models",root/"cache",runner=runner)
+                self.assertEqual((result["successful"],len(calls)),(1,2))
+                self.assertTrue(all(snapshot(workspace).get(k)==v for k,v in old.items()))
 
 
 if __name__ == "__main__":

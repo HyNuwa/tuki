@@ -166,6 +166,14 @@ It reuses complete chunks only when image and worker/controller/runtime pins mat
 No automatic retry or lock recovery occurs. An interrupted `.incomplete` run or
 an existing `.ocr-lock` needs operator inspection, never deletion as a repair.
 
+Every OCR invocation verifies the selected model bytes with the existing worker's
+`verify_models` before considering cached successes. The declared wall budget
+includes that probe. Only successful observations are reusable; failures and partial
+summaries remain immutable attempts, so a later manual invocation can finish them.
+Synthetic product text must exactly match its rendered field to attest the whole
+span; mismatches are excluded, never repaired. Reports enforce a fixed aggregate
+field/value allowlist and omit identifiers instead of echoing arbitrary artifacts.
+
 | Stage | Guarantees and deliberate limits |
 | --- | --- |
 | Generate | Even counts 20-100; exact Decimal accounting; 50 clean/altered purchase pairs at 100; eight families; preassigned 80/10/10 images, no family/pair crossing. Hidden truth is audit-only. |

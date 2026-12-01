@@ -91,6 +91,8 @@ def align_observation(sample, trace, response, lineage):
             if role == "product":
                 if len(associated) != 1 or not text.strip():
                     raise Exclude("mixed_product_region")
+                if text.strip() != printed[0]["text"]:
+                    raise Exclude("unverified_product_text")
                 start, end = len(text) - len(text.lstrip()), len(text.rstrip())
             else:
                 if any(e["role"] == "product" for e in associated):
