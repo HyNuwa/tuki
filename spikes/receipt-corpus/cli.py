@@ -37,6 +37,12 @@ def main(argv=None):
         generate.add_argument("--count", type=int, default=100, help="Even image count 20-100 (default: 100).")
         generate.add_argument("--seed", type=int, default=42)
         generate.add_argument("--font", required=True, help="Installed local font; recorded by hash, never copied.")
+        diverse = commands.add_parser("generate-diverse", help="Render one additive ar_diverse_v1 batch; legacy recipe unchanged.", allow_abbrev=False)
+        diverse.add_argument("--workspace", required=True)
+        diverse.add_argument("--count", type=int, default=100, help="Even batch image count 20-100 (default: 100).")
+        diverse.add_argument("--batch-index", type=int, required=True, help="Predeclared batch index 0-11; groups never cross batches.")
+        diverse.add_argument("--seed", type=int, default=42)
+        diverse.add_argument("--font", required=True, help="Installed local font, recorded but not redistributed.")
         ocr = commands.add_parser("ocr", help="Run pinned PP-OCRv6 sequentially; reuse validated observation chunks.", allow_abbrev=False)
         ocr.add_argument("--workspace", required=True)
         ocr.add_argument("--run", required=True, help="Generation run ID.")
@@ -65,6 +71,9 @@ def main(argv=None):
         elif args.command == "generate":
             from receipt_lab.generate import generate as generate_run
             result = generate_run(args.workspace, args.count, args.seed, args.font)
+        elif args.command == "generate-diverse":
+            from receipt_lab.generate_diverse import generate as generate_diverse
+            result = generate_diverse(args.workspace, args.count, args.seed, args.batch_index, args.font)
         elif args.command == "ocr":
             from receipt_lab.ocr import run_ocr
             result = run_ocr(args.workspace, args.run, args.python, args.models_dir, args.cache_dir,

@@ -15,6 +15,7 @@
 | [`receipt-corpus.md`](receipt-corpus.md) | Isolated receipt-learning lab: source eligibility, synthetic data, OCR-grounded labels and exports | Maximiliano | Existing OCR worker and literal experiment; no production replacement | Semantic lexical baseline |
 | [`receipt-model-training.md`](receipt-model-training.md) | Isolated Qwen adapter training, CPU feasibility and paired evaluation | Maximiliano | Receipt corpus and successful measured preflight | Semantic retrieval |
 | [`receipt-semantic-retrieval.md`](receipt-semantic-retrieval.md) | Isolated level-2 alias/catalog retrieval; optional EmbeddingGemma | Maximiliano | Corpus contracts; embedding access only for its optional arm | Corpus/model preparation |
+| [`receipt-cloud-handoff.md`](receipt-cloud-handoff.md) | Diverse local synthetic corpus and portable user-run cloud training package | Maximiliano | Existing corpus/OCR contracts; no agent cloud access | Semantic retrieval |
 
 ```text
 M1 ─────────────┐

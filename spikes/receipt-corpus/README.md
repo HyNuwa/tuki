@@ -245,6 +245,32 @@ worker observations, never represent them as real OCR, and never load model weig
 Acquisition/`ingest`, semantic targets/indexes and training remain unimplemented.
 Existing private receipts, production code and model weights are unchanged.
 
+## Diverse local data and manual cloud handoff
+
+The authorized direction is local synthetic preparation toward 1,000 **eligible**
+OCR-to-JSON examples, followed by a portable package the user runs on external
+compute. No agent cloud access, upload, GPU run or private-receipt transfer is
+authorized. See [handoff scope](../../odd/specs/receipt-cloud-handoff.md).
+
+`generate-diverse` adds `ar_diverse_v1` without changing the legacy `ar_core`
+recipe or its frozen-export bindings. Each batch has 20-100 even images, two
+variants per purchase group and a required batch index 0-11. Seed, new-code,
+recipe, installed-font and unchanged-renderer hashes identify each new run.
+Vocabulary includes 48 ordinary and six weighted descriptions, abbreviations,
+generic products, package-size strings, missing prints and varied item counts.
+Seven existing layouts are supported positives; multiline positives remain
+unsupported rather than being relabeled to increase the count.
+
+```powershell
+$LabPython -B spikes/receipt-corpus/cli.py generate-diverse --workspace <outside-git-workspace> --batch-index 0 --count 100 --seed 42 --font <installed-font>
+```
+
+Existing `ocr`, `align`, `export` and `validate` commands consume these immutable
+runs. One cumulative four-hour OCR budget includes the new pilot and scale-up,
+with at most 1,200 candidates; individual invocations do not reset it. Generated
+count is not eligible count. Portable aggregation and cloud scripts are tracked
+separately and are not implemented by this generator command.
+
 ## Training acquisition/install outcome (T7, 2026-12-01)
 
 The authorized isolated environment now contains all 62 verified candidate

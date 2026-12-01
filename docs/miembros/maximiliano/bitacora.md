@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-12-01 - feat(specs): add versioned diverse receipt batches
+
+**Qué hice:** Adopté la preparación local de datos y entrega para entrenamiento manual en nube. Agregué una receta nueva por lotes, sin cambiar archivos ligados al corpus anterior: 48 productos comunes, seis a granel, siete diseños compatibles, cantidades/importes variados y ausencias explícitas. No se generaron todavía nuevas etiquetas con OCR.
+
+**Archivos clave:** generate_diverse.py, receta ar_diverse_v1, CLI, pruebas, README y spec de entrega. Cuatro controles focales y 56 pruebas aprobados con render real; 11 diferenciales de CLI y validación del corpus congelado aprobados. Se corrigió con prueba RED/GREEN un ciclo de índices que omitía cuatro nombres a granel.
+
+**Próximo paso:** piloto OCR, agregado portátil y script reproducible de nube. Meta de 1.000 ejemplos elegibles dentro de límites declarados; sin subir datos, iniciar GPU remota o entrenar localmente.
+
 ## 2026-12-01 - docs(specs): record verified Qwen weight acquisition
 
 **Qué hice:** Reanudé únicamente los pesos con autorización de hasta 90 minutos. La respuesta HTTP 206 entregó el tramo exacto restante en 114,265 segundos; archivo completo de 1.746.942.600 bytes verificado por SHA-256 antes de publicarlo en la ubicación privada. El parcial original sigue intacto y los nueve archivos del modelo fueron verificados nuevamente por el coordinador.

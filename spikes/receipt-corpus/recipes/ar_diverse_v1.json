@@ -1,0 +1,29 @@
+{
+  "schema_version": "ar-diverse.v1",
+  "locale": "es-AR",
+  "max_batch_images": 100,
+  "max_batches": 12,
+  "target_eligible": 1000,
+  "variants": ["clean", "altered"],
+  "train_families": ["compact", "weighted", "promotions", "degraded", "footer-noise"],
+  "dev_families": ["qty-first"],
+  "test_families": ["columns"],
+  "unsupported_positive_families": ["multiline"],
+  "nominal_group_allocation": [80, 10, 10],
+  "simulated_observations_only": true,
+  "products": [
+    "LCHE ENT 1L", "LCHE DESC 1L", "LECHE ENTERA", "LECHE EN POLVO 400G",
+    "YERBA MATE", "YERBA MATE 500G", "YERBA SUAVE 1KG", "TE NEGRO 25UN",
+    "CAFE MOLIDO 250G", "AZUCAR 1KG", "EDULC LIQ 200ML", "SAL FINA 500G",
+    "ACEITE GIRASOL 900ML", "ACEITE MEZCLA 1.5L", "ARROZ LARGO 1KG", "FIDEOS SECOS 500G",
+    "HARINA 000 1KG", "POLENTA 500G", "AVENA INSTANT 400G", "LENTEJAS 400G",
+    "PURE TOMATE 520G", "ARVEJAS LATA 300G", "ATUN NATURAL 170G", "MAYONESA 250G",
+    "GALLETITAS SURT", "GALL AGUA 3X100G", "GALLETAS DULCES 200G", "PAN LACTAL 400G",
+    "PAN GENERICO", "FACTURAS X UN", "QUESO CREMA 290G", "MANTECA 200G",
+    "YOGUR NAT 190G", "DULCE LECHE 400G", "HUEVOS X6", "HUEVOS X12",
+    "AGUA MINERAL 2L", "GASEOSA COLA 1.5L", "JUGO NARANJA 1L", "SODA 2L",
+    "JABON TOC 3X125G", "DETERG LIMON 750ML", "LAVANDINA 1L", "JABON ROPA 800G",
+    "PAPEL HIG 4X30M", "ROLLO COCINA X3", "BOLSA RESID X10", "ESPONJA DOBLE X1"
+  ],
+  "weighted_products": ["MANZANA A GRANEL", "BANANA A GRANEL", "PAPA A GRANEL", "TOMATE A GRANEL", "ZANAHORIA A GRANEL", "CEBOLLA A GRANEL"]
+}
