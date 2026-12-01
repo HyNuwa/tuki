@@ -1,6 +1,6 @@
 # Estado · Maximiliano
 
-**Última actualización:** 2026-11-30
+**Última actualización:** 2026-12-01
 
 <!-- publication-status:start -->
 ## Foco actual
@@ -10,7 +10,9 @@ T3 completo y software T4-T5 publicado mediante `012c3f0` y corrección `afd1132
 
 **No realizado:** entrenamiento/fine-tuning de Qwen, integración de embeddings ni reemplazo del extractor productivo. El diseño productivo sigue con PP-OCRv6 + GLM-OCR. La PC disponible tiene 16 GB RAM, Ryzen 5 4600G y no tiene GPU; no hay una medición de entrenamiento en ese equipo.
 
-**Próximo paso:** liberar RAM del equipo para reanudar el OCR de100 imágenes con el control corregido; no cerrar aplicaciones ajenas ni reintentar en bucle. Mantener chunks y exports históricos inmutables. No hace falta repetir la revisión de este código. Entrenamiento y embeddings todavía sin ejecutar; fuentes externas pendientes de sus gates; datos y pesos fuera de Git. La main local del otro worktree no se modificó.
+**Último intento (2026-12-01):** piloto real de ocho con el controlador corregido: una imagen correcta y segunda abortada por RAM; seis sin iniciar y tanda de100 no lanzada. Empezó con unos2 GiB libres y bajó a861 MiB, por debajo del piso1 GiB. El éxito quedó en caché y el intento fallido en su ledger; no se alteraron304 archivos previos, ocho del export v4 ni398 fuentes. El export sigue válido en5/1/1; ese reprocesamiento no agrega gold nuevo.
+
+**Próximo paso:** liberar RAM cerrando manualmente aplicaciones no necesarias y después reanudar el piloto; el corpus todavía no está cerrado. No bajar protecciones, cerrar aplicaciones ajenas ni reintentar en bucle. Mantener chunks y exports históricos inmutables. No hace falta repetir la revisión del código. Entrenamiento y embeddings sin ejecutar; fuentes externas pendientes de sus gates; datos y pesos fuera de Git. La main local del otro worktree no se modificó.
 
 **Publicación:** aplicar el [flujo incremental acordado](../../tareas/README.md#publicación-incremental), con avances frecuentes a staging y promoción a main dentro del alcance autorizado. Corpus, etiquetas y pesos permanecen fuera de Git. Engram continúa pendiente de identidad registrada por el host.
 <!-- publication-status:end -->

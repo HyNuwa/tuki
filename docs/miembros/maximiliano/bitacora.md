@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-12-01 - docs(specs): record bounded OCR memory stop
+
+**Qué hice:** Reanudé el piloto real con el controlador aprobado, sin cambiar código ni repetir revisión. Una imagen terminó correctamente y quedó preservada; la segunda activó el límite de RAM al caer la memoria disponible a861 MiB desde unos2 GiB iniciales. Se conservan el intento fallido y todos los archivos anteriores. No se lanzó la tanda de100 ni se cerró el corpus.
+
+**Archivos clave:** odd/tasks/receipt-learning-lab.md, estado propio y auditoría privada fuera de Git. Spot check del padre: runs íntegros y export v4 válido en5/1/1, sin nuevos ejemplos únicos.
+
+**Próximo paso:** liberar memoria del equipo antes de otro intento manual. No bajar el piso1 GiB ni cerrar aplicaciones ajenas. Sin entrenamiento, embeddings, cambios de fuentes o nueva revisión.
+
 ## 2026-11-30 - fix(specs): harden receipt corpus cache and output boundaries
 
 **Qué hice:** Con revisión nativa autorizada, reproduje cinco problemas: probe fuera del presupuesto, modelos omitidos al reutilizar caché, fallos que impedían reanudar, texto adyacente absorbido por productos y reportes con texto libre. Corregí dentro del único plan de 200 líneas: reloj completo, verify_models existente, caché de éxitos e intentos inmutables, atestación estricta del producto y allowlist de agregados. RED/GREEN observado; suites propias 52/52 y 29/29.
