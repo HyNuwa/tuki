@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-12-01 - docs(specs): record isolated Qwen environment acquisition
+
+**Qué hice:** Con autorización explícita, adquirí y verifiqué 62 wheels y ocho archivos pequeños del modelo en un entorno nuevo. Instalación offline y pip check aprobados. La transferencia de pesos agotó su límite de 30 minutos; se conservan 595.329.024 bytes parciales, todavía sin integridad completa. El CDN oficial faltante se verificó antes de corregir la lista de hosts.
+
+**Archivos clave:** README del laboratorio, odd/tasks/receipt-learning-lab.md y estado propio; entornos, descargas, auditorías y parciales fuera de Git. No cambió código de extracción, corpus ni entornos anteriores.
+
+**Próximo paso:** resolver el límite de transferencia y disponer de RAM suficiente antes de cargar pesos. Las seis bibliotecas importaron tras configurar una caché propia de Torch; verificación independiente y control repetido aprobados para instalación. Dos máscaras sin padding pasan: la aserción histórica comparaba contenedores distintos, no tokens distintos. Faltan longitudes reales/padding; se conserva una advertencia de multiprocess. Sin entrenamiento, embeddings ni lock certificado. Temporales nuevos conservados tras denegación de limpieza, con copia durable verificada.
+
 ## 2026-12-01 - docs(specs): audit Qwen CPU training prerequisites
 
 **Qué hice:** Audité el checkpoint original Qwen3.5-0.8B, no el GGUF, y una selección de releases para CPU/Python 3.12. Metadatos primarios: nueve archivos del modelo, unos 1,648 GiB; 62 wheels con 111 dependencias activas verificadas, unos 195,3 MiB. Se comprobaron revisión, hashes declarados, tamaños, plataformas y restricciones; no se descargaron pesos, tokenizer ni paquetes. El loader textual y los fallbacks requieren prueba real, no se declararon compatibles por documentación solamente.

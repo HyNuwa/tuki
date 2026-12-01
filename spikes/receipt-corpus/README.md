@@ -245,12 +245,60 @@ worker observations, never represent them as real OCR, and never load model weig
 Acquisition/`ingest`, semantic targets/indexes and training remain unimplemented.
 Existing private receipts, production code and model weights are unchanged.
 
-## Training acquisition audit (T7, 2026-12-01)
+## Training acquisition/install outcome (T7, 2026-12-01)
 
-The corpus is ready, but the training stack and original checkpoint are not
-installed. This is a metadata/documentation audit, **not** a successful CPU
-preflight or a tested dependency lock. No weight/tokenizer payload, wheel,
-environment installation, model computation or credential access occurred.
+The authorized isolated environment now contains all 62 verified candidate
+wheels. Offline installation and `pip check` passed; eight nonweight model files
+also passed size/hash checks. Original weights are **not acquired**: their
+595,329,024-byte partial exhausted the 30-minute transfer budget and remains
+immutable/unverified. No model load, generation, optimization or adapter exists.
+
+The first request rejected an official CDN missing from the operational exact-host
+list. A HEAD-only diagnosis and [official HF documentation](https://huggingface.co/docs/hub/en/models-downloading)
+verified `us.aws.cdn.hf.co`; a seven-case regression retained HTTPS and hostile-host
+rejection. Only that host was added, with unchanged sources, revision and caps.
+
+| Observed stage | Result |
+| --- | --- |
+| Eight nonweight model files | 22,973,815 bytes, fully verified |
+| 62 package wheels | 204,759,373 bytes, fully verified |
+| Separate small-file/package download | 46.188 seconds; no weight retry |
+| Offline exact-wheel installation | Exit 0, 221.516 seconds |
+| Dependency integrity | `pip check` exit 0 |
+| Corrected offline imports | Torch, Transformers, PEFT, TRL, Accelerate and Datasets imported; CPU/version assertions passed |
+| Tokenizer/mask audit | Independent diagnosis verifies two unpadded synthetic masks; original failed assertion compared `BatchEncoding` to a list, not token IDs; M3 incomplete |
+| Actual training capability | M4 `not_run`; incomplete checkpoint and insufficient observed headroom prevent a model load |
+
+The scrubbed Windows child initially failed Torch cache initialization through
+`getpass.getuser()`/Unix `pwd`. An explicit owned `TORCHINDUCTOR_CACHE_DIR` resolved
+that failure without ambient identity or package changes. The original later
+tokenizer-probe assertion remains preserved; independent use of public `input_ids`
+matched full rendered-sequence tokenization exactly. Its two unpadded fixtures
+contain 60/72 tokens with 18/24 supervised tokens, complete JSON/termination
+coverage and zero boundary crossings. Actual-corpus length eligibility and padded
+collator masks remain untested. The secondary `multiprocess.resource_tracker`
+shutdown warning is retained separately; the fresh diagnostic had empty stderr.
+Successful imports and fixture masks do not establish training compatibility.
+The corrected import child peaked at 528,691,200 RSS bytes with minimum host
+availability 4,432,887,808 bytes, preserving the 3 GiB reserve. Tentative partial-header
+metadata implies about 2.803 GiB for float32 language weights alone, before other
+allocations; it is not full-checkpoint integrity proof. Prior data/environments and
+failed attempts remain intact. The planned repository training CLI is still
+unimplemented; private operational commands are not that public interface.
+Independent acquisition/install verification and the parent's repeated offline
+`pip check` passed. A verifier-only LFS-pointer hash mistake was corrected once;
+it was not artifact corruption. New verifier scratch evidence was copied and
+hash-checked into durable private storage; scratch cleanup was denied, without
+an alternate deletion attempt. No full software suite was repeated for this
+operational/documentation-only stage.
+
+## Initial training acquisition audit (T7, 2026-12-01)
+
+At the initial audit checkpoint, neither the training stack nor original
+checkpoint was installed. This historical metadata/documentation audit was
+**not** a successful CPU preflight or a tested dependency lock. No weight/tokenizer
+payload, wheel, installation, computation or credential access occurred during
+that audit; the subsequent authorized execution is reported above.
 
 | Candidate / boundary | Verified evidence or pending gate |
 | --- | --- |
@@ -266,7 +314,8 @@ The exact package allowlist/hash plan is retained privately; its metadata file
 SHA-256 is `75892427b6b2f200217ed5d07dab045463e394d2d8a84c7fe26fc3a72f356ca6`.
 Expected combined model/package transfer is about **1.839 GiB**. Caps provide
 failure bounds, not permission to substitute packages or additional artifacts.
-An explicit acquisition approval is still required before fetching payloads.
+At that checkpoint, explicit approval was still required before fetching
+payloads; the subsequent authorization and bounded outcomes are recorded above.
 
 Released source provides `Qwen3_5ForCausalLM` with nested `Qwen3_5TextConfig` and
 the language-prefix conversion. Vision/MTP omissions must be deliberate; missing
