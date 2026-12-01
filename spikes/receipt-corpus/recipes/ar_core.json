@@ -1,0 +1,12 @@
+{
+  "schema_version": "ar-core.v1",
+  "locale": "es-AR",
+  "seed": 42,
+  "max_images": 100,
+  "variants": ["clean", "altered"],
+  "train_families": ["compact", "multiline", "weighted", "promotions", "degraded", "footer-noise"],
+  "dev_families": ["qty-first"],
+  "test_families": ["columns"],
+  "nominal_group_allocation": [80, 10, 10],
+  "simulated_observations_only": true
+}

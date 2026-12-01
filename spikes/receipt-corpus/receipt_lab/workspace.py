@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import stat
 import subprocess
+import re
 import uuid
 
 
@@ -87,7 +88,8 @@ def read_workspace(destination):
     root = checked_path(destination)
     if not root.is_dir():
         raise LabError("workspace_missing", 3)
-    if {p.name for p in root.iterdir()} != {"workspace.json"}:
+    entries = {p.name for p in root.iterdir()}
+    if "workspace.json" not in entries or entries - {"workspace.json", ".runs-owner.json", "runs"}:
         raise LabError("workspace_incomplete_or_unexpected", 4)
     manifest = root / "workspace.json"
     checked_path(manifest)
@@ -96,7 +98,109 @@ def read_workspace(destination):
     expected = encoded({"schema_version": "receipt-lab-workspace.v1", "policy": POLICY})
     if manifest.read_bytes() != expected:
         raise LabError("workspace_invalid", 4)
+    owner = root / ".runs-owner.json"
+    if "runs" in entries and ".runs-owner.json" not in entries:
+        raise LabError("workspace_incomplete_or_unexpected", 4)
+    if ".runs-owner.json" in entries:
+        checked_path(owner)
+        if owner.read_bytes() != encoded({"schema_version": "lab-runs.v1", "workspace_sha256": hashlib.sha256(expected).hexdigest()}):
+            raise LabError("workspace_invalid", 4)
+    if "runs" in entries and not checked_path(root / "runs").is_dir():
+        raise LabError("workspace_invalid", 4)
     return root
+
+
+def atomic_new(path, payload):
+    """Publish complete bytes exclusively; clean up only this call's own temporary."""
+    temporary = path.with_name(".new-" + uuid.uuid4().hex + ".tmp")
+    try:
+        with temporary.open("xb") as output:
+            output.write(payload)
+            output.flush()
+            os.fsync(output.fileno())
+        os.link(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def run_location(workspace, run_id):
+    if not re.fullmatch(r"[a-z][a-z0-9-]{1,95}", run_id):
+        raise LabError("invalid_run_id", 2)
+    root = read_workspace(workspace)
+    return root / "runs" / run_id
+
+
+def publish_run(workspace, run_id, files, metadata=None):
+    directory = run_location(workspace, run_id)
+    if directory.exists():
+        raise LabError("destination_exists", 3)
+    if not files or len(files) > 1024 or sum(len(value) for value in files.values()) > POLICY["invocation_max_bytes"]:
+        raise LabError("artifact_budget_exceeded", 5)
+    for name, value in files.items():
+        parts = name.split("/")
+        if (not isinstance(value, bytes) or any(not re.fullmatch(r"[a-zA-Z0-9_.-]+", p) or p in (".", "..") for p in parts)
+                or name in ("manifest.json", ".incomplete") or name.startswith(".")):
+            raise LabError("invalid_artifact_path", 4)
+    manifest = encoded({"schema_version": "lab-run.v1", "run_id": run_id, "metadata": metadata or {},
+                        "files": {name: {"sha256": hashlib.sha256(value).hexdigest(), "bytes": len(value)} for name, value in sorted(files.items())}})
+    root = directory.parent.parent
+    owner = root / ".runs-owner.json"
+    if not owner.exists():
+        atomic_new(owner, encoded({"schema_version": "lab-runs.v1", "workspace_sha256": hashlib.sha256((root / "workspace.json").read_bytes()).hexdigest()}))
+    directory.parent.mkdir(exist_ok=True)
+    directory.mkdir()
+    (directory / ".incomplete").write_bytes(b"lab-run-attempt.v1\n")
+    for name, payload in files.items():
+        path = directory / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        atomic_new(path, payload)
+    atomic_new(directory / "manifest.json", manifest)
+    (directory / ".incomplete").unlink()
+    return directory
+
+
+def read_json(path):
+    from receipt_lab.sources import unique_object
+    try:
+        if path.stat().st_size > 8 * 1024 * 1024:
+            raise LabError("artifact_budget_exceeded", 5)
+        return json.loads(path.read_bytes(), object_pairs_hook=unique_object)
+    except (ValueError, UnicodeError, RecursionError):
+        raise LabError("invalid_artifact", 4) from None
+
+
+def read_run(workspace, run_id):
+    directory = checked_path(run_location(workspace, run_id))
+    try:
+        if (directory / ".incomplete").exists():
+            raise LabError("incomplete_run", 4)
+        manifest = read_json(directory / "manifest.json")
+        if manifest["schema_version"] != "lab-run.v1" or manifest["run_id"] != run_id:
+            raise ValueError("manifest")
+        files = manifest["files"]
+        if not isinstance(files, dict) or not 1 <= len(files) <= 1024:
+            raise ValueError("files")
+        expected = {"manifest.json", *files}
+        actual = set()
+        total = 0
+        for path in directory.rglob("*"):
+            checked_path(path)
+            if path.is_file():
+                actual.add(path.relative_to(directory).as_posix())
+        if actual != expected:
+            raise ValueError("inventory")
+        for name, entry in files.items():
+            if any(part in ("", ".", "..") for part in name.split("/")) or ":" in name or "\\" in name:
+                raise ValueError("path")
+            path = directory / name
+            total += path.stat().st_size
+            if total > POLICY["invocation_max_bytes"] or path.stat().st_size != entry["bytes"]:
+                raise ValueError("size")
+            if hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
+                raise ValueError("hash")
+        return directory, manifest
+    except (KeyError, TypeError, ValueError, OSError):
+        raise LabError("invalid_artifact", 4) from None
 
 
 def initialize(destination):

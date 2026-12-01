@@ -1,14 +1,14 @@
 # Receipt corpus lab
 
-Offline experimental foundation for [corpus C1-C3/C9-C10](../../odd/specs/receipt-corpus.md)
-and [execution tasks T1-T2](../../odd/tasks/receipt-learning-lab.md). Not a trained model,
+Offline experimental lab for [corpus C1-C10](../../odd/specs/receipt-corpus.md)
+and [execution tasks T1-T5](../../odd/tasks/receipt-learning-lab.md). Not a trained model,
 source acquisition tool, privacy detector or production pipeline replacement.
 
 ## Run
 
 Use the existing isolated Qwen Python environment, with `-B` to avoid source-tree
 bytecode. No installation, `.env`, credential loading or model execution is needed.
-The CLI uses only the standard library. The typed-record API imports the unchanged
+The init/source commands use only the standard library. The typed-record API imports the unchanged
 `LiteralReceipt` from `../qwen-text/literal.py`, which transitively imports the existing
 Qwen dependencies. That environment's `requirements.lock.txt` remains authoritative;
 no second lock, global install or Python dependency change is introduced in T1.
@@ -35,7 +35,8 @@ Executable lookup uses executable files in absolute, non-current-directory PATH 
 non-executable files are skipped in favor of later executable candidates. Object-store
 search/read access is checked before accepting a negative Git classification.
 
-The workspace contains only `workspace.json`. Its policy records seed 42, 100
+An initialized workspace contains `workspace.json`; generated runs add an exact
+`.runs-owner.json` marker and immutable `runs/<id>/` artifacts. Its policy records seed 42, 100
 documents/50 MiB per source, 200 MiB per invocation, one local job, four elapsed
 hours per declared run and 12 GiB free before later scale-up. These are policies,
 not measured capacity. `workspace_id` is the manifest's content fingerprint, not
@@ -142,22 +143,88 @@ is an audit envelope, **not** a training prompt or production `DatasetRecord`.
   actual reviewed projections before export. Source registry eligibility is a
   separate gate; a valid envelope does not grant source rights.
 
-Semantic targets, training prompt projection, acquisition, generation, OCR, exports,
-indexes and training remain unimplemented. Their CLI names return invalid
-arguments rather than pretending to complete. Generator truth/provenance must never
-be sent as model input; no prompt builder exists yet.
+## Synthetic generation through export (T3-T5)
+
+Generation uses the existing OCR environment's Pillow and an explicitly selected
+installed font. It records font hashes/provenance without copying font files.
+Use `$OcrPython` only for `generate`, and `$LabPython` for the other commands:
+
+```powershell
+$OcrPython -B spikes/receipt-corpus/cli.py generate --workspace C:\outside-git\receipt-lab-v1 --recipe ar_core --count 100 --seed 42 --font C:\Windows\Fonts\consola.ttf
+$LabPython -B spikes/receipt-corpus/cli.py split --workspace C:\outside-git\receipt-lab-v1 --run <generation-id>
+$LabPython -B spikes/receipt-corpus/cli.py ocr --workspace C:\outside-git\receipt-lab-v1 --run <generation-id> --python <existing-ocr-python> --models-dir <existing-models> --cache-dir <existing-cache> --limit 8 --progress
+$LabPython -B spikes/receipt-corpus/cli.py align --workspace C:\outside-git\receipt-lab-v1 --run <ocr-summary-id>
+$LabPython -B spikes/receipt-corpus/cli.py export --workspace C:\outside-git\receipt-lab-v1 --run <alignment-id> --output C:\outside-git\receipt-export-v1
+$LabPython -B spikes/receipt-corpus/cli.py validate --output C:\outside-git\receipt-export-v1
+$LabPython -B spikes/receipt-corpus/cli.py report --workspace C:\outside-git\receipt-lab-v1 --run <run-id>
+```
+
+Replace angle-bracket placeholders; do not run them literally. `split --run`
+freezes the generated plan, rather than using the earlier planned `--recipe`
+selector. Run OCR with `--limit 100` only after the eight-family measurement.
+It reuses complete chunks only when image and worker/controller/runtime pins match.
+No automatic retry or lock recovery occurs. An interrupted `.incomplete` run or
+an existing `.ocr-lock` needs operator inspection, never deletion as a repair.
+
+| Stage | Guarantees and deliberate limits |
+| --- | --- |
+| Generate | Even counts 20-100; exact Decimal accounting; 50 clean/altered purchase pairs at 100; eight families; preassigned 80/10/10 images, no family/pair crossing. Hidden truth is audit-only. |
+| OCR | Existing pinned Python 3.12/raw PP-OCRv6 small worker, sequential processes; no downloads or dependency changes. Runtime/model errors and raw evidence stay outside Git. |
+| Resource control | At most 180 seconds/image and four hours/run; sampled process-tree RSS ceiling 8 GiB and host-available floor 1 GiB. Windows venv launcher descendants are included. Samples are not a true peak or private-memory measurement. |
+| Align | Geometry assigns roles before numeric matching. Exact observed substrings only; unchanged domain normalization is a rejection check, never a repair source. Missing/cropped values stay null, zero stays zero. Missing/multi-region products exclude the whole receipt, not individual purchased items. |
+| Projection | Synthetic-only allowlist of product/accounting evidence plus known printed labels. Headers, identifiers and footer instructions are omitted. Unexpected adjacent text excludes the example. Not general PII detection or approval for real sources. |
+| Export | Separate train/dev/test message-only JSONL, schema, alignment, sanitization, manifest and report; no truth, family/split metadata or provenance in model input. Empty evaluation partitions block export. |
+| Validate | Read-only inventory, bytes/hashes, exact messages, strict targets, privacy spans, groups/families/image hashes, code/schema/prompt and transitive local source bindings. No rewrite or repair. |
+
+The local executor currently requires Windows Job Objects. It creates the launcher
+suspended, assigns it before execution, then waits for all job members. Closing the
+job kills its members, including children whose launcher exited early; unsupported
+hosts or failed native job inspection return `ocr_job_control_unavailable` (exit 3).
+This is process-lifetime ownership, not a filesystem/network security sandbox.
+The implementation follows Microsoft's [job object contract](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects)
+and [suspended process assignment](https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-assignprocesstojobobject).
+Tiny deterministic lifetime tests stub the host-memory sensor, not OCR capacity;
+the real OCR attempts never bypassed memory limits. Job-controlled model inference
+has not been rerun after the resource blocker.
+
+Exports are local, versioned evidence bundles, not self-authenticating attestations.
+Validation needs their original outside-Git workspace and matching source code.
+Code or source changes require a new alignment/export version; historical bundles
+remain untouched. Generic run manifests bind file bytes, not legal source rights.
+
+**Measured pilot, 2026-11-30:** 100 generated images/50 groups; eight real OCR
+family representatives completed in 102.875 seconds (median 12.685 seconds).
+Seven aligned receipts were eligible, one multi-region product was excluded;
+the diagnostic export is 5/1/1, not a quality benchmark or 100 training examples.
+That first run sampled only the Windows launcher, so its RSS number is invalid as
+worker memory evidence. A regression now checks descendants. The later 100-image
+attempt stopped after four completed chunks when host available memory fell to
+1,019,072,512 bytes; measured process-tree RSS for the stopped image reached
+412,258,304 bytes. The 1 GiB floor was retained. No completed 100-image OCR/export,
+fine-tuning, embedding index or production-accuracy claim exists.
+
+`generate` is separately reproducibility-tested with the installed Pillow runtime
+and font. Configure `RECEIPT_LAB_RENDER_PYTHON` and `RECEIPT_LAB_TEST_FONT` for that
+opt-in test; otherwise it is explicitly skipped. Deterministic tests use invented
+worker observations, never represent them as real OCR, and never load model weights.
+
+Acquisition/`ingest`, semantic targets/indexes and training remain unimplemented.
+Existing private receipts, production code and model weights are unchanged.
 
 ## Failure contract and checks
 
 Errors are JSON on stderr with stable codes, no offending input/path/receipt text;
-stdout is empty on failure. Exit codes: 0 success, 2 invalid arguments, 3 access or
-prerequisite, 4 data/lineage/privacy, 5 budget, 6 upstream execution (reserved).
+stdout is empty on rejected commands. An OCR summary with failed images is emitted
+with exit 6, not represented as a successful empty receipt. Exit codes: 0 success,
+2 invalid arguments, 3 access/prerequisite, 4 data/lineage/privacy, 5 budget,
+6 upstream execution. Resource aborts preserve an attempt ledger, no positive row.
 Explicit incompatible flags and abbreviations are rejected before side effects.
 
 Tests use fictional strings and outside-Git temporary directories, including real
 Windows junctions. Disk publication failure is injected only at the filesystem
 boundary, not presented as a real disk-full/OCR/model run. Previous workspace bytes
 must remain identical after every rejected command. Existing Qwen behavior and
-historical results remain untouched. Rollback boundary: this directory and its T1
-owner/logbook entries only; no existing corpus, model or production state depends
-on this unpromoted experiment.
+historical results remain untouched. The T3-T5 rollback boundary is the new pipeline
+modules/commands and run-tree extension, with their tests/docs and owner log entries.
+Preserve private evidence even on rollback; do not delete or repair it. No production
+state or pre-lab private corpus depends on this unpromoted experiment.

@@ -1,5 +1,17 @@
 # Bitácora · Maximiliano
 
+## 2026-11-30 - feat(specs): add synthetic receipt OCR corpus pipeline
+
+**Qué hice:** Implementé generación reproducible de tickets argentinos, OCR real secuencial y reanudable, alineación conservadora por geometría, proyección sintética y export JSONL separado de auditoría. Generadas 100 imágenes/50 grupos; plan 80/10/10 sin cruces de formato o pares. Piloto real: ocho OCR, siete comprobantes aceptados y uno excluido por descripción multirregión; export diagnóstico 5/1/1. La tanda de 100 se detuvo tras cuatro chunks al bajar la RAM disponible de 1 GiB. Corregí la medición del launcher de Windows mediante regresión RED/GREEN para incluir y terminar descendientes; no recalifiqué la evidencia histórica.
+
+**Archivos clave:** spikes/receipt-corpus/receipt_lab/{generate,render,ocr,align,splits,exports,report}.py, workspace.py, cli.py, recipes/ar_core.json y pruebas/documentación.
+
+**Próximo paso:** verificación independiente y evaluación/publicación del avance seguro. Liberar RAM antes de reanudar los 100 OCR; no reintentos automáticos, entrenamiento ni embeddings. Pruebas propias 48/48 más 29/29 existentes; fuentes, datos generados, etiquetas y pesos fuera de Git. Commit/publicación pendientes, sin afirmar aprobación nativa ni corpus completo.
+
+**Corrección:** el verificador reprodujo un hijo activo tras la salida prematura del launcher. Regresión RED/GREEN y Job Objects de Windows para asignar antes de ejecutar, esperar y terminar el grupo completo. Pruebas propias corregidas: 49/49 y 29/29; revalidación independiente limitada pendiente. No se volvió a ejecutar OCR real con ese control nuevo por el bloqueo de RAM.
+
+**Verificación:** revalidación limitada aprobada; timeout124 con hijo terminado en ambos casos y control de RSS correcto. Spot check propio 2/2. Export privado final 5/1/1 validado sin cambiar hashes. Evaluación nativa high/due; no aprobación ni publicación de este candidato todavía.
+
 ## 2026-11-30 - feat(specs): inspect receipt source annotations offline
 
 **Qué hice:** Implementé adaptadores offline de CORD y Synthetic Receipts OCR y un informe CLI de cobertura/exclusiones. No convierten anotaciones ni cajas del generador en OCR real; tampoco completan cantidades o copian source_title. RED/GREEN observado; 32 pruebas del laboratorio y 29 existentes aprobadas también por verificador independiente. Seis controles previos conservan salidas/códigos exactos. Diez casos inventados por fuente auditados, cero ejemplos habilitados para entrenamiento; privacidad/errores y hashes sin cambios verificados.
