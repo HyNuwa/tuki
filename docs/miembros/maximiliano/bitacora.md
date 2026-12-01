@@ -10,6 +10,8 @@
 
 **Verificación:** cinco temas aprobados independientemente, baseline 7 fallos/1 error y candidato 4/4; spot check propio 4/4. Probe real contra modelos vacíos rechazado en 0,388 s sin inferencia. Export privado v4 conserva 5/1/1 y valida; resta validación nativa del commit corregido.
 
+**Cierre:** corrección `afd1132`, 175 líneas dentro de las 200 admitidas, validada y reconocida por el protocolo nativo; autoridad consumida, sin otra revisión. Advertencia R1-003 solo informativa. Publicado sin force en staging y luego main, ambas verificadas en `afd1132`; main local/otro worktree intactos. Los datos siguen privados y el OCR completo pendiente de RAM.
+
 ## 2026-11-30 - feat(specs): add synthetic receipt OCR corpus pipeline
 
 **Qué hice:** Implementé generación reproducible de tickets argentinos, OCR real secuencial y reanudable, alineación conservadora por geometría, proyección sintética y export JSONL separado de auditoría. Generadas 100 imágenes/50 grupos; plan 80/10/10 sin cruces de formato o pares. Piloto real: ocho OCR, siete comprobantes aceptados y uno excluido por descripción multirregión; export diagnóstico 5/1/1. La tanda de 100 se detuvo tras cuatro chunks al bajar la RAM disponible de 1 GiB. Corregí la medición del launcher de Windows mediante regresión RED/GREEN para incluir y terminar descendientes; no recalifiqué la evidencia histórica.
