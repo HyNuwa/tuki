@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-12-01 - docs(specs): close first synthetic receipt corpus
+
+**Qué hice:** Completé el lote de 100 imágenes con el controlador aprobado: 100 OCR correctos, 92 ejecuciones nuevas y ocho reutilizadas. La alineación conservadora aceptó 84 comprobantes con 192 ítems y excluyó 16 casos sin inventar etiquetas. Export congelado en 66/8/10, con 42 grupos y siete familias aceptadas; ocho cantidades y diez precios unitarios quedan nulos.
+
+**Archivos clave:** README del laboratorio, odd/tasks/receipt-learning-lab.md y estado propio. Dataset, salidas OCR y auditoría fuera de Git. Validación real y spot check del padre aprobados, cero cruces conocidos entre particiones; los ocho archivos del replay coinciden byte por byte y los anteriores permanecen intactos.
+
+**Próximo paso:** semántica exacta/alias y preflight medido de entrenamiento en CPU. No hubo cambios de código, nuevas revisiones, fuentes externas, entrenamiento ni embeddings. El cierre corresponde al primer corpus sintético, no a calidad productiva sobre tickets reales.
+
 ## 2026-12-01 - docs(specs): record bounded OCR memory stop
 
 **Qué hice:** Reanudé el piloto real con el controlador aprobado, sin cambiar código ni repetir revisión. Una imagen terminó correctamente y quedó preservada; la segunda activó el límite de RAM al caer la memoria disponible a861 MiB desde unos2 GiB iniciales. Se conservan el intento fallido y todos los archivos anteriores. No se lanzó la tanda de100 ni se cerró el corpus.

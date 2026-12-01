@@ -192,15 +192,40 @@ This is process-lifetime ownership, not a filesystem/network security sandbox.
 The implementation follows Microsoft's [job object contract](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects)
 and [suspended process assignment](https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-assignprocesstojobobject).
 Tiny deterministic lifetime tests stub the host-memory sensor, not OCR capacity;
-the real OCR attempts never bypassed memory limits. Job-controlled model inference
-has not been rerun after the resource blocker.
+the real OCR attempts never bypassed memory limits. The corrected Job Object
+controller completed the 100-image local run below on 2026-12-01.
 
 Exports are local, versioned evidence bundles, not self-authenticating attestations.
 Validation needs their original outside-Git workspace and matching source code.
-Code or source changes require a new alignment/export version; historical bundles
+Relevant code or source-evidence changes require a new alignment/export version; historical bundles
 remain untouched. Generic run manifests bind file bytes, not legal source rights.
 
-**Measured pilot, 2026-11-30:** 100 generated images/50 groups; eight real OCR
+### First synthetic corpus completed, 2026-12-01
+
+The existing 100 images completed actual PP-OCRv6 without failure. No code,
+dependency, model, resource limit or prior artifact was changed for this run.
+
+| Evidence | Observed result |
+| --- | --- |
+| OCR | 100 successes, zero failures; 92 newly executed, eight validated cache hits |
+| OCR duration/resources | 1,076.940 seconds; median fresh image 10.989 seconds; sampled job RSS maximum about 691 MiB; sampled host available minimum about 3.01 GiB |
+| Alignment | 84 accepted receipts, 192 items; 12 multi-region descriptions and four payment-only controls excluded |
+| Frozen export | 66 train / 8 dev / 10 test receipts; 156 / 16 / 20 items |
+| Null fields | Eight item quantities and ten unit prices remain explicitly null |
+| Partition checks | Zero known group, family or image-hash connections across partitions |
+| Reproducibility | All eight export files match a second export byte-for-byte; read-only validation preserves all hashes |
+| Preservation | All 335 pre-existing workspace files and all eight historical diagnostic-export files unchanged |
+
+The generated plan has 50 purchase groups and eight families at 80/10/10 images.
+The eligible subset has 42 groups and **seven** families; generation coverage is
+not accepted-data coverage. No purchased item was silently dropped from an accepted
+receipt. Excluded originals remain in the immutable audit, not fabricated positives.
+The compatible recipe is not coverage of every fiscal/tax layout. This is a frozen
+synthetic training-preparation corpus, not human-confirmed real purchases, a blind
+benchmark, measured Qwen quality or a trained model. External acquisition, semantic
+retrieval/embeddings and training remain separate pending tasks.
+
+**Earlier diagnostic pilot, 2026-11-30:** 100 generated images/50 groups; eight real OCR
 family representatives completed in 102.875 seconds (median 12.685 seconds).
 Seven aligned receipts were eligible, one multi-region product was excluded;
 the diagnostic export is 5/1/1, not a quality benchmark or 100 training examples.
@@ -208,8 +233,9 @@ That first run sampled only the Windows launcher, so its RSS number is invalid a
 worker memory evidence. A regression now checks descendants. The later 100-image
 attempt stopped after four completed chunks when host available memory fell to
 1,019,072,512 bytes; measured process-tree RSS for the stopped image reached
-412,258,304 bytes. The 1 GiB floor was retained. No completed 100-image OCR/export,
-fine-tuning, embedding index or production-accuracy claim exists.
+412,258,304 bytes. The 1 GiB floor was retained. Those historical attempts did not
+complete the full OCR/export; their records remain unchanged after the later
+successful run. Fine-tuning, embeddings and production accuracy remain unclaimed.
 
 `generate` is separately reproducibility-tested with the installed Pillow runtime
 and font. Configure `RECEIPT_LAB_RENDER_PYTHON` and `RECEIPT_LAB_TEST_FONT` for that
