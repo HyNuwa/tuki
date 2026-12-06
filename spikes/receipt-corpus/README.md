@@ -268,8 +268,58 @@ $LabPython -B spikes/receipt-corpus/cli.py generate-diverse --workspace <outside
 Existing `ocr`, `align`, `export` and `validate` commands consume these immutable
 runs. One cumulative four-hour OCR budget includes the new pilot and scale-up,
 with at most 1,200 candidates; individual invocations do not reset it. Generated
-count is not eligible count. Portable aggregation and cloud scripts are tracked
-separately and are not implemented by this generator command.
+count is not eligible count. Portable aggregation and cloud scripts are separate
+commands; the generator itself does not train or upload anything.
+
+### Portable handoff (local preparation, GPU execution unverified)
+
+```powershell
+$LabPython -B spikes/receipt-corpus/cli.py cloud-data --exports <validated-export-1> <validated-export-2> --output <new-outside-git-data>
+$LabPython -B spikes/receipt-corpus/cli.py cloud-pack --data <validated-portable-data> --output <new-outside-git-package>
+```
+
+Only validated synthetic OCR exports enter `cloud-data`. Global example/image
+duplicates and group/layout leakage are refused. A distinct manifest carries
+relative file hashes, original evidence-chain digests and recipe/code identities,
+not private workspace locators. The flat allowlist excludes raw images, real
+receipts, original local manifests, environments, wheels and weights. Literal
+targets retain observed strings/nulls; semantic enrichment is not added to gold.
+Inputs and previous outputs are immutable; incomplete attempts are never valid.
+
+`cloud-pack` copies that validated data and explicitly selected scripts into a new
+folder. See [manual GPU instructions](cloud/README-cloud.md). Only `check` performs
+local tokenizer/data auditing. GPU preflight/training/evaluation require Linux,
+one visible CUDA device and user-installed dependencies; no cloud execution or
+transfer occurs during packaging. The pinned 4096-token cloud recipe is distinct
+from the earlier CPU experiment. GPU compatibility and quality remain unmeasured;
+the first script explicitly omits resume and normalized-numeric/full-slice metrics.
+
+### Actual preparation outcome (2026-12-06)
+
+The validated aggregate contains **1,000 receipts / 2,094 items**: 84 legacy and
+916 new diverse examples, split **801 train / 98 dev / 101 test**, with 501
+purchase groups, seven supported families and 47 distinct observed descriptions.
+The diverse recipe produced 934 actual OCR-successful candidates; 16 payment-only
+and two ambiguous-numeric examples are excluded without label repair. No duplicate
+examples/images or cross-partition connections were found. These are simulations,
+not measured real-receipt model accuracy or representative market purchases.
+
+The prior 379-example attempt stopped at its host-memory guard. The explicitly
+requested continuation reused its 90 completed OCR chunks without repeating them.
+A transient disk-pressure stop was preserved; a separately audited recovery only
+proceeded after a fresh 30-second resource check, without deleting files, reducing
+guards or resetting the continuation deadline. The final even batch contained 34
+images and reached exactly 1,000 eligible examples. The new cumulative window
+closed at 6,190.117 seconds of its 14,400-second cap. Final batch export replay
+matched all eight files; all prior artifacts remain unchanged.
+
+Portable data/package v2 and their replay have identical complete inventories.
+An ordinary standalone validator invocation leaves the package unchanged. The
+ZIP is verified against its explicit file inventory; its adjacent `.sha256` file
+provides the transfer checksum. Data, archive and manual scripts remain outside
+Git; the previous 379-example v1 package is preserved. Actual tokenizer-length
+auditing, Linux process-group integration, GPU preflight and training remain
+unrun; the user must pass `check` and `preflight` before training.
 
 ## Training acquisition/install outcome (T7, 2026-12-01)
 

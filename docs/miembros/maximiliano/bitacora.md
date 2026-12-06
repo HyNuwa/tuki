@@ -1,5 +1,21 @@
 # Bitácora · Maximiliano
 
+## 2026-12-06 - feat(specs): prepare portable receipt training handoff
+
+**Qué hice:** Alcancé 1.000 comprobantes sintéticos elegibles con 2.094 ítems, particiones 801/98/101 y sin duplicados ni cruces. Se reutilizaron 90 observaciones ya terminadas; los cortes previos de RAM/disco quedaron auditados. Tras comprobar recursos recuperados, la continuación terminó en 6.190,117 segundos dentro del mismo plazo de cuatro horas. No bajé límites ni alteré etiquetas. Revisión nativa omitida por pedido explícito del usuario.
+
+**Archivos clave:** cloud_bundle.py, cloud/, CLI, pruebas y documentación del laboratorio. Datos/paquete v2 fuera de Git con reproducción completa por hashes y validación standalone; ZIP de 320.470 bytes y checksum verificado. Se conservaron los exports originales y el paquete anterior de 379. Pruebas e investigación de software previas conservadas: no hubo cambios de código durante la ejecución ni otra revisión.
+
+**Próximo paso:** publicar solamente código/documentación seguros mediante el flujo incremental autorizado. El usuario ejecuta check y preflight en su entorno Linux/GPU antes de entrenar. Longitudes con tokenizer real, entrenamiento y embeddings todavía no ejecutados; no se suben datos ni se usa nube por el agente.
+
+## 2026-12-01 - feat(specs): prepare portable receipt training handoff
+
+**Qué hice:** Preparé agregación sintética con evidencia, esquema literal y particiones verificables, más scripts manuales de entrenamiento Linux/GPU sin subir datos ni cargar el modelo. El corpus agregado tiene 379 comprobantes/808 ítems (84 previos y 295 nuevos), no 1.000. El cuarto lote frenó por el piso de RAM; se preservan sus observaciones parciales sin contarlas como elegibles.
+
+**Archivos clave:** cloud_bundle.py, cloud/, CLI, pruebas y specs. Suite propia de 70 pruebas aprobada; dos renders optativos omitidos en esta corrida ya tenían prueba explícita. Cinco defectos de privacidad, asociación de renglones, bytecode, rutas y entorno distribuido corregidos con RED/GREEN; recheck independiente y repetición focal del padre aprobados. Paquete y datos reproducidos con hashes idénticos, fuentes intactas y validación standalone de solo lectura.
+
+**Próximo paso:** cerrar revisión/commit/publicación del código seguro. El usuario debe ejecutar check y preflight en su GPU antes de entrenar; el stack Linux, longitudes reales y entrenamiento no están probados. Recuperar margen de RAM antes de considerar más OCR; embeddings siguen separados y pendientes. Sin promesa de calidad real ni transferencia privada.
+
 ## 2026-12-01 - feat(specs): add versioned diverse receipt batches
 
 **Qué hice:** Adopté la preparación local de datos y entrega para entrenamiento manual en nube. Agregué una receta nueva por lotes, sin cambiar archivos ligados al corpus anterior: 48 productos comunes, seis a granel, siete diseños compatibles, cantidades/importes variados y ausencias explícitas. No se generaron todavía nuevas etiquetas con OCR.

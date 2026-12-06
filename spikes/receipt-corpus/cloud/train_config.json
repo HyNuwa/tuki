@@ -1,0 +1,20 @@
+{
+  "schema_version": "receipt-cloud-training.v1",
+  "seed": 42,
+  "max_length": 4096,
+  "dtype": "float32",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.0,
+  "learning_rate": 0.0002,
+  "gradient_accumulation": 4,
+  "max_steps": 200,
+  "max_epochs": 1,
+  "preflight_seconds": 1800,
+  "train_seconds": 14400,
+  "evaluate_seconds": 3600,
+  "max_new_tokens": 512,
+  "evaluation_limit": 100,
+  "host_available_floor_bytes": 3221225472,
+  "rss_ceiling_bytes": 12884901888
+}

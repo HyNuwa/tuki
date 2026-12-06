@@ -1,0 +1,8 @@
+# Candidate Linux/GPU recipe, not a platform-resolved or GPU-certified lock.
+# Install the matching GPU PyTorch build yourself before these requirements.
+torch==2.10.0
+transformers==5.3.0
+peft==0.18.1
+accelerate==1.12.0
+pydantic==2.14.4
+psutil==7.2.2

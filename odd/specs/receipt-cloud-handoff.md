@@ -44,6 +44,20 @@ Forecast from the first 100 actual images before scale-up. Preserve completed
 chunks and stop with `budget_limited` when the forecast or guard prevents progress.
 Never weaken labels or silently retry to reach 1,000.
 
+The conservative whole-target forecast is reported as an estimate, not an extra
+wall-clock limit. Gate each next bounded batch with the same measured 25% timing
+margin against the original remaining window; right-size the final batch within
+20-100 even images. If no next batch fits, stop. This permits useful partial
+progress without changing the cumulative four-hour deadline or any resource cap.
+
+On 2026-12-06 the user explicitly requested continuation to 1,000 after the prior
+resource stop. Record that attempt as stopped, not as a still-running window.
+A separately audited continuation gets at most four hours from its new start,
+with unchanged resource/label limits and the original lifetime 1,200-candidate
+cap. Reuse validated observation chunks from the interrupted batch; do not
+re-render completed generations, alter prior artifacts or repeat completed OCR.
+Stop on the next actual resource failure instead of automatically retrying it.
+
 Validate each batch with the existing full evidence chain. Aggregate only
 synthetic rows with the reviewed extraction profile. Check global example/image
 uniqueness and group/template/image ownership before exporting any portable row.

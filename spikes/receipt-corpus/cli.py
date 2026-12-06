@@ -43,6 +43,12 @@ def main(argv=None):
         diverse.add_argument("--batch-index", type=int, required=True, help="Predeclared batch index 0-11; groups never cross batches.")
         diverse.add_argument("--seed", type=int, default=42)
         diverse.add_argument("--font", required=True, help="Installed local font, recorded but not redistributed.")
+        cloud = commands.add_parser("cloud-data", help="Build a new portable synthetic-only dataset, without uploads or training.", allow_abbrev=False)
+        cloud.add_argument("--exports", nargs="+", required=True, help="1-13 validated local synthetic OCR exports.")
+        cloud.add_argument("--output", required=True, help="New outside-Git destination; no overwrite.")
+        package = commands.add_parser("cloud-pack", help="Copy validated synthetic data and manual GPU scripts into a new local package; no upload.", allow_abbrev=False)
+        package.add_argument("--data", required=True, help="Validated receipt-cloud-data.v1 directory.")
+        package.add_argument("--output", required=True, help="New outside-Git destination; no overwrite.")
         ocr = commands.add_parser("ocr", help="Run pinned PP-OCRv6 sequentially; reuse validated observation chunks.", allow_abbrev=False)
         ocr.add_argument("--workspace", required=True)
         ocr.add_argument("--run", required=True, help="Generation run ID.")
@@ -74,6 +80,12 @@ def main(argv=None):
         elif args.command == "generate-diverse":
             from receipt_lab.generate_diverse import generate as generate_diverse
             result = generate_diverse(args.workspace, args.count, args.seed, args.batch_index, args.font)
+        elif args.command == "cloud-data":
+            from receipt_lab.cloud_bundle import create_data
+            result = create_data(args.exports, args.output)
+        elif args.command == "cloud-pack":
+            from receipt_lab.cloud_bundle import create_package
+            result = create_package(args.data, args.output)
         elif args.command == "ocr":
             from receipt_lab.ocr import run_ocr
             result = run_ocr(args.workspace, args.run, args.python, args.models_dir, args.cache_dir,

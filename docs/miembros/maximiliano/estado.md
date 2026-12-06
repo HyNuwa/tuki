@@ -1,10 +1,10 @@
 # Estado · Maximiliano
 
-**Última actualización:** 2026-12-01
+**Última actualización:** 2026-12-06
 
 <!-- publication-status:start -->
 ## Foco actual
-Nuevo rumbo autorizado: preparar localmente datos sintéticos diversos hacia 1.000 ejemplos elegibles y entregar un paquete para que el usuario entrene en la nube. Sin ejecución remota ni subidas por el agente. T11 implementó receta aditiva por lotes con cuatro controles focales, 56 pruebas y 11 comparaciones de CLI aprobadas; siguiente piloto OCR y paquete portátil. El corpus anterior sigue congelado y válido: 84 comprobantes/192 ítems, 66 train / 8 dev / 10 test; sin nuevas filas OCR todavía.
+Meta de datos alcanzada: 1.000 comprobantes sintéticos validados/2.094 ítems, 801 train / 98 dev / 101 test; 84 anteriores y 916 nuevos, sin duplicados ni conexiones entre particiones. Hay 501 grupos, siete diseños y 47 descripciones distintas observadas. Los cortes históricos de RAM/disco se conservan; recuperación auditada con recursos restablecidos y sin bajar límites, reiniciar el plazo ni repetir OCR completado. Paquete portátil v2, ZIP y checksum preparados fuera de Git; reproducción idéntica y validación standalone de solo lectura aprobadas. Paquete anterior de 379 conservado. Sin nueva revisión por instrucción del usuario; código/documentación pendientes de publicación incremental. Evidencia previa de software: 70 pruebas propias y recheck independiente aprobados; dos renders optativos no repetidos durante OCR tenían prueba explícita anterior. Sin nube, entrenamiento ni embeddings.
 
 **Piloto de fotografías reales (histórico, separado del corpus sintético):** PP-OCRv6 procesó las 17 imágenes autorizadas. Hay 7 imágenes con confirmaciones humanas, correspondientes a 6 grupos de compra, y 9 filas de productos en el piloto técnico privado. La revisión visual/OCR de las otras 10 encontró 2 comprobantes de pago, 3 tickets extranjeros y 5 argentinos parciales/inconsistentes, incluyendo dos versiones de una misma foto. Esa revisión del asistente no amplió el gold humano ni modificó los exports. Ver [resumen histórico agregado](../../../spikes/qwen-text/PRIVATE-PILOT-STATUS.md).
 
@@ -12,7 +12,7 @@ Nuevo rumbo autorizado: preparar localmente datos sintéticos diversos hacia 1.0
 
 **Ejecución completa (2026-12-01):** OCR en unos 18 minutos, 92 imágenes nuevas y ocho reutilizadas; máximo RSS muestreado del job de unos 691 MiB y mínimo de RAM disponible de unos 3,01 GiB, con el piso de 1 GiB conservado. Todos los archivos anteriores permanecen intactos. Los intentos fallidos previos se conservan como historia, no son el estado actual. No se repitieron suites deterministas porque no hubo cambios de código; se validaron los artefactos reales y su reproducción.
 
-**Próximo paso:** T12-T14: agregación sintética segura, script manual para Linux/GPU y ejecución OCR por lotes con presupuesto acumulado de cuatro horas/1.200 candidatos; conservar resultado parcial si no se alcanza la meta. Los límites de RAM de entrenamiento local ya no bloquean preparar datos. T7 sigue parcial: checkpoint completo y stack CPU instalado, dos máscaras sin padding probadas; no se cargó ni entrenó el modelo. La nube y su GPU no están verificadas ni se eligió proveedor. Corpus, pesos y datos reales fuera de Git; embeddings sin ejecutar. Temporales de auditoría conservados donde la limpieza fue denegada; no reintentos. No se modifica main del otro worktree ni se afirma calidad real.
+**Próximo paso:** el usuario elige y opera Linux/GPU; debe ejecutar check con el tokenizer real y preflight antes de entrenar. T7 sigue parcial y no se cargó ni entrenó el modelo. Nube, GPU y embeddings sin verificar/ejecutar; ningún proveedor elegido. Corpus, pesos y datos reales fuera de Git. Temporales de auditoría conservados donde la limpieza fue denegada; no reintentos. No se modifica main del otro worktree ni se afirma calidad real. La publicación autorizada contiene únicamente código y documentación, nunca el dataset ni el ZIP.
 
 **Publicación:** aplicar el [flujo incremental acordado](../../tareas/README.md#publicación-incremental), con avances frecuentes a staging y promoción a main dentro del alcance autorizado. Corpus, etiquetas y pesos permanecen fuera de Git. Engram continúa pendiente de identidad registrada por el host.
 <!-- publication-status:end -->
