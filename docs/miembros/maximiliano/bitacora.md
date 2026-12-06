@@ -6,7 +6,9 @@
 
 **Archivos clave:** cloud_bundle.py, cloud/, CLI, pruebas y documentación del laboratorio. Datos/paquete v2 fuera de Git con reproducción completa por hashes y validación standalone; ZIP de 320.470 bytes y checksum verificado. Se conservaron los exports originales y el paquete anterior de 379. Pruebas e investigación de software previas conservadas: no hubo cambios de código durante la ejecución ni otra revisión.
 
-**Próximo paso:** publicar solamente código/documentación seguros mediante el flujo incremental autorizado. El usuario ejecuta check y preflight en su entorno Linux/GPU antes de entrenar. Longitudes con tokenizer real, entrenamiento y embeddings todavía no ejecutados; no se suben datos ni se usa nube por el agente.
+**Publicación confirmada:** código/documentación en 99be895, staging y main verificados; main local del otro worktree y registro de skills ajeno intactos. Dataset y ZIP no publicados.
+
+**Próximo paso:** usar el paquete local para el experimento manual en nube. El usuario ejecuta check y preflight en su entorno Linux/GPU antes de entrenar. Longitudes con tokenizer real, entrenamiento y embeddings todavía no ejecutados; no se suben datos ni se usa nube por el agente.
 
 ## 2026-12-01 - feat(specs): prepare portable receipt training handoff
 
