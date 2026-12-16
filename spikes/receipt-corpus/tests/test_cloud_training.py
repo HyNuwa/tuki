@@ -128,5 +128,30 @@ class CloudTraining(unittest.TestCase):
             encode_row(TokenizerFixture(), messages, 1000)
 
 
+class PairedSchemas(unittest.TestCase):
+    def test_projection_and_common_score(self):
+        from cloud.paired import compact, score
+        raw = dict(descripcion='LCHE 1L', cantidad_raw=None, precio_unitario_raw=None,
+                   importe_raw='2.340,00', line_ids=['L1'])
+        gold = dict(items=[raw], descuentos_raw=None, total_raw='2.340,00')
+        expected = dict(items=[dict(descripcion='LCHE 1L', cantidad=None,
+                                    precio=None, importe='2.340,00')])
+        self.assertEqual(compact(gold), expected)
+        for arm, answer in [('literal', gold), ('simple', expected)]:
+            self.assertTrue(score(arm, gold, json.dumps(answer), 'stop')['exact'])
+        expected['items'][0]['cantidad'] = '1'
+        expected['items'].append(dict(expected['items'][0], descripcion='TOTAL'))
+        result = score('simple', gold, json.dumps(expected), 'stop')
+        self.assertFalse(result['exact'])
+        self.assertEqual((result['extra'], result['invented']), (1, 1))
+        self.assertEqual(result['correct'], dict(descripcion=1, cantidad=0, precio=1, importe=1))
+
+    def test_length_is_a_failure_even_with_parseable_prefix(self):
+        from cloud.paired import score
+        result = score('simple', {'items': []}, '{}', 'length')
+        self.assertFalse(result['valid'])
+        self.assertFalse(result['exact'])
+
+
 if __name__ == "__main__":
     unittest.main()

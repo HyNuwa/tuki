@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-12-16 - feat(specs): compare literal and compact receipt schemas
+
+**Qué hice:** Proyecté 1.000 ejemplos y comparé solo los 98 de validación con Qwen 0.8B local. La salida compacta fue más rápida pero menos exacta. Se conservaron ambos cortes y se aprobaron 72 pruebas.
+
+**Archivos clave:** cloud/paired.py, tests/test_cloud_training.py y README del laboratorio. Predicciones fuera de Git.
+
+**Próximo paso:** conservar el esquema literal como referencia y aislar fallas de descripción y cantidad antes del entrenamiento.
+
 ## 2026-12-06 - feat(specs): prepare portable receipt training handoff
 
 **Qué hice:** Alcancé 1.000 comprobantes sintéticos elegibles con 2.094 ítems, particiones 801/98/101 y sin duplicados ni cruces. Se reutilizaron 90 observaciones ya terminadas; los cortes previos de RAM/disco quedaron auditados. Tras comprobar recursos recuperados, la continuación terminó en 6.190,117 segundos dentro del mismo plazo de cuatro horas. No bajé límites ni alteré etiquetas. Revisión nativa omitida por pedido explícito del usuario.

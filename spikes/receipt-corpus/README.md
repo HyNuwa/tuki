@@ -321,6 +321,46 @@ Git; the previous 379-example v1 package is preserved. Actual tokenizer-length
 auditing, Linux process-group integration, GPU preflight and training remain
 unrun; the user must pass `check` and `preflight` before training.
 
+## Paired CPU schema experiment (2026-12-16)
+
+Keep the literal baseline for now. The shorter prompt/schema reduced median
+latency but lost 15 exact product lists on the same 98 synthetic dev receipts.
+These are 49 purchase groups and 65 distinct OCR inputs, not 98 independent
+purchases. No test inference, training, OCR rerun or production change.
+
+| Dev metric | Literal | Items only |
+| --- | ---: | ---: |
+| Exact ordered four-field lists | 36/98 | 21/98 |
+| Valid / truncated | 96 / 2 | 98 / 0 |
+| Description / quantity matches out of 160 | 50 / 103 | 38 / 83 |
+| Unit price / line amount matches out of 160 | 132 / 132 | 136 / 142 |
+| Non-null instead of expected null, matched positions | 12 | 18 |
+| Output tokens | 16,840 | 10,245 |
+| Median request seconds, excluding OCR | 9.18 | 6.76 |
+
+Both passed 19, literal alone 17, simple alone 2. Field comparisons use exact
+strings/nulls at the same position; missing or truncated rows score no matches.
+The null metric is not a count of all possible hallucinations. Full-schema
+matches (7 vs 21) are not directly comparable. The two truncations came from
+one repeated input: after six items the output began an unwanted TOTAL item.
+This does not establish what happened in older runs without captured output.
+
+From this directory, use the existing spike environment and loopback-only
+llama.cpp b12359 server with Qwen3.5-0.8B Q8_0, CPU, two threads, one slot,
+4096 context, reasoning off. Run:
+
+```text
+python -B -m cloud.paired --data <absolute-v2-data> --output <fresh-outside-git-path> --port <local-port>
+```
+
+The command pins the source manifest, projects all partitions in source order
+and sends only dev OCR plus each system prompt through Instructor JSON Schema.
+Order alternates per pair, temperature and seed zero, one attempt, 512 output
+tokens per request. The server/model identity is the operator's responsibility.
+Keep projection.json, splits, raw predictions.jsonl and report.json outside Git.
+An incomplete marker means the run cannot be treated as finished. The projection
+is experimental, not a replacement for the original training package.
+
 ## Training acquisition/install outcome (T7, 2026-12-01)
 
 The authorized isolated environment now contains all 62 verified candidate
