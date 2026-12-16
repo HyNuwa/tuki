@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-12-15 - chore(repo): add stellar dev skills and refresh skill index
+
+**Qué hice:** Sincronicé `main` local con `origin/main` (`f4e2fc6`), audité los directorios de skills locales y globales para confirmar que no hubiera ninguna skill de Base instalada (0 encontradas) e instalé el paquete `stellar/stellar-dev-skill` (8 skills: `agentic-payments`, `assets`, `cross-chain`, `dapp`, `data`, `smart-contracts`, `standards`, `zk-proofs`) actualizando el índice `.atl/skill-registry.md`.
+
+**Archivos clave:** `skills-lock.json`, `.atl/skill-registry.md`, `docs/miembros/maximiliano/{bitacora,estado}.md`.
+
+**Próximo paso:** registrar la decisión de migración a Stellar en un ADR y construir el esquema simplificado aditivo `v2` con extracción determinística y captura diagnóstica para Qwen 0.8B sin alterar los contratos congelados `v1`.
+
 ## 2026-12-06 - feat(specs): prepare portable receipt training handoff
 
 **Qué hice:** Alcancé 1.000 comprobantes sintéticos elegibles con 2.094 ítems, particiones 801/98/101 y sin duplicados ni cruces. Se reutilizaron 90 observaciones ya terminadas; los cortes previos de RAM/disco quedaron auditados. Tras comprobar recursos recuperados, la continuación terminó en 6.190,117 segundos dentro del mismo plazo de cuatro horas. No bajé límites ni alteré etiquetas. Revisión nativa omitida por pedido explícito del usuario.

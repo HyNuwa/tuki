@@ -1,9 +1,11 @@
 # Estado · Maximiliano
 
-**Última actualización:** 2026-12-06
+**Última actualización:** 2026-12-15
 
 <!-- publication-status:start -->
 ## Foco actual
+**Dirección de red y extracción (2026-12-15):** Instaladas las 8 skills oficiales de `stellar/stellar-dev-skill` en el proyecto (verificado: 0 skills de Base presentes) y actualizado `.atl/skill-registry.md`. En curso: ADR de migración de red a Stellar y diseño aditivo `v2` simplificado del esquema de tickets para diagnóstico con Qwen 0.8B, preservando intactos `LiteralReceipt` v1 y el paquete congelado de 1.000 ejemplos sintéticos.
+
 Meta de datos alcanzada: 1.000 comprobantes sintéticos validados/2.094 ítems, 801 train / 98 dev / 101 test; 84 anteriores y 916 nuevos, sin duplicados ni conexiones entre particiones. Hay 501 grupos, siete diseños y 47 descripciones distintas observadas. Los cortes históricos de RAM/disco se conservan; recuperación auditada con recursos restablecidos y sin bajar límites, reiniciar el plazo ni repetir OCR completado. Paquete portátil v2, ZIP y checksum preparados fuera de Git; reproducción idéntica y validación standalone de solo lectura aprobadas. Paquete anterior de 379 conservado. Sin nueva revisión por instrucción del usuario; código/documentación guardados en 99be895 y publicados en staging y main con readback de ambas referencias. Dataset y ZIP permanecen locales. Evidencia previa de software: 70 pruebas propias y recheck independiente aprobados; dos renders optativos no repetidos durante OCR tenían prueba explícita anterior. Sin nube, entrenamiento ni embeddings.
 
 **Piloto de fotografías reales (histórico, separado del corpus sintético):** PP-OCRv6 procesó las 17 imágenes autorizadas. Hay 7 imágenes con confirmaciones humanas, correspondientes a 6 grupos de compra, y 9 filas de productos en el piloto técnico privado. La revisión visual/OCR de las otras 10 encontró 2 comprobantes de pago, 3 tickets extranjeros y 5 argentinos parciales/inconsistentes, incluyendo dos versiones de una misma foto. Esa revisión del asistente no amplió el gold humano ni modificó los exports. Ver [resumen histórico agregado](../../../spikes/qwen-text/PRIVATE-PILOT-STATUS.md).
