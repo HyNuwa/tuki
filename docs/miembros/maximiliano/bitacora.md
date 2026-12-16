@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-12-16 - feat(specs): add label-free spatial receipt parser prototype
+
+**Qué hice:** Realicé investigación con fuentes primarias sobre parseo espacial 2D en CPU sin LLM e implementé de forma aditiva el generador sintético sin etiquetas `ar_unlabeled_v1`, el prototipo determinístico Tier 0 (deskew por polígonos, encadenamiento local por pendiente, Viterbi monotónico de 16 estados y contabilidad entera atómica exacta según `EXTRACTOR-CONTRACT.md` rev. 2) y el arnés de evaluación con `PP-OCRv6_small` en caliente. En el piloto local de 32 tickets sintéticos sin etiquetas aceptó 28/28 válidos (14 limpios y 14 rotados/curvados) con 0 falsos aceptados en 2,49 ms p50 (OCR caliente 4,36 s p50, ~684 MiB RSS). Tras validar en solo lectura contra los 10 OCR reales locales y corregir con TDD cinco fallas generales (footer post-TOTAL, volúmenes en descripción, marca `OFF!`, subtítulos sin precio y miles con coma), aceptó 2/3 tickets argentinos completos en 3,22–5,13 ms (4/5 montos exactos; el 3.º se abstuvo por error de OCR en la coma) con 0/10 falsos aceptados. Suite completa: 84/84 pruebas aprobadas (12/12 con Pillow real), sin tocar módulos congelados ni los 101 casos reservados de test.
+
+**Archivos clave:** `spikes/receipt-corpus/SPATIAL-PARSER-RESEARCH.md`, `spikes/receipt-corpus/recipes/ar_unlabeled_v1.json`, `spikes/receipt-corpus/receipt_lab/unlabeled_gen.py`, `spikes/receipt-corpus/receipt_lab/spatial_parser.py`, `spikes/receipt-corpus/receipt_lab/spatial_eval.py`, `spikes/receipt-corpus/tests/test_spatial_pipeline.py`, `spikes/receipt-corpus/README.md` y `odd/tasks/receipt-learning-lab.md`. Artefactos OCR y tickets reales fuera de Git.
+
+**Próximo paso:** ampliar el conjunto real etiquetado fuera de Git a 30–50 tickets argentinos variados para medir cobertura real de Tier 0 antes de decidir si hace falta Tier 1 (`CRF + LightGBM`) y, si se requiere menor latencia/RAM OCR, correr el benchmark de 2 brazos `PaddleOCR 3.7.0` vs. `RapidOCR >= 3.10` ONNX.
+
 ## 2026-12-16 - feat(specs): compare literal and compact receipt schemas
 
 **Qué hice:** Proyecté 1.000 ejemplos y comparé solo los 98 de validación con Qwen 0.8B local. La salida compacta fue más rápida pero menos exacta. Se conservaron ambos cortes y se aprobaron 72 pruebas.

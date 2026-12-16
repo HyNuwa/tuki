@@ -1,0 +1,107 @@
+{
+  "schema_version": "ar-unlabeled.v1",
+  "locale": "es-AR",
+  "simulated_observations_only": true,
+  "allowed_splits": ["train", "dev"],
+  "variants": ["clean", "perturbed"],
+  "families": [
+    "one_line_right",
+    "two_line_qty_first",
+    "two_line_desc_first",
+    "wrapped_desc",
+    "tabular_cols",
+    "promo_vat_tender",
+    "weighted_package",
+    "negative_control"
+  ],
+  "merchants": [
+    {
+      "name": "SUPERMERCADO DEL SUR S.A.",
+      "cuit": "30-70912345-6",
+      "iva": "IVA RESPONSABLE INSCRIPTO",
+      "address": "AV. RIVADAVIA 4520 - CABA",
+      "pv": "0012"
+    },
+    {
+      "name": "AUTOSERVICIO LA ESQUINA",
+      "cuit": "20-31456789-4",
+      "iva": "IVA RESPONSABLE INSCRIPTO",
+      "address": "SAN MARTIN 845 - CORDOBA",
+      "pv": "0004"
+    },
+    {
+      "name": "ALMACEN PAMPA FICTICIO S.R.L.",
+      "cuit": "30-71543210-9",
+      "iva": "IVA RESPONSABLE INSCRIPTO",
+      "address": "BELGRANO 1290 - ROSARIO",
+      "pv": "0008"
+    },
+    {
+      "name": "MERCADO BARRIAL SIMULADO",
+      "cuit": "27-28901234-1",
+      "iva": "RESPONSABLE MONOTRIBUTO",
+      "address": "MITRE 310 - LA PLATA",
+      "pv": "0002"
+    }
+  ],
+  "products": [
+    "LCHE ENT 1L",
+    "LCHE DESC 1L",
+    "LECHE ENTERA 1L",
+    "YERBA MATE 500G",
+    "YERBA SUAVE 1KG",
+    "TE NEGRO 25UN",
+    "CAFE MOLIDO 250G",
+    "AZUCAR 1KG",
+    "EDULC LIQ 200ML",
+    "SAL FINA 500G",
+    "ACEITE GIRASOL 900ML",
+    "ACEITE MEZCLA 1.5L",
+    "ARROZ LARGO 1KG",
+    "FIDEOS SECOS 500G",
+    "HARINA 000 1KG",
+    "POLENTA 500G",
+    "AVENA INSTANT 400G",
+    "PURE TOMATE 520G",
+    "ATUN NATURAL 170G",
+    "MAYONESA 250G",
+    "GALL AGUA 3X100G",
+    "GALLETAS DULCES 200G",
+    "PAN LACTAL 400G",
+    "QUESO CREMA 290G",
+    "MANTECA 200G",
+    "YOGUR NAT 190G",
+    "DULCE LECHE 400G",
+    "HUEVOS X6",
+    "HUEVOS X12",
+    "AGUA MINERAL 2L",
+    "GASEOSA COLA 1.5L",
+    "JUGO NARANJA 1L",
+    "JABON TOC 3X125G",
+    "DETERG LIMON 750ML",
+    "LAVANDINA 1L",
+    "PAPEL HIG 4X30M",
+    "ROLLO COCINA X3",
+    "BOLSA RESID X10"
+  ],
+  "wrapped_products": [
+    ["GALLETITAS DULCES RELLENAS", "CHOCOLATE VAINILLA 200G"],
+    ["QUESO CREMOSO FRACCIONADO", "HORMA SELECCIONADA 500G"],
+    ["SHAMPOO REPARACION TOTAL", "SIN SAL BOTELLA 400ML"],
+    ["YERBA MATE ELABORADA CON", "PALO SUAVE PAQUETE 1KG"],
+    ["ACEITE DE OLIVA EXTRA", "VIRGEN BOTELLA 500ML"],
+    ["FIDEOS TALLARINES AL HUEVO", "PAQUETE FAMILIAR 500G"],
+    ["DETERGENTE CONCENTRADO", "LIMON ACTIVO REPUESTO 750ML"],
+    ["CAFE TORRADO MOLIDO FINO", "BOLSA HERMETICA 500G"]
+  ],
+  "weighted_products": [
+    "MANZANA ROJA A GRANEL",
+    "BANANA ECUADOR A GRANEL",
+    "PAPA NEGRA A GRANEL",
+    "TOMATE REDONDO A GRANEL",
+    "ZANAHORIA A GRANEL",
+    "CEBOLLA A GRANEL",
+    "QUESO FRESCO PESABLE",
+    "PALETA COCIDA FIAMBRERIA"
+  ]
+}

@@ -321,6 +321,34 @@ Git; the previous 379-example v1 package is preserved. Actual tokenizer-length
 auditing, Linux process-group integration, GPU preflight and training remain
 unrun; the user must pass `check` and `preflight` before training.
 
+## Spatial parser prototype and unlabeled pilot (2026-12-16)
+
+Isolated additive challenger documented in [SPATIAL-PARSER-RESEARCH.md](SPATIAL-PARSER-RESEARCH.md).
+No frozen `ar_core`/`ar_diverse_v1` modules, production contracts, or reserved 101-receipt test
+rows were modified.
+
+- `recipes/ar_unlabeled_v1.json` and `receipt_lab/unlabeled_gen.py`: eight label-free Argentine
+  thermal layout families (`one_line_right`, `two_line_qty_first`, `two_line_desc_first`,
+  `wrapped_desc`, `tabular_cols`, `promo_vat_tender`, `weighted_package`, `negative_control`),
+  `train`/`dev` only, with inline VAT tags, Ley 27.743 `IVA Contenido`, package-level rounding,
+  and clean/perturbed (rotation, sinusoidal curl, contrast/blur) variants capped at `<= 4 MP`.
+- `receipt_lab/spatial_parser.py`: pure-stdlib Tier 0 deterministic parser (Stage A polygon deskew
+  + local-slope row chaining + right-edge `u_max` column clustering; Stage B Argentine tokenizer +
+  16-state monotonic Viterbi beam `K=5`; Stage C exact integer-atomic accounting and multi-gate
+  abstention aligned with `EXTRACTOR-CONTRACT.md` revision 2).
+- `receipt_lab/spatial_eval.py`: warm in-process `PP-OCRv6_small` evaluation harness reusing the
+  existing pinned OCR worker unchanged outside Git.
+
+| Pilot evaluation (2026-12-16, outside Git) | Observed result |
+| --- | --- |
+| Unlabeled synthetic pilot (32 images, 16 clean / 16 perturbed, warm `PP-OCRv6_small`) | 28/28 valid purchases accepted (`14/14` clean, `14/14` perturbed); 2/2 payment-only rejected; 2/2 missing-total abstained; 0 false-accepted monetary errors; `mean_item_f1 = 1.0` |
+| Synthetic pilot latency and RAM | Tier 0 parser `2.49 ms` p50 (`4.70 ms` max); warm `PP-OCRv6_small` `4.36 s` p50 (`7.05 s` max); peak process RSS `717,484,032` bytes (~684 MiB) |
+| Read-only local real OCR check (10 saved OCR outputs; 3 complete Argentine / 5 items) | Initial run: 0/10 false accepts, 10/10 `no_valid_sequence`. After 5 general TDD fixes (post-`TOTAL` footer, pack-volume masking + column discipline, brand `OFF!`, unpriced `BODY_NOISE`, comma-thousands/`S.A.`): 2/3 complete Argentine receipts accepted in `3.22-5.13 ms` (4/5 exact item amounts; 3/3 `1.000` descriptions on the 3-item receipt); 3rd abstained safely on an OCR decimal corruption; 0/10 false accepts across all 10 receipts |
+
+This small real sample validates the deterministic Tier 0 direction and latency/RAM profile, not
+production coverage. Expanding a consented real dev set (30-50 diverse Argentine receipts) remains
+required before deciding whether Tier 1 (`CRF + LightGBM`) is needed.
+
 ## Paired CPU schema experiment (2026-12-16)
 
 Keep the literal baseline for now. The shorter prompt/schema reduced median
