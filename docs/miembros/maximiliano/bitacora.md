@@ -24,6 +24,38 @@
 
 **Próximo paso:** conservar el esquema literal como referencia y aislar fallas de descripción y cantidad antes del entrenamiento.
 
+## 2026-12-15 - feat(specs): add v2 diagnostic runner with partial capture
+
+**Qué hice:** Agregué el runner diagnóstico `run_v2.py`, su suite `test_run_v2.py` y el documento `LITERAL-V2-DESIGN.md`. Llama directo al endpoint OpenAI-compatible con `response_format` estricto (`SimplifiedLiteralReceipt`) y `repeat_penalty` configurable (por defecto `1.15`), capturando `raw_content` cuando `finish_reason == "length"` o hay fallo de validación para diagnosticar bucles de repetición, y reensambla `LiteralReceipt` para puntuar contra el evaluador congelado v1. Inferencia en vivo todavía no ejecutada.
+
+**Archivos clave:** `spikes/qwen-text/run_v2.py`, `spikes/qwen-text/test_run_v2.py`, `spikes/qwen-text/LITERAL-V2-DESIGN.md`. Pruebas focales v2: 15/15 OK.
+
+**Próximo paso:** correr el diagnóstico en vivo con `run_v2.py` contra Qwen3.5-0.8B Q8_0 para observar salidas parciales y tasa de completitud, e iniciar el spike de `PaymentRail` en `stellar:testnet`.
+
+## 2026-12-15 - feat(specs): add deterministic totals and line matcher for v2
+
+**Qué hice:** Implementé `deterministic_v2.py` para sacar del LLM la responsabilidad de totales, descuentos y `line_ids`: extrae `total_raw` y `descuentos_raw` desde OCR (respetando `[ILEGIBLE]`, `0,00` e ignorando inyecciones `NOTA:`), filtra filas contables alucinadas (`TOTAL`, `DESCUENTO`), reconstruye `line_ids` (incluyendo ítems multilínea) y ensambla un `LiteralReceipt` compatible con el evaluador congelado v1.
+
+**Archivos clave:** `spikes/qwen-text/deterministic_v2.py`, `spikes/qwen-text/test_deterministic_v2.py`. Pruebas focales v2: 11/11 OK.
+
+**Próximo paso:** agregar el runner diagnóstico `run_v2.py` con `repeat_penalty` configurable y captura de salida parcial cruda para diagnosticar cortes por `max_tokens`.
+
+## 2026-12-15 - feat(specs): add simplified receipt schema v2 and tests
+
+**Qué hice:** Creé el contrato aditivo simplificado `SimplifiedLiteralReceipt` (solo `items[]` con `descripcion`, `cantidad_raw`, `precio_unitario_raw`, `importe_raw`, sin `line_ids`, `descuentos_raw` ni `total_raw`) y el prompt `literal-v2-prompt.txt` sin valores de ejemplo que contaminen respuestas faltantes. Preservé intacto `LiteralReceipt` v1 (hash congelado verificado por test).
+
+**Archivos clave:** `spikes/qwen-text/literal_v2.py`, `spikes/qwen-text/literal-v2-prompt.txt`, `spikes/qwen-text/test_literal_v2.py`. Pruebas focales: 5/5 OK.
+
+**Próximo paso:** implementar la extracción determinística de totales/descuentos, filtrado de filas no-producto y reconstrucción de `line_ids` para el esquema v2.
+
+## 2026-12-15 - chore(repo): add stellar dev skills and refresh skill index
+
+**Qué hice:** Sincronicé `main` local con `origin/main` (`f4e2fc6`), audité los directorios de skills locales y globales para confirmar que no hubiera ninguna skill de Base instalada (0 encontradas) e instalé el paquete `stellar/stellar-dev-skill` (8 skills: `agentic-payments`, `assets`, `cross-chain`, `dapp`, `data`, `smart-contracts`, `standards`, `zk-proofs`) actualizando el índice `.atl/skill-registry.md`.
+
+**Archivos clave:** `skills-lock.json`, `.atl/skill-registry.md`, `docs/miembros/maximiliano/{bitacora,estado}.md`.
+
+**Próximo paso:** registrar la decisión de migración a Stellar en un ADR y construir el esquema simplificado aditivo `v2` con extracción determinística y captura diagnóstica para Qwen 0.8B sin alterar los contratos congelados `v1`.
+
 ## 2026-12-06 - feat(specs): prepare portable receipt training handoff
 
 **Qué hice:** Alcancé 1.000 comprobantes sintéticos elegibles con 2.094 ítems, particiones 801/98/101 y sin duplicados ni cruces. Se reutilizaron 90 observaciones ya terminadas; los cortes previos de RAM/disco quedaron auditados. Tras comprobar recursos recuperados, la continuación terminó en 6.190,117 segundos dentro del mismo plazo de cuatro horas. No bajé límites ni alteré etiquetas. Revisión nativa omitida por pedido explícito del usuario.

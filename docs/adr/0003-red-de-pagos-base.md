@@ -1,6 +1,6 @@
 # ADR 0003 — Red de pagos del MVP: Base
 
-**Estado:** aceptada para la demo (testnet). No aprobada para fondos reales.
+**Estado:** reemplazada como dirección activa por [ADR 0006 — Stellar](0006-stellar-payment-rail.md) (2026-12-15); se conserva como antecedente e historial de la prueba en Base Sepolia. No aprobada para fondos reales.
 **Fecha:** 2026-11-13
 **Reemplaza:** la parte de red del [ADR 0001](0001-red-y-custodia-de-presupuestos.md). La parte de custodia de presupuestos del ADR 0001 sigue vigente.
 **Contexto relacionado:** [doc 04](../04-arquitectura-tecnica.md) (`PaymentRail`, decisiones abiertas), [doc 15](../15-stack-tecnologico.md) (hechos verificados, spikes), [doc 16](../16-modelo-seguridad-verificacion-pagos.md) (§4 flujo de fondos, §5.3 idempotencia).
