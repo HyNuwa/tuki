@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-12-16 - feat(specs): add offline RapidOCR ONNX adapter and real-photo eval
+
+**Qué hice:** Implementé de forma aditiva el adaptador offline pinneado por SHA-256 `rapidocr_adapter.py` (`RapidOCREngine`, verificación estricta de pesos ONNX antes de cargar sesión, bloqueo de sockets `python_network_offline` durante init e inferencia, orientación/limpieza EXIF, tope `<= 4 MP` y salida `OCRDocument` inmutable conectada a `parse_spatial_receipt`) con TDD (90/90 pruebas del lab, 18/18 con Pillow/RapidOCR y 44/44 en `qwen-text`). Preparé los pesos ONNX verificados fuera de Git, probé ejecución 100 % sin red y corrí la evaluación cabeza a cabeza en solo lectura sobre las 10 fotos reales locales: paridad exacta con `PaddleOCR 3.7.0` (2/3 tickets argentinos completos aceptados, 4/5 montos exactos, 3/3 descripciones `1.000` en el ticket de 3 ítems y 0/10 falsos aceptados) bajando la latencia real a 1,33 s p50 (1,78 s max), parser 3,70 ms p50 y 136 MiB de RAM residente (346 MiB pico).
+
+**Archivos clave:** `spikes/receipt-corpus/receipt_lab/rapidocr_adapter.py`, `spikes/receipt-corpus/tests/test_rapidocr_adapter.py`, `spikes/receipt-corpus/README.md` y `odd/tasks/receipt-learning-lab.md`. Pesos ONNX pinneados y fotos reales fuera de Git.
+
+**Próximo paso:** juntar y etiquetar 30–50 tickets físicos argentinos variados fuera de Git y validar el adaptador RapidOCR + Tier 0 dentro de un contenedor Linux de 4 GB / 2 vCPU antes de proponer cambios a `odd/specs/ticket-pipeline.md` o evaluar Tier 1 (`CRF + LightGBM`).
+
 ## 2026-12-16 - feat(specs): benchmark PaddleOCR vs RapidOCR ONNX CPU
 
 **Qué hice:** Agregué el generador de ticket largo de 40 ítems, el adaptador `RapidOCR >= 3.10` (`ONNX Runtime CPU`) y el arnés de soak test de memoria con TDD (86/86 pruebas aprobadas; 14/14 con Pillow/RapidOCR), y ejecuté la comparativa de 2 brazos en CPU (2 hilos, mismo `PP-OCRv6_small`, `<= 4 MP`) fuera de Git. `RapidOCR 3.10.1` + `onnxruntime 1.32.0` (`enable_cpu_mem_arena=False`) igualó 28/28 (0 falsos aceptados) en los 32 tickets sin etiquetas bajando la mediana caliente de 4,36 s a 1,16 s (3,74× más rápido) y el pico RSS de 684 MiB a 325 MiB. En el ticket largo de 40 ítems (97 regiones, 40/40 exactos en ambos) bajó de 14,95 s / 808 MiB pico a 3,60 s / 363 MiB pico (137 MiB residentes). En el soak test de 100 iteraciones mantuvo 1,22 s p50, 2,40 s p95 y RSS estable de 130,7 a 136,2 MiB (+5,5 MiB, 0 OOM). Se registraron los SHA-256 de los pesos ONNX; el entorno congelado de PaddleOCR y los módulos ligados al corpus siguen intactos.

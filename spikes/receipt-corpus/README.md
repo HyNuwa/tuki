@@ -370,9 +370,24 @@ Verified RapidOCR ONNX model files fetched into its isolated venv:
 - `PP-OCRv6_det_small.onnx`: `9,929,594` bytes, SHA-256 `090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f`
 - `PP-OCRv6_rec_small.onnx`: `21,234,383` bytes, SHA-256 `6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884`
 
-Caveats: these measurements are Windows desktop CPU runs on synthetic thermal PNGs, not Linux
-shared-vCPU VPS runs or real degraded phone photographs. For production offline deployment, RapidOCR
-models must be pre-fetched and verified by SHA-256 rather than downloaded on first request.
+### Offline-pinned RapidOCR adapter and real-photo parity check (2026-12-16)
+
+`receipt_lab/rapidocr_adapter.py` packages `RapidOCREngine` for strict offline CPU operation:
+- Verifies exact file sizes and SHA-256 hashes (`ONNX_MODEL_MANIFEST`) before session load (`verify_onnx_models`, `stage_verified_onnx_models`).
+- Passes explicit local `Det.model_path` and `Rec.model_path` while blocking Python sockets (`python_network_offline`) during both initialization and inference, preventing runtime downloads.
+- Applies EXIF orientation, strips EXIF/GPS into a fresh raster, enforces `<= 4 MP` pixel cap, and emits immutable `OCRDocument` records directly consumable by `parse_spatial_receipt`.
+
+| Real-photo head-to-head check (10 local private photos, outside Git) | PaddleOCR 3.7.0 (`PP-OCRv6_small`) | Offline RapidOCR 3.10.1 ONNX (`PP-OCRv6_small`, 2 threads) |
+| --- | ---: | ---: |
+| Complete Argentine receipts accepted (out of 3 / 5 items) | `2/3` (`4/5` exact amounts; `3/3` `1.000` desc on 3-item receipt) | `2/3` (`4/5` exact amounts; `3/3` `1.000` desc on 3-item receipt — 100 % parity) |
+| False-accepted monetary errors (across all 10 photos) | `0/10` | `0/10` |
+| Real-photo OCR latency (p50 / max) | `7.21 s` warm 4-thread (T6b) / `15.35 s` saved cold 2-thread | `1.33 s` p50 / `1.78 s` max (warm 2-thread, zero network) |
+| Tier 0 parser latency on real photos (p50 / max) | `3.22-5.13 ms` (3 complete AR) | `3.70 ms` p50 / `7.23 ms` max (all 10 photos) |
+| Working / Peak RSS during 10 real photos | `882 MB-1.03 GB` (T6b) | `136 MiB` (`142.9 MB`) working / `346 MiB` (`362.6 MB`) peak |
+
+Caveats: these measurements are Windows desktop CPU runs (10 local real photos, only 3 complete
+Argentine receipts). Linux 2-vCPU / 4 GB VPS validation and an expanded 30-50 real Argentine dev
+set remain required before replacing production `odd/specs/ticket-pipeline.md`.
 
 ## Paired CPU schema experiment (2026-12-16)
 
