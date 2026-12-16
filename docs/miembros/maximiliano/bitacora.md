@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-12-15 - feat(specs): add deterministic totals and line matcher for v2
+
+**Qué hice:** Implementé `deterministic_v2.py` para sacar del LLM la responsabilidad de totales, descuentos y `line_ids`: extrae `total_raw` y `descuentos_raw` desde OCR (respetando `[ILEGIBLE]`, `0,00` e ignorando inyecciones `NOTA:`), filtra filas contables alucinadas (`TOTAL`, `DESCUENTO`), reconstruye `line_ids` (incluyendo ítems multilínea) y ensambla un `LiteralReceipt` compatible con el evaluador congelado v1.
+
+**Archivos clave:** `spikes/qwen-text/deterministic_v2.py`, `spikes/qwen-text/test_deterministic_v2.py`. Pruebas focales v2: 11/11 OK.
+
+**Próximo paso:** agregar el runner diagnóstico `run_v2.py` con `repeat_penalty` configurable y captura de salida parcial cruda para diagnosticar cortes por `max_tokens`.
+
 ## 2026-12-15 - feat(specs): add simplified receipt schema v2 and tests
 
 **Qué hice:** Creé el contrato aditivo simplificado `SimplifiedLiteralReceipt` (solo `items[]` con `descripcion`, `cantidad_raw`, `precio_unitario_raw`, `importe_raw`, sin `line_ids`, `descuentos_raw` ni `total_raw`) y el prompt `literal-v2-prompt.txt` sin valores de ejemplo que contaminen respuestas faltantes. Preservé intacto `LiteralReceipt` v1 (hash congelado verificado por test).
