@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-12-15 - feat(specs): add simplified receipt schema v2 and tests
+
+**Qué hice:** Creé el contrato aditivo simplificado `SimplifiedLiteralReceipt` (solo `items[]` con `descripcion`, `cantidad_raw`, `precio_unitario_raw`, `importe_raw`, sin `line_ids`, `descuentos_raw` ni `total_raw`) y el prompt `literal-v2-prompt.txt` sin valores de ejemplo que contaminen respuestas faltantes. Preservé intacto `LiteralReceipt` v1 (hash congelado verificado por test).
+
+**Archivos clave:** `spikes/qwen-text/literal_v2.py`, `spikes/qwen-text/literal-v2-prompt.txt`, `spikes/qwen-text/test_literal_v2.py`. Pruebas focales: 5/5 OK.
+
+**Próximo paso:** implementar la extracción determinística de totales/descuentos, filtrado de filas no-producto y reconstrucción de `line_ids` para el esquema v2.
+
 ## 2026-12-15 - chore(repo): add stellar dev skills and refresh skill index
 
 **Qué hice:** Sincronicé `main` local con `origin/main` (`f4e2fc6`), audité los directorios de skills locales y globales para confirmar que no hubiera ninguna skill de Base instalada (0 encontradas) e instalé el paquete `stellar/stellar-dev-skill` (8 skills: `agentic-payments`, `assets`, `cross-chain`, `dapp`, `data`, `smart-contracts`, `standards`, `zk-proofs`) actualizando el índice `.atl/skill-registry.md`.
