@@ -429,6 +429,48 @@ class SpatialEvalTests(unittest.TestCase):
             self.assertTrue((out_dir / "summary.json").is_file())
             self.assertTrue((out_dir / "details.json").is_file())
 
+    def test_long_40_item_receipt_parses_cleanly_with_tier0(self):
+        from receipt_lab.spatial_parser import parse_spatial_receipt
+        from receipt_lab.unlabeled_gen import build_long_receipt_sample, synthetic_ocr_regions
+
+        sample = build_long_receipt_sample(item_count=40, seed=42)
+        self.assertEqual(len(sample["transaction"]["items"]), 40)
+        regions, _ = synthetic_ocr_regions(sample, shuffle=True)
+        pred = parse_spatial_receipt(regions)
+        self.assertEqual(pred["status"], "accepted", pred["reasons"])
+        self.assertEqual(len(pred["items"]), 40)
+        self.assertEqual(pred["totalAtomic"], sample["transaction"]["total_atomic"])
+
+    def test_rapidocr_regions_from_and_soak_metrics(self):
+        from types import SimpleNamespace
+        from receipt_lab.spatial_eval import rapidocr_regions_from, run_ocr_soak
+
+        empty = SimpleNamespace(boxes=None, txts=None, scores=None)
+        self.assertEqual(rapidocr_regions_from(empty), [])
+
+        mock_out = SimpleNamespace(
+            boxes=[[[10.0, 20.0], [120.0, 20.0], [120.0, 44.0], [10.0, 44.0]]],
+            txts=("TOTAL 1.500,00",),
+            scores=(0.98,),
+        )
+        regions = rapidocr_regions_from(mock_out)
+        self.assertEqual(len(regions), 1)
+        self.assertEqual(regions[0]["text"], "TOTAL 1.500,00")
+        self.assertAlmostEqual(regions[0]["score"], 0.98)
+        self.assertEqual(len(regions[0]["polygon"]), 4)
+
+        rss_vals = iter([100_000_000, 102_000_000, 103_000_000, 103_000_000, 103_000_000, 103_000_000])
+        soak = run_ocr_soak(
+            [Path("a.png"), Path("b.png")],
+            ocr_runner=lambda _p: regions,
+            rss_fn=lambda: next(rss_vals, 103_000_000),
+            iterations=4,
+        )
+        self.assertEqual(soak["iterations"], 4)
+        self.assertEqual(soak["rss_after_warmup_bytes"], 102_000_000)
+        self.assertEqual(soak["rss_final_bytes"], 103_000_000)
+        self.assertEqual(soak["rss_delta_bytes"], 1_000_000)
+
 
 if __name__ == "__main__":
     unittest.main()

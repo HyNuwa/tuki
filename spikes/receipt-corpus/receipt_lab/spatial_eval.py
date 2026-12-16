@@ -248,6 +248,174 @@ def _make_warm_paddle_runner(models_dir, cache_dir, *, max_pixels=4_000_000):
     return run_one, pipeline_worker.peak_rss
 
 
+def current_rss_bytes():
+    """Return current process working-set RSS in bytes (Windows & POSIX)."""
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+
+        class Counters(ctypes.Structure):
+            _fields_ = [("cb", wintypes.DWORD), ("faults", wintypes.DWORD)] + [
+                (key, ctypes.c_size_t)
+                for key in ("peak", "working", "pagedPeak", "paged", "nonpagedPeak", "nonpaged", "pagefile", "pagefilePeak")
+            ]
+
+        value = Counters()
+        value.cb = ctypes.sizeof(value)
+        current = ctypes.windll.kernel32.GetCurrentProcess
+        current.restype = wintypes.HANDLE
+        measure = ctypes.windll.psapi.GetProcessMemoryInfo
+        measure.argtypes = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD]
+        measure.restype = wintypes.BOOL
+        if not measure(current(), ctypes.byref(value), value.cb):
+            return None
+        return int(value.working)
+    import resource
+
+    value = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return int(value if sys.platform == "darwin" else value * 1024)
+
+
+def peak_rss_bytes():
+    """Return process peak working-set RSS in bytes (Windows & POSIX)."""
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+
+        class Counters(ctypes.Structure):
+            _fields_ = [("cb", wintypes.DWORD), ("faults", wintypes.DWORD)] + [
+                (key, ctypes.c_size_t)
+                for key in ("peak", "working", "pagedPeak", "paged", "nonpagedPeak", "nonpaged", "pagefile", "pagefilePeak")
+            ]
+
+        value = Counters()
+        value.cb = ctypes.sizeof(value)
+        current = ctypes.windll.kernel32.GetCurrentProcess
+        current.restype = wintypes.HANDLE
+        measure = ctypes.windll.psapi.GetProcessMemoryInfo
+        measure.argtypes = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD]
+        measure.restype = wintypes.BOOL
+        if not measure(current(), ctypes.byref(value), value.cb):
+            return None
+        return int(value.peak)
+    import resource
+
+    value = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return int(value if sys.platform == "darwin" else value * 1024)
+
+
+def rapidocr_regions_from(output):
+    """Normalize RapidOCROutput into Tuki's raw regions[{text, score, polygon}] contract."""
+    boxes = getattr(output, "boxes", None)
+    txts = getattr(output, "txts", None)
+    scores = getattr(output, "scores", None)
+    if boxes is None or txts is None or scores is None:
+        return []
+    regions = []
+    for box, text, score in zip(boxes, txts, scores):
+        pts = box.tolist() if hasattr(box, "tolist") else box
+        if not isinstance(text, str) or not text.strip() or len(pts) != 4:
+            continue
+        regions.append(
+            {
+                "text": text,
+                "score": float(score),
+                "polygon": [[float(p[0]), float(p[1])] for p in pts],
+            }
+        )
+    return regions
+
+
+def make_rapidocr_runner(
+    model_root_dir,
+    *,
+    model_type="small",
+    lang_type="es",
+    intra_threads=2,
+    max_pixels=4_000_000,
+    max_side_len=4000,
+    enable_cpu_mem_arena=False,
+):
+    """Initialize ONE resident RapidOCR >= 3.10 PP-OCRv6 ONNX CPU engine."""
+    import numpy as np
+    from PIL import Image
+    from rapidocr import EngineType, ModelType, OCRVersion, RapidOCR
+
+    model_root = checked_path(model_root_dir)
+    model_root.mkdir(parents=True, exist_ok=True)
+    m_type = ModelType[model_type.upper()]
+    params = {
+        "Global.use_cls": False,
+        "Global.max_side_len": int(max_side_len),
+        "Global.model_root_dir": str(model_root),
+        "Global.log_level": "error",
+        "EngineConfig.onnxruntime.intra_op_num_threads": int(intra_threads),
+        "EngineConfig.onnxruntime.inter_op_num_threads": 1,
+        "EngineConfig.onnxruntime.enable_cpu_mem_arena": bool(enable_cpu_mem_arena),
+        "Det.engine_type": EngineType.ONNXRUNTIME,
+        "Det.ocr_version": OCRVersion.PPOCRV6,
+        "Det.model_type": m_type,
+        "Rec.engine_type": EngineType.ONNXRUNTIME,
+        "Rec.ocr_version": OCRVersion.PPOCRV6,
+        "Rec.model_type": m_type,
+        "Rec.lang_type": lang_type,
+    }
+    engine = RapidOCR(params=params)
+
+    def run_one(image_path: Path):
+        with Image.open(image_path) as img:
+            img.load()
+            rgb = img.convert("RGB")
+            if rgb.width * rgb.height > max_pixels:
+                scale = (max_pixels / (rgb.width * rgb.height)) ** 0.5
+                rgb = rgb.resize((max(2, int(rgb.width * scale)), max(2, int(rgb.height * scale))), Image.Resampling.LANCZOS)
+            bgr = np.asarray(rgb)[:, :, ::-1].copy()
+        out = engine(bgr)
+        return rapidocr_regions_from(out)
+
+    return run_one, peak_rss_bytes
+
+
+def run_ocr_soak(image_paths, *, ocr_runner, rss_fn=None, iterations=100):
+    """Run warm sequential soak over image_paths, recording latency percentiles and RSS drift."""
+    paths = list(image_paths)
+    if not paths or iterations < 1:
+        raise LabError("invalid_soak_arguments", 2)
+    rss_reader = rss_fn or current_rss_bytes
+
+    rss_before = rss_reader()
+    # One warm-up call to separate cold session allocation from steady-state drift.
+    ocr_runner(paths[0])
+    rss_after_warmup = rss_reader()
+
+    latencies = []
+    rss_samples = []
+    for idx in range(iterations):
+        p = paths[idx % len(paths)]
+        t0 = time.perf_counter()
+        ocr_runner(p)
+        latencies.append(time.perf_counter() - t0)
+        rss_val = rss_reader()
+        if rss_val is not None:
+            rss_samples.append(rss_val)
+
+    lat_sorted = sorted(latencies)
+    p95_idx = min(len(lat_sorted) - 1, int(len(lat_sorted) * 0.95))
+    rss_final = rss_samples[-1] if rss_samples else rss_reader()
+    rss_delta = (rss_final - rss_after_warmup) if (rss_final is not None and rss_after_warmup is not None) else None
+    return {
+        "iterations": iterations,
+        "ocr_s_p50": round(statistics.median(lat_sorted), 4),
+        "ocr_s_p95": round(lat_sorted[p95_idx], 4),
+        "ocr_s_max": round(lat_sorted[-1], 4),
+        "rss_before_bytes": rss_before,
+        "rss_after_warmup_bytes": rss_after_warmup,
+        "rss_final_bytes": rss_final,
+        "rss_max_sampled_bytes": max(rss_samples) if rss_samples else rss_final,
+        "rss_delta_bytes": rss_delta,
+    }
+
+
 def run_warm_paddle_eval(
     run_dir,
     *,
@@ -257,8 +425,9 @@ def run_warm_paddle_eval(
     limit=None,
     max_pixels=4_000_000,
     ocr_runner=None,
+    rss_fn=None,
 ):
-    """Run warm PP-OCRv6_small + Tier 0 spatial parser over an ar_unlabeled_v1 run outside Git."""
+    """Run warm OCR (PaddleOCR default or injected runner) + Tier 0 spatial parser outside Git."""
     run_path = checked_path(run_dir)
     out_path = checked_path(output_dir)
     if out_path.exists():
@@ -272,7 +441,6 @@ def run_warm_paddle_eval(
     if limit is not None:
         samples = samples[:limit]
 
-    rss_fn = None
     if ocr_runner is None:
         if models_dir is None or cache_dir is None:
             raise LabError("missing_ocr_runtime_paths", 2)

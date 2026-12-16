@@ -349,6 +349,31 @@ This small real sample validates the deterministic Tier 0 direction and latency/
 production coverage. Expanding a consented real dev set (30-50 diverse Argentine receipts) remains
 required before deciding whether Tier 1 (`CRF + LightGBM`) is needed.
 
+### Warm OCR runtime comparison: PaddleOCR 3.7.0 vs RapidOCR 3.10.1 ONNX CPU (2026-12-16)
+
+Both arms used identical `PP-OCRv6_small` detection/recognition architecture, `cpu_threads=2`,
+line orientation classifier disabled, and `<= 4 MP` image cap, measured serially on the same host
+against the same 32 `ar_unlabeled_v1` receipts plus a rendered 40-item thermal receipt (`97` OCR
+regions). RapidOCR ran in an isolated outside-Git Python 3.12 venv (`rapidocr==3.10.1`,
+`onnxruntime==1.32.0`, `enable_cpu_mem_arena=False`); the pinned PaddleOCR venv stayed unchanged.
+
+| Metric (`PP-OCRv6_small`, 2 CPU threads) | PaddleOCR 3.7.0 (`enable_mkldnn=False`) | RapidOCR 3.10.1 (`onnxruntime 1.32.0`) |
+| --- | ---: | ---: |
+| 32 unlabeled receipts accepted / false accepts | `28/28` / `0` | `28/28` / `0` (`mean_item_f1 = 1.0`) |
+| Warm OCR p50 (32 receipts; RapidOCR excl. 1st cold fetch) | `4.36 s` | `1.16 s` (`0.76 s` min, `1.69 s` p95, `1.70 s` max) |
+| 40-item receipt (`97` regions, `40/40` exact items) | `14.95 s` (`13.05 ms` parser) | `3.60 s` (`16.46 ms` parser) |
+| Working RSS after 40-item receipt | `366 MiB` (`383,578,112` B) | `137 MiB` (`143,421,440` B) |
+| Peak RSS (32 receipts / 40-item receipt) | `684 MiB` / `808 MiB` | `325 MiB` / `363 MiB` |
+| 100-iteration warm soak (32 receipts + 40-item rotation) | Not run | p50 `1.22 s`, p95 `2.40 s`, max `5.01 s`; working RSS `130.7 -> 136.2 MiB` (`+5.5 MiB` delta), peak `426 MiB`, `0` OOM |
+
+Verified RapidOCR ONNX model files fetched into its isolated venv:
+- `PP-OCRv6_det_small.onnx`: `9,929,594` bytes, SHA-256 `090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f`
+- `PP-OCRv6_rec_small.onnx`: `21,234,383` bytes, SHA-256 `6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884`
+
+Caveats: these measurements are Windows desktop CPU runs on synthetic thermal PNGs, not Linux
+shared-vCPU VPS runs or real degraded phone photographs. For production offline deployment, RapidOCR
+models must be pre-fetched and verified by SHA-256 rather than downloaded on first request.
+
 ## Paired CPU schema experiment (2026-12-16)
 
 Keep the literal baseline for now. The shorter prompt/schema reduced median

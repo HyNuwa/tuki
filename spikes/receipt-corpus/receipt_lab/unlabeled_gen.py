@@ -539,7 +539,7 @@ def render_unlabeled(sample, font_path):
     row_step = 36
     pad_y = 70
     height = pad_y * 2 + row_step * len(doc["lines"]) + 40
-    if width * height > 3_600_000:
+    if width * height > 3_950_000:
         raise LabError("render_exceeds_pixel_budget", 4)
 
     bg_color = (252, 252, 250) if sample["variant"] == "clean" else (244, 241, 236)
@@ -663,4 +663,73 @@ def generate_unlabeled(workspace, count=32, seed=42, batch_index=0, font_path=No
         "groups": count // 2,
         "recipe": "ar_unlabeled_v1",
         "batch_index": batch_index,
+    }
+
+
+def build_long_receipt_sample(item_count=40, seed=42, variant="clean"):
+    """Build one realistic tall Argentine thermal receipt (up to 40 items) for memory/latency stress."""
+    if type(item_count) is not int or not 10 <= item_count <= 45:
+        raise LabError("invalid_long_receipt_count", 2)
+    recipe = json.loads(RECIPE.read_bytes())
+    rng = random.Random(f"ar-unlabeled-long.v1:{seed}:{item_count}")
+    merchant = recipe["merchants"][0]
+    products = recipe["products"]
+
+    items = []
+    for i in range(item_count):
+        desc = products[(i * 3 + seed) % len(products)]
+        qty_dec = Decimal(1) if i % 3 == 0 else Decimal(rng.randrange(2, 5))
+        unit_dec = Decimal(rng.randrange(55000, 480000, 50)) / 100
+        line_dec = (qty_dec * unit_dec).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        items.append(
+            {
+                "description": desc,
+                "wrapped_lines": None,
+                "quantity": str(qty_dec),
+                "quantity_canonical": _canonical_qty(str(qty_dec)),
+                "purchase_unit": "unidad",
+                "unit_price": _money_str(unit_dec),
+                "unit_price_atomic": str(_atomic_int(_money_str(unit_dec))),
+                "line_amount": _money_str(line_dec),
+                "line_amount_atomic": str(_atomic_int(_money_str(line_dec))),
+                "print_qty_unit": qty_dec != Decimal(1),
+                "vat_rate_tag": "(21,00)" if (i % 5 == 0 and qty_dec == Decimal(1)) else None,
+                "package_rounding": False,
+            }
+        )
+
+    total_dec = sum((Decimal(i["line_amount"]) for i in items), Decimal(0))
+    iva_contenido = (total_dec * Decimal("21") / Decimal("121")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    tx = {
+        "document_kind": "purchase",
+        "simulated": True,
+        "currency": "ARS",
+        "scale": 2,
+        "merchant": merchant,
+        "invoice_num": f"{merchant['pv']}-10099940",
+        "date": "16/12/2026",
+        "time": "14:25",
+        "cae": "76100000999940",
+        "items": items,
+        "discounts": [],
+        "subtotal": _money_str(total_dec),
+        "total": _money_str(total_dec),
+        "total_atomic": str(_atomic_int(_money_str(total_dec))),
+        "ley_27743": True,
+        "iva_contenido": _money_str(iva_contenido),
+        "tenders": [{"label": "DEBITO VISA", "amount": _money_str(total_dec)}],
+        "tabular_with_header": False,
+    }
+    return {
+        "sample_id": f"long{item_count:02d}-{variant}",
+        "group_id": f"long-stress-{seed}",
+        "family": "one_line_right",
+        "split": "dev",
+        "variant": variant,
+        "case_index": 999,
+        "seed": seed,
+        "missing_total": False,
+        "expect_accept": True,
+        "expected_outcome": "accepted",
+        "transaction": tx,
     }
