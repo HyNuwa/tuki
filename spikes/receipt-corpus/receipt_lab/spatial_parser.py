@@ -25,72 +25,93 @@ _FLOUR_GRADE_RE = re.compile(r"(?<=\s)0000?(?=\s|$)")
 
 # Strict Argentine & comma-thousands two-decimal monetary token (never invents missing decimals).
 _MONEY_BODY = r"(?:(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}|(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2})"
+# Unit prices on Hasar/Epson fiscal printers often carry 4 decimals (e.g., 4492,1900);
+# _parse_money_atomic still enforces exact integer representation at `scale` without truncation.
+_UNIT_MONEY_BODY = r"(?:(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}(?:\d{2})?|(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}(?:\d{2})?)"
 _MONEY_RE = re.compile(
     rf"(?<![\w.,-])([-+]?)\s*(?:\$\s*)?([-+]?)\s*({_MONEY_BODY})(\s*-)?(?![\w.,])"
 )
 _AMBIGUOUS_INT_RE = re.compile(r"^\s*[-+]?\$?\s*\d{4,7}\s*$")
 _MULTIPLIER_RE = re.compile(
-    rf"(?<![\w.,-])(\d+(?:[.,]\d{{1,3}})?)\s*(?:KG|KGS|GR|G|UN|U|UNI|LT|L)?\s*[xX×*@]\s*\$?\s*({_MONEY_BODY})(?![\w.,])",
+    rf"(?<![\w.,-])(\d+(?:[.,]\d{{1,4}})?)\s*(?:(?:KG|KGS|GR|G|UN|UNI|LT|L)\b|U\.(?!\w)|\bU\b|\(\d{{1,2}}\)|（\d{{1,2}}）)?\s*[xX×*@/]\s*\$?\s*({_UNIT_MONEY_BODY})(?![\w.,])",
     re.I,
 )
 _LEAD_QTY_RE = re.compile(r"^\s*(\d+(?:[.,]\d{1,3})?)\s+(?=\S)")
 _PACK_UNIT_RE = re.compile(
-    r"(?<![\w.,-])\d+(?:[.,]\d+)?\s*(?:ML|CC|GRS|GR|G|KGS|KG|LTS|LT|L|CM|MM|OZ|M|UN)\b",
+    r"(?<![\w.,-])\d+(?:[.,]\d+)?\s*(?:ML|CC|GRS|GRM|GR|G|KGS|KGM|KG|LTRS|LTR|LTS|LT|L|CL|DL|MG|CM|MM|OZ|M|UN)\b",
+    re.I,
+)
+_TRAILING_CURR_RE = re.compile(r"\b(?:EUR|USD|ARS|MXN|CLP|COP|PEN|UYU|BRL|GBP|CHF)\b", re.I)
+_AMBIGUOUS_HDR_ID_RE = re.compile(
+    r"\b(?:OP|CIF|NIF|TEL|FAX|CAJA|CAIXA|SUP|NRO|TICKET|FACTURA|TERMINAL|COMERCIO|LOTE|CUPON|AUT|SUC|TIENDA|CAJERO)\b",
     re.I,
 )
 _SEP_LINE_RE = re.compile(r"^[\s\-_=*.~#+]{4,}$")
 
-# Argentine fiscal, zone, discount, and payment lexemes.
+# Fiscal, zone, discount, and payment lexemes (Argentine primary + ES/FR/LATAM/EN receipts).
 _PAYMENT_ONLY_RE = re.compile(
     r"\b(COMPROBANTE\s+DE\s+PAGO|NO\s+ES\s+COMPRA|NO\s+VALIDO\s+COMO\s+FACTURA|OPERACION\s+APROBADA)\b",
     re.I,
 )
 _COL_HEADER_WORDS_RE = re.compile(
-    r"\b(CANT(?:IDAD)?|DESC(?:RIPCION)?|DETALLE|ARTICULO|P\.?\s*UNIT(?:ARIO)?|PRECIO|IMPORTE|TOTAL)\b",
+    r"\b(CANT(?:IDAD)?|UNDS?\.?|UNID(?:ADES)?|QTY|QTE|DESC(?:RIPCION)?|DETALLE|ARTICULO|ITEM|"
+    r"P\.?\s*UNIT(?:ARIO)?|PRECIO|PRICE|PRIX|IMPORTE|AMOUNT|TOTAL)\b",
     re.I,
 )
 _HEADER_KW_RE = re.compile(
-    r"(?:\b(?:CUIT|CUIL|RESPONSABLE\s+INSCRIPTO|MONOTRIBUTO|ING\.?\s*BRUTOS|INICIO\s+ACT|"
-    r"TIQUE\s+FACTURA|TICKET\s+FACTURA|FACTURA\s+[ABC]\b|PTO\.?\s*VTA|CONSUMIDOR\s+FINAL|"
-    r"FECHA\b|HORA\b|SUPERMERCADO|AUTOSERVICIO|ALMACEN|MERCADO\s+BARRIAL|SIMULACION)\b|"
-    r"\b(?:S\.A\.|S\.R\.L\.)(?![A-Za-z]))",
+    r"(?:\b(?:CUIT|CUIL|CIF|NIF|SIRET|RUC|RFC|RUT|NUM\.?\s*TVA|N°\s*TVA|RESPONSABLE\s+INSCRIPTO|"
+    r"RESP\.?\s*INSCRIPTO|MONOTRIBUTO|ING\.?\s*BRUTOS|INICIO\s+ACT|TIQUE\s+FACTURA|TICKET\s+FACTURA|"
+    r"FACTURA\s+[ABC]\b|FAC\.?\s*ELEC|PTO\.?\s*VTA|CONSUMIDOR\s+FINAL|FECHA\b|HORA\b|SUPERMERCADO|"
+    r"AUTOSERVICIO|ALMACEN|MERCADO\s+BARRIAL|SIMULACION)\b|\b(?:S\.A\.|S\.R\.L\.)(?![A-Za-z]))",
     re.I,
 )
 _TAX_INFO_RE = re.compile(
-    r"\b(TRANSPARENCIA\s+FISCAL|LEY\s+27\.?743|IVA\s+CONTENIDO|OTROS\s+IMP|"
-    r"IMPUESTOS\s+NACIONALES|NETO\s+GRAVADO|IVA\s+21|IVA\s+10[,.]5|PERCEPCION)\b",
+    r"(?:\b(?:TRANSPARENCIA\s+FISCAL|LEY\s+27\.?743|IVA\s+CONTENIDO|OTROS\s+IMP|"
+    r"IMPUESTOS\s+NACIONALES|NETO\s+GRAVADO|IVA\s+21|IVA\s+10[,.]5|PERCEPCION|"
+    r"TOTAL\s+SIN\s+IVA|TOTAL\s+NETO\s+GRAVADO|BASE\s+IMPONIBLE|BASE\s+IMPOSABLE|"
+    r"SALES\s+TAX|IGV|ITBIS)\b|IVA\s*\(\d+\)|(?<!NUM\s)(?<!N°\s)\bTVA\b)",
     re.I,
 )
-_SUBTOTAL_RE = re.compile(r"\b(SUB\s*-?\s*TOTAL|TOTAL\s+BRUTO)\b", re.I)
+_SUBTOTAL_RE = re.compile(r"\b(SUB\s*-?\s*TOT(?:AL|\.)?|TOTAL\s+BRUTO)\b", re.I)
 _TOTAL_EXCL_RE = re.compile(
-    r"\b(SUB\s*-?\s*TOTAL|TOTAL\s+(?:AHORRO|DESCUENTO|DESCUENTOS|UNIDADES|BULTOS|ARTICULOS|ITEMS|IVA))\b",
+    r"\b(SUB\s*-?\s*TOT(?:AL|\.)?|TOTAL\s+(?:AHORRO|DESCUENTO|DESCUENTOS|UNIDADES|BULTOS|ARTICULOS|ITEMS|IVA|SIN\s+IVA|NETO\s+GRAVADO|BASE))\b",
     re.I,
 )
-_TOTAL_RE = re.compile(r"(?:^|\b)(TOTAL(?:\s+A\s+PAGAR|\s+GENERAL|\s+NETO)?|IMPORTE\s+TOTAL)\b", re.I)
+_TOTAL_RE = re.compile(
+    r"(?:^|\b)(TOTAL(?:\s+A\s+PAGAR|\s+GENERAL|\s+NETO|\s+TTC)?|IMPORTE\s+TOTAL|IMPORTE\s+A\s+PAGAR|"
+    r"NET\s+[AÀ]\s+PAYER|GRAND\s+TOTAL|BALANCE\s+DUE|AMOUNT\s+DUE)\b",
+    re.I,
+)
 _TENDER_RE = re.compile(
-    r"\b(EFECTIVO|EFVO|TARJETA|DEBITO|CREDITO|VISA|MASTER(?:CARD)?|MAESTRO|CABAL|AMEX|"
+    r"\b(EFECTIVO|EFVO|EFECTIU|DEVOLUCI[OÓ]|ESP[EÈ]CES|CARTE\s+BANCAIRE|CASH|CHANGE|"
+    r"TARJETA|T\.?\s*DEBITO|T\.?\s*CREDITO|DEBITO|CREDITO|VISA|MASTER(?:CARD)?|MAESTRO|CABAL|AMEX|"
     r"MERCADO\s+PAGO|MP\s+QR|MODO|TRANSFERENCIA|CUENTA\s+DNI|BILLETERA|SU\s+PAGO|PAGADO|"
     r"VUELTO|CAMBIO|CUOTAS)\b",
     re.I,
 )
 _DISC_INCLUDED_RE = re.compile(r"\b(YA\s+INCLUIDO|INCLUIDO\s+EN\s+(?:PRECIO|ITEM)|INCL\.?\s*EN)\b", re.I)
 _DISC_INFO_RE = re.compile(
-    r"\b(USTED\s+AHORRO|UD\.?\s+AHORRO|SU\s+AHORRO|TOTAL\s+AHORRO|AHORRO\s+TOTAL|"
+    r"\b(USTED\s+AHORRO|UD\.?\s+AHORRO|SU\s+AHORRO|TOTAL\s+AHORRO|TOT\.?\s*AHORRO|AHORRO\s+TOTAL|"
     r"TOTAL\s+DESCUENTOS?|TOTAL\s+BONIF(?:ICACIONES)?)\b",
+    re.I,
+)
+_DISC_SUMMARY_LABEL_RE = re.compile(
+    r"\b(PROMOCIONES\s*:?\s*Y\s+OFERTAS|DESCUENTOS\s+POR\s+PROMOCIONES|RESUMEN\s+DE\s+(?:DESCUENTOS|PROMOCIONES))\b",
     re.I,
 )
 _DISC_KW_RE = re.compile(
     r"(?:^\s*DESC\.?\b|\bDESC\.?\s+(?:\d+%?|PROMO|CLUB|SOCIO|EFVO|TARJ|BANC|GENERAL|ESPECIAL)\b|"
     r"\b\d+\s*%?\s*OFF\b|"
-    r"\b(?:BONIF(?:ICACION)?|DESCUENTO|DTO\.?|AHORRO|PROMO(?:CION)?|REBAJA|2X1|3X2|2DA\s+UN)\b)",
+    r"\b(?:BONIF(?:ICACION)?|DESCUENTO|DTOS?\.?|AHORRO|PROMO(?:CION|CIONES)?|REBAJA|2X1|3X2|2DA\s+UN)\b)",
     re.I,
 )
 _FOOTER_RE = re.compile(
-    r"\b(C\.?A\.?E\.?A?|VTO\.?\s*:?|GRACIAS\s+POR|CONSERVE\s+SU|DEFENSA\s+AL\s+CONSUMIDOR|SIN\s+VALOR\s+FISCAL)\b",
+    r"\b(C\.?A\.?E\.?A?|VTO\.?\s*:?|GRACIAS\s+POR|MUCHAS\s+GRACIAS|MERCI\s+BEAUCOUP|THANK\s+YOU|"
+    r"CONSERVE\s+SU|DEFENSA\s+AL\s+CONSUMIDOR|SIN\s+VALOR\s+FISCAL|DOCUMENTO\s+NO\s+VALIDO)\b",
     re.I,
 )
 
-# 16 monotonic states (14 core + BODY_NOISE for unpriced subtitles + INFO_DISC for savings summaries).
+# Monotonic receipt-zone states (strict DAG: post-TOTAL states never cycle back into pre-TOTAL or TOTAL).
 STATES = (
     "HEADER",
     "COL_HEADER",
@@ -104,9 +125,11 @@ STATES = (
     "SUBTOTAL",
     "RECEIPT_DISC",
     "TAX_INFO",
+    "INFO_DISC",
     "TOTAL",
     "TENDER",
-    "INFO_DISC",
+    "POST_TAX_INFO",
+    "POST_INFO_DISC",
     "FOOTER",
 )
 
@@ -555,7 +578,8 @@ def _tokenize_and_infer_columns(logical_lines, scale=2):
         right_money = None
         if moneys:
             last_m = moneys[-1]
-            trailing_alpha = bool(re.search(r"[A-Za-zÁÉÍÓÚÑáéíóúñ]", raw_text[last_m["end"] :]))
+            tail_after_m = _TRAILING_CURR_RE.sub("", raw_text[last_m["end"] :])
+            trailing_alpha = bool(re.search(r"[A-Za-zÁÉÍÓÚÑáéíóúñ]", tail_after_m))
             if last_m["u_max_norm"] >= right_col - 0.16:
                 right_money = last_m
             elif len(moneys) == 1 and not multipliers and not trailing_alpha and last_m["u_max_norm"] >= 0.45:
@@ -571,6 +595,9 @@ def _tokenize_and_infer_columns(logical_lines, scale=2):
                 and _AMBIGUOUS_INT_RE.fullmatch(last_frag["text"])
                 and not _HEADER_KW_RE.search(raw_text)
                 and not _FOOTER_RE.search(raw_text)
+                and not _DATE_RE.search(raw_text)
+                and not _TIME_RE.search(raw_text)
+                and not _AMBIGUOUS_HDR_ID_RE.search(raw_text)
             ):
                 ambiguous_money = True
 
@@ -589,13 +616,20 @@ def _tokenize_and_infer_columns(logical_lines, scale=2):
         else:
             desc_raw = prefix.strip()
 
-        # Tabular 4-column check: leading quantity + text + unit price + line amount.
+        # Tabular 4/5-column check: leading quantity + text (+ optional VAT rate col) + unit price + line amount.
         tabular = None
         if len(moneys) >= 2 and not multipliers and right_money is not None:
             m_lead = _LEAD_QTY_RE.match(raw_text[: moneys[-2]["start"]])
             if m_lead:
                 qty_c = _canonical_qty(m_lead.group(1))
-                desc_mid = raw_text[m_lead.end() : moneys[-2]["start"]].strip()
+                desc_stop = moneys[-2]["start"]
+                if (
+                    len(moneys) >= 3
+                    and moneys[-3]["start"] > m_lead.end()
+                    and moneys[-3]["atomic"] in {0, 1050, 2100, 2700}
+                ):
+                    desc_stop = moneys[-3]["start"]
+                desc_mid = raw_text[m_lead.end() : desc_stop].strip()
                 if qty_c is not None and re.search(r"[A-Za-zÁÉÍÓÚÑáéíóúñ]", desc_mid):
                     tabular = {
                         "qty_canonical": qty_c,
@@ -609,6 +643,14 @@ def _tokenize_and_infer_columns(logical_lines, scale=2):
         desc_clean = _TRAILING_VAT_RE.sub("", desc_raw).strip(" -*•")
         has_alpha = bool(re.search(r"[A-Za-zÁÉÍÓÚÑáéíóúñ]", desc_clean))
         pure_mult_line = bool(inline_mult is not None and not has_alpha)
+        left_unit_echo = bool(
+            len(moneys) == 1
+            and right_money is None
+            and not has_alpha
+            and not multipliers
+            and not moneys[0]["negative"]
+            and moneys[0]["u_max_norm"] <= right_col - 0.30
+        )
 
         # Lexical flags (mutually aware).
         is_payment_only = bool(_PAYMENT_ONLY_RE.search(raw_text))
@@ -617,11 +659,36 @@ def _tokenize_and_infer_columns(logical_lines, scale=2):
         is_subtotal = bool(_SUBTOTAL_RE.search(raw_text))
         is_disc_included = bool(_DISC_INCLUDED_RE.search(raw_text))
         is_disc_info = bool(_DISC_INFO_RE.search(raw_text))
+        is_disc_summary_label = bool(_DISC_SUMMARY_LABEL_RE.search(raw_text))
         is_disc_kw = bool(_DISC_KW_RE.search(raw_text)) and not is_tax_info
         is_total = bool(_TOTAL_RE.search(raw_text)) and not _TOTAL_EXCL_RE.search(raw_text) and not is_tax_info
-        is_tender = bool(_TENDER_RE.search(raw_text)) and not is_total and not is_subtotal
+        # A negative right-aligned amount is a discount/promo deduction, never a payment tender.
+        is_tender = (
+            bool(_TENDER_RE.search(raw_text))
+            and not is_total
+            and not is_subtotal
+            and not (right_money is not None and right_money["negative"])
+        )
         is_footer = bool(_FOOTER_RE.search(raw_text))
-        is_header_kw = bool(_HEADER_KW_RE.search(raw_text)) and not is_total and not is_tax_info
+        is_header_kw = (
+            (
+                bool(_HEADER_KW_RE.search(raw_text))
+                or (bool(_DATE_RE.search(raw_text)) and bool(_TIME_RE.search(raw_text)) and ln["v_rel"] < 0.55)
+            )
+            and not is_total
+            and not is_tax_info
+        )
+        is_numeric_plu = bool(
+            not has_alpha
+            and not moneys
+            and not multipliers
+            and not is_total
+            and not is_subtotal
+            and not is_tender
+            and not is_tax_info
+            and not is_footer
+            and re.fullmatch(r"\s*\d{3,14}\s*", raw_text)
+        )
 
         ln.update(
             {
@@ -633,6 +700,7 @@ def _tokenize_and_infer_columns(logical_lines, scale=2):
                 "desc_clean": desc_clean,
                 "has_alpha": has_alpha,
                 "pure_mult_line": pure_mult_line,
+                "left_unit_echo": left_unit_echo,
                 "is_payment_only": is_payment_only,
                 "is_col_header": is_col_header,
                 "is_header_kw": is_header_kw,
@@ -642,8 +710,10 @@ def _tokenize_and_infer_columns(logical_lines, scale=2):
                 "is_tender": is_tender,
                 "is_disc_included": is_disc_included,
                 "is_disc_info": is_disc_info,
+                "is_disc_summary_label": is_disc_summary_label,
                 "is_disc_kw": is_disc_kw,
                 "is_footer": is_footer,
+                "is_numeric_plu": is_numeric_plu,
             }
         )
 
@@ -670,12 +740,20 @@ def _emission_scores(ln, total_lines):
 
     if ln["is_tax_info"]:
         scores["TAX_INFO"] = 15.0
+        scores["POST_TAX_INFO"] = 15.0
         scores["FOOTER"] = 4.0
+        if not has_rm and v_rel < 0.45:
+            scores["HEADER"] = 5.0
         return scores
 
     if ln["is_total"]:
         scores["TOTAL"] = 16.0 if has_rm else 8.0
         if has_rm and not ln["is_subtotal"]:
+            # Low fallback allows post-tender VAT table summary rows (e.g., "TOTAL: 3,45 0,34")
+            # while staying >10 pts below TOTAL->TOTAL so conflicting grand totals still trigger ambiguous_total.
+            scores["FOOTER"] = 0.5
+            if len(ln["moneys"]) >= 2:
+                scores["POST_TAX_INFO"] = 4.0
             return scores
 
     if ln["is_subtotal"]:
@@ -684,15 +762,19 @@ def _emission_scores(ln, total_lines):
 
     if ln["is_disc_info"]:
         scores["INFO_DISC"] = 15.0 if has_rm else 10.0
+        scores["POST_INFO_DISC"] = 15.0 if has_rm else 10.0
         scores["FOOTER"] = 4.0
         return scores
 
     if ln["is_tender"]:
         scores["TENDER"] = 15.0 if has_rm else 9.0
         scores["FOOTER"] = 4.0
-        if not has_rm and has_alpha:
-            scores["ITEM_DESC_LEAD"] = 3.0
-            scores["BODY_NOISE"] = 1.5
+        if not has_rm:
+            if v_rel < 0.65:
+                scores["HEADER"] = 4.5
+            if has_alpha:
+                scores["ITEM_DESC_LEAD"] = 3.0
+                scores["BODY_NOISE"] = 1.5
         return scores
 
     if ln["is_footer"]:
@@ -712,11 +794,18 @@ def _emission_scores(ln, total_lines):
     elif not has_rm and not has_mult and not ln["is_disc_kw"]:
         scores["HEADER"] = -2.0
 
-    # Any line without right-aligned money can legally act as FOOTER (post-TOTAL text) or BODY_NOISE (unpriced subtitle).
+    # Any line without right-aligned money can legally act as FOOTER (post-TOTAL text) or BODY_NOISE.
     if not has_rm and not has_mult:
         scores["FOOTER"] = max(scores["FOOTER"], 3.0 if v_rel >= 0.70 else 1.5)
         if not ln["moneys"]:
             scores["BODY_NOISE"] = max(scores["BODY_NOISE"], 1.5)
+        elif ln["left_unit_echo"]:
+            scores["BODY_NOISE"] = max(scores["BODY_NOISE"], 5.0)
+    elif has_mult and not has_rm and not pure_mult:
+        # Non-pure multiplier lines without right money (e.g., post-total installment info).
+        scores["FOOTER"] = max(scores["FOOTER"], 1.5)
+        if v_rel <= 0.35:
+            scores["HEADER"] = max(scores["HEADER"], 1.0)
 
     # Discount lines (item-scoped vs receipt-scoped).
     if ln["is_disc_kw"] or ln["is_disc_included"] or has_neg_rm:
@@ -727,6 +816,9 @@ def _emission_scores(ln, total_lines):
                 # Unsigned ambiguous discount stays tagged as discount (not item) so Stage C marks unknown!
                 scores["ITEM_DISC"] = 12.5
                 scores["RECEIPT_DISC"] = 11.5
+            if v_rel >= 0.55:
+                # Post-TOTAL itemized offer breakdown / summary lines stay reachable in FOOTER.
+                scores["FOOTER"] = max(scores["FOOTER"], 0.5)
         else:
             scores["FOOTER"] = max(scores["FOOTER"], 2.0)
             scores["HEADER"] = max(scores["HEADER"], 1.0)
@@ -743,7 +835,7 @@ def _emission_scores(ln, total_lines):
             scores["ITEM_QTY_LEAD"] = 15.0
         return scores
 
-    # Tabular 4-column item row.
+    # Tabular 4/5-column item row.
     if has_tab and not ln["is_disc_kw"] and not has_neg_rm:
         scores["ITEM_FULL"] = 15.0
         return scores
@@ -759,6 +851,10 @@ def _emission_scores(ln, total_lines):
     elif has_rm and not has_neg_rm and not has_alpha and not has_mult:
         # Standalone right-aligned amount line (e.g., barcode + amount following description).
         scores["ITEM_DETAIL_TRAIL"] = 10.0
+        if v_rel >= 0.55:
+            scores["FOOTER"] = max(scores["FOOTER"], 0.5)
+            if "%" in ln["text"] and len(ln["moneys"]) >= 2:
+                scores["POST_TAX_INFO"] = max(scores["POST_TAX_INFO"], 6.0)
 
     # Description-only line (no money, no multiplier, has letters):
     # candidate for ITEM_DESC_LEAD (desc-first or wrapped) or ITEM_DESC_CONT (second line of wrap).
@@ -791,16 +887,16 @@ def _transition_score(prev_state, next_state, prev_ln, next_ln):
     zone1 = {"HEADER", "COL_HEADER"}
     zone2 = {"ITEM_FULL", "ITEM_QTY_LEAD", "ITEM_DESC_LEAD", "ITEM_DESC_CONT", "ITEM_DETAIL_TRAIL", "ITEM_DISC", "BODY_NOISE"}
     zone3_pre_total = {"SUBTOTAL", "RECEIPT_DISC", "TAX_INFO", "INFO_DISC"}
-    zone_post = {"TOTAL", "TENDER", "INFO_DISC", "FOOTER"}
+    zone_post = {"TOTAL", "TENDER", "POST_TAX_INFO", "POST_INFO_DISC", "FOOTER"}
 
     # Hard zone monotonicity: once summary/total/tender/footer starts, NEVER return to items or header.
     if prev_state in (zone3_pre_total | zone_post) and next_state in (zone1 | zone2):
         return _NEG_INF
-    if prev_state in {"TOTAL", "TENDER", "FOOTER"} and next_state in ("SUBTOTAL", "RECEIPT_DISC"):
+    if prev_state in zone_post and next_state in zone3_pre_total:
         return _NEG_INF
     if prev_state == "TOTAL" and next_state == "TOTAL":
         return -4.0  # Duplicate TOTAL allowed only with penalty so Stage C catches ambiguous_total.
-    if prev_state in ("TENDER", "FOOTER") and next_state == "TOTAL":
+    if prev_state in ("TENDER", "POST_TAX_INFO", "POST_INFO_DISC", "FOOTER") and next_state == "TOTAL":
         return _NEG_INF
 
     # Zone 1 transitions.
@@ -822,9 +918,11 @@ def _transition_score(prev_state, next_state, prev_ln, next_ln):
 
     # Zone 2 multi-line attachment rules.
     if prev_state == "ITEM_QTY_LEAD":
-        # Leading qty x unit MUST be followed immediately by its description/item line.
+        # Leading qty x unit MUST be followed by its description/item line (optionally across a numeric PLU).
         if next_state in ("ITEM_FULL", "ITEM_DESC_LEAD"):
             return 5.0
+        if next_state == "BODY_NOISE" and next_ln["is_numeric_plu"]:
+            return 2.5
         return _NEG_INF
 
     if prev_state == "ITEM_DESC_LEAD":
@@ -872,9 +970,9 @@ def _transition_score(prev_state, next_state, prev_ln, next_ln):
             return 0.5
         return _NEG_INF
 
-    # Zone 4 & 5 post-total transitions.
+    # Zone 4 & 5 post-total transitions (strictly acyclic — never re-enter Zone 3 or TOTAL).
     if prev_state in zone_post:
-        if next_state in ("TENDER", "INFO_DISC", "TAX_INFO", "FOOTER"):
+        if next_state in ("TENDER", "POST_INFO_DISC", "POST_TAX_INFO", "FOOTER"):
             return 1.5
         return _NEG_INF
 
@@ -936,6 +1034,24 @@ def _classify_discount_accounting(ln):
     return "unknown"
 
 
+def _is_zero_promo_label(desc_text: str, amount_atomic: int) -> bool:
+    """Zero-value promotional labels are not merchandise per EXTRACTOR-CONTRACT.md."""
+    return amount_atomic == 0 and bool(_DISC_KW_RE.search(desc_text))
+
+
+def _matches_preceding_item_echo(echo_atomic: int, prev_item: dict) -> bool:
+    """True only when a left-aligned unit-price echo matches the immediately preceding item."""
+    prev_tot = int(prev_item["lineTotalAtomic"])
+    if echo_atomic == prev_tot:
+        return True
+    if prev_item.get("quantity") is not None:
+        q = Decimal(prev_item["quantity"])
+        expected = int((q * Decimal(echo_atomic)).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+        if expected == prev_tot:
+            return True
+    return echo_atomic > 0 and prev_tot % echo_atomic == 0 and 1 <= (prev_tot // echo_atomic) <= 20
+
+
 def _assemble_hypothesis(tokenized, path, scale=2):
     """Assemble structured items, discounts, totals, and diagnostics from one Viterbi state path."""
     items = []
@@ -950,11 +1066,14 @@ def _assemble_hypothesis(tokenized, path, scale=2):
     pending_desc = None
     seen_item_zone = False
     in_post_item_zone = False
+    seen_subtotal = False
 
     for ln, state in zip(tokenized, path):
+        if state == "SUBTOTAL":
+            seen_subtotal = True
         if state in ("ITEM_FULL", "ITEM_QTY_LEAD", "ITEM_DESC_LEAD", "ITEM_DESC_CONT", "ITEM_DETAIL_TRAIL", "ITEM_DISC", "BODY_NOISE"):
             seen_item_zone = True
-        elif seen_item_zone and state in ("SUBTOTAL", "RECEIPT_DISC", "TOTAL", "TENDER", "FOOTER"):
+        elif seen_item_zone and state in ("SUBTOTAL", "RECEIPT_DISC", "TOTAL", "TENDER", "POST_TAX_INFO", "POST_INFO_DISC", "FOOTER"):
             in_post_item_zone = True
             if pending_qty is not None or pending_desc is not None:
                 incomplete_items.append(ln["line_id"])
@@ -1007,18 +1126,21 @@ def _assemble_hypothesis(tokenized, path, scale=2):
                     qty_val = ln["inline_mult"]["qty_canonical"]
                     unit_val = str(ln["inline_mult"]["unit_atomic"])
                     numeric_scores.append(ln["inline_mult"]["score"])
-                numeric_scores.append(rm["score"])
-                items.append(
-                    {
-                        "description": " ".join(p for p in pending_desc["parts"] if p).strip(),
-                        "rawDescription": " ".join(p for p in pending_desc["raw_parts"] if p).strip(),
-                        "quantity": qty_val,
-                        "unitPriceAtomic": unit_val,
-                        "lineTotalAtomic": str(rm["atomic"]),
-                        "sourceLineIds": src_lines,
-                        "sourceRegionIds": src_regions,
-                    }
-                )
+                desc_joined = " ".join(p for p in pending_desc["parts"] if p).strip()
+                raw_joined = " ".join(p for p in pending_desc["raw_parts"] if p).strip()
+                if not _is_zero_promo_label(desc_joined, rm["atomic"]):
+                    numeric_scores.append(rm["score"])
+                    items.append(
+                        {
+                            "description": desc_joined,
+                            "rawDescription": raw_joined,
+                            "quantity": qty_val,
+                            "unitPriceAtomic": unit_val,
+                            "lineTotalAtomic": str(rm["atomic"]),
+                            "sourceLineIds": src_lines,
+                            "sourceRegionIds": src_regions,
+                        }
+                    )
                 pending_desc = None
                 pending_qty = None
 
@@ -1032,22 +1154,25 @@ def _assemble_hypothesis(tokenized, path, scale=2):
             mult = ln["inline_mult"]
             qty_val = mult["qty_canonical"] if mult else (pending_qty["quantity"] if pending_qty else None)
             unit_val = str(mult["unit_atomic"]) if mult else (pending_qty["unitPriceAtomic"] if pending_qty else None)
-            if mult:
-                numeric_scores.append(mult["score"])
-            numeric_scores.append(rm["score"])
             src_regions = (pending_qty["region_ids"] if pending_qty else []) + pending_desc["region_ids"] + list(ln["region_ids"])
             src_lines = (pending_qty["line_ids"] if pending_qty else []) + pending_desc["line_ids"] + [ln["line_id"]]
-            items.append(
-                {
-                    "description": " ".join(p for p in pending_desc["parts"] if p).strip(),
-                    "rawDescription": " ".join(p for p in pending_desc["raw_parts"] if p).strip(),
-                    "quantity": qty_val,
-                    "unitPriceAtomic": unit_val,
-                    "lineTotalAtomic": str(rm["atomic"]),
-                    "sourceLineIds": src_lines,
-                    "sourceRegionIds": src_regions,
-                }
-            )
+            desc_joined = " ".join(p for p in pending_desc["parts"] if p).strip()
+            raw_joined = " ".join(p for p in pending_desc["raw_parts"] if p).strip()
+            if not _is_zero_promo_label(desc_joined, rm["atomic"]):
+                if mult:
+                    numeric_scores.append(mult["score"])
+                numeric_scores.append(rm["score"])
+                items.append(
+                    {
+                        "description": desc_joined,
+                        "rawDescription": raw_joined,
+                        "quantity": qty_val,
+                        "unitPriceAtomic": unit_val,
+                        "lineTotalAtomic": str(rm["atomic"]),
+                        "sourceLineIds": src_lines,
+                        "sourceRegionIds": src_regions,
+                    }
+                )
             pending_desc = None
             pending_qty = None
 
@@ -1082,28 +1207,38 @@ def _assemble_hypothesis(tokenized, path, scale=2):
                 desc_clean = ln["desc_clean"]
                 desc_raw = ln["desc_raw"]
 
-            numeric_scores.append(rm["score"])
             src_regions = (pending_qty["region_ids"] if pending_qty else []) + list(ln["region_ids"])
             src_lines = (pending_qty["line_ids"] if pending_qty else []) + [ln["line_id"]]
-            items.append(
-                {
-                    "description": desc_clean,
-                    "rawDescription": desc_raw,
-                    "quantity": qty_val,
-                    "unitPriceAtomic": unit_val,
-                    "lineTotalAtomic": str(rm["atomic"]),
-                    "sourceLineIds": src_lines,
-                    "sourceRegionIds": src_regions,
-                }
-            )
+            if not _is_zero_promo_label(desc_clean, rm["atomic"]):
+                numeric_scores.append(rm["score"])
+                items.append(
+                    {
+                        "description": desc_clean,
+                        "rawDescription": desc_raw,
+                        "quantity": qty_val,
+                        "unitPriceAtomic": unit_val,
+                        "lineTotalAtomic": str(rm["atomic"]),
+                        "sourceLineIds": src_lines,
+                        "sourceRegionIds": src_regions,
+                    }
+                )
             pending_qty = None
 
-        elif state in ("ITEM_DISC", "RECEIPT_DISC", "INFO_DISC"):
+        elif state in ("ITEM_DISC", "RECEIPT_DISC", "INFO_DISC", "POST_INFO_DISC"):
             rm = ln["right_money"]
             if rm is None:
                 continue
             numeric_scores.append(rm["score"])
-            accounting = "informational" if state == "INFO_DISC" else _classify_discount_accounting(ln)
+            has_item_deducts = any(
+                d["scope"] == "item" and d["accounting"] == "deduct_from_items" for d in discounts
+            )
+            if state in ("INFO_DISC", "POST_INFO_DISC"):
+                accounting = "informational"
+            elif state == "RECEIPT_DISC" and seen_subtotal and has_item_deducts and ln["is_disc_summary_label"]:
+                # Explicit plural promo summary after gross SUBTOTAL repeating inline item discounts.
+                accounting = "informational"
+            else:
+                accounting = _classify_discount_accounting(ln)
             if state == "ITEM_DISC" and items:
                 discounts.append(
                     {
@@ -1144,6 +1279,8 @@ def _assemble_hypothesis(tokenized, path, scale=2):
         else:
             # Check for unexplained monetary lines trapped inside the item block.
             if seen_item_zone and not in_post_item_zone and ln["moneys"] and state not in ("SUBTOTAL", "TAX_INFO"):
+                if state == "BODY_NOISE" and ln["left_unit_echo"] and items and _matches_preceding_item_echo(ln["moneys"][0]["atomic"], items[-1]):
+                    continue
                 orphan_money_lines.append(ln["line_id"])
 
     if pending_qty is not None or pending_desc is not None:

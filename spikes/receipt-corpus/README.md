@@ -389,6 +389,50 @@ Caveats: these measurements are Windows desktop CPU runs (10 local real photos, 
 Argentine receipts). Linux 2-vCPU / 4 GB VPS validation and an expanded 30-50 real Argentine dev
 set remain required before replacing production `odd/specs/ticket-pipeline.md`.
 
+### Auto-orientation and 21-real-photo multi-country evaluation (2026-12-16)
+
+Following read-only testing on 21 diverse real receipt photos outside Git (Argentina, Mexico,
+Spain including Catalan, and France; 10 overlapping hashes from the earlier local set plus 11 new
+photos), two additive TDD improvements were made without weakening any safety or accounting gate:
+
+1. **Bounded auto-orientation in `rapidocr_adapter.py`** (`auto_rotate=True`, `OCRDocument.rotation_applied_deg`):
+   - Zero extra OCR calls on upright photos (`median(w/h) >= 0.70` and `mean_score >= 0.78`).
+   - When initial OCR produces vertical boxes (`median(w/h) < 0.70`, `>= 4` regions), retries at
+     `90 deg` and `270 deg` CW under `python_network_offline()` and selects the upright orientation
+     maximizing `(mean_score, median_wh)`.
+   - When upright-aspect boxes have low recognition confidence (`mean_score < 0.78`), runs a single
+     `180 deg` retry and adopts it only if recognition improves by at least `+0.10`.
+2. **Multi-country & real-POS Tier 0 hardening in `spatial_parser.py`**:
+   - Strictly acyclic post-`TOTAL` state lattice (`POST_TAX_INFO`, `POST_INFO_DISC`) so post-tender
+     VAT breakdown tables (`TOTAL: base quota`, `10% base quota`) and post-`TOTAL` offer summaries
+     stay in Zone 4/5 while conflicting duplicate grand `TOTAL` lines still fail with `ambiguous_total`.
+   - Negative right-aligned amounts override tender lexemes (wallet/bank promo discounts in Zone 2),
+     header payment-method lines stay in `HEADER` before `COL_HEADER`, date+time metadata lines stay
+     in `HEADER`, and header operation IDs no longer trigger false `ambiguous_money_format`.
+   - Tabular 5-column rows strip inline VAT rate columns (`21,00`), Hasar/Epson 4-decimal and slash
+     multipliers (`qty/unit`, `1,0000 (06) x unit`) preserve exact scale without truncation across
+     numeric PLU lines, left-aligned unit-price echo sub-lines are allowed only when verified against
+     the preceding item (stray amounts still trip `orphan_money_line`), zero-value promo labels are
+     excluded per `EXTRACTOR-CONTRACT.md` while genuine zero-priced merchandise is retained, and
+     explicit plural promo summaries after a gross `SUBTOTAL` repeating inline item discounts are
+     classified `informational` on lexical+structural evidence without ever inspecting `TOTAL`.
+
+| 21-real-photo offline RapidOCR + Tier 0 eval (outside Git) | Baseline (before fixes) | Hardened (after TDD) |
+| --- | ---: | ---: |
+| Accepted complete receipts (12 complete readable in set) | `3/12` (`3/21` total) | `12/12` (`12/21` total: 9 AR, 2 ES, 1 FR) |
+| Verified exact item line totals in accepted receipts | `5/5` (across 3 receipts) | `35/35` (across 12 receipts; `0` false-accepted monetary errors) |
+| Genuine non-acceptable receipts safely abstained | `9/9` (`0` false accepts) | `9/9` (`0` false accepts: 2 payment slips, 5 cropped/partial, 2 OCR-corrupted) |
+| Sideways photos recovered automatically (`90/270 deg`) | `0/3` | `3/3` (all 3 accepted with 14/14 exact items) |
+| Offline OCR latency (2 CPU threads, `<= 4 MP`) | `1.59 s` p50 / `3.44 s` max | `1.88 s` p50 upright (`4.13 s` max); `1.96 s` p50 overall (`8.82 s` max incl. 3 rotated retries) |
+| Tier 0 deterministic parser latency | `4.22 ms` p50 / `11.06 ms` max | `5.16 ms` p50 / `9.80 ms` max |
+| Process RAM (`enable_cpu_mem_arena=False`) | `141 MiB` working / `847 MiB` peak | `137.9 MiB` working / `861.7 MiB` peak (`0` OOM) |
+
+Limitations: these 21 photos are a convenience Windows desktop evaluation set (no English receipt
+was present in the folder; two accepted non-Argentine receipts still absorb one adjacent header
+line into item 1's description while keeping exact item counts and amounts). Independent Linux
+2-vCPU / 4 GB container verification and a larger consented Argentine dev set remain required before
+promoting any changes to production `odd/specs/ticket-pipeline.md`.
+
 ## Paired CPU schema experiment (2026-12-16)
 
 Keep the literal baseline for now. The shorter prompt/schema reduced median

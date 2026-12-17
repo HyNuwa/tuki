@@ -360,6 +360,237 @@ class SpatialParserTier0Tests(unittest.TestCase):
         self.assertEqual(result["discounts"][0]["accounting"], "deduct_from_items")
         self.assertEqual(result["discounts"][0]["amountAtomic"], "5000000")
 
+    def test_header_payment_method_before_col_header_and_five_col_vat_tabular_row(self):
+        from receipt_lab.spatial_parser import parse_spatial_receipt
+
+        regions = [
+            self._make_box("HELADERIA EJEMPLO", 120, 20, 420, 44),
+            self._make_box("CUIT: 20-12345678-9", 30, 54, 280, 78),
+            self._make_box("Fecha: 10/10/2026 01:15:00 PM", 30, 88, 390, 112),
+            # Tender keyword in header metadata before column header must NOT close Zone 1.
+            self._make_box("Pago: T.DEBITO", 30, 122, 220, 146),
+            self._make_box("CONSUMIDOR FINAL", 30, 156, 260, 180),
+            self._make_box("UNDS. DESCRIPCION IVA PRECIO IMPORTE", 30, 190, 660, 214),
+            self._make_box("2.00 Helado Artesanal 21,00 4400.00 8800.00", 30, 226, 660, 250),
+            self._make_box("TOTAL", 30, 266, 140, 290),
+            self._make_box("8800,00", 560, 266, 660, 290),
+        ]
+        result = parse_spatial_receipt(regions)
+        self.assertEqual(result["status"], "accepted", result["reasons"])
+        self.assertEqual(result["totalAtomic"], "880000")
+        self.assertEqual(len(result["items"]), 1)
+        self.assertEqual(result["items"][0]["quantity"], "2")
+        self.assertEqual(result["items"][0]["unitPriceAtomic"], "440000")
+        self.assertEqual(result["items"][0]["lineTotalAtomic"], "880000")
+        # Inline VAT column 21,00 must be stripped from description.
+        self.assertEqual(result["items"][0]["description"], "Helado Artesanal")
+
+    def test_post_subtotal_plural_promo_summary_does_not_double_deduct_and_never_hides_mismatch(self):
+        from receipt_lab.spatial_parser import parse_spatial_receipt
+
+        def build(include_second_inline=True):
+            rows = [
+                self._make_box("COMERCIO DEMO S.R.L.", 30, 20, 320, 44),
+                self._make_box("CUIT: 30-70912345-6", 30, 54, 280, 78),
+                self._make_box("1 x 1000.00 (21.00)", 30, 94, 260, 118),
+                self._make_box("GALLETITAS DEMO A", 30, 126, 300, 150),
+                self._make_box("1001 1000.00", 30, 158, 660, 182),
+                self._make_box("1001 -100.00", 30, 190, 660, 214),
+                self._make_box("1 x 2000.00 (21.00)", 30, 222, 260, 246),
+                self._make_box("GALLETITAS DEMO B", 30, 254, 300, 278),
+                self._make_box("1002 2000.00", 30, 286, 660, 310),
+            ]
+            if include_second_inline:
+                rows.append(self._make_box("1002 -100.00", 30, 318, 660, 342))
+            rows.extend(
+                [
+                    self._make_box("SUBTOTAL 3000.00", 30, 356, 660, 380),
+                    self._make_box("PROMOCIONES: Y OFERTAS -200.00", 30, 388, 660, 412),
+                    self._make_box("TOTAL 2800.00", 30, 420, 660, 444),
+                ]
+            )
+            return rows
+
+        # With both inline discounts present, plural post-subtotal summary is informational -> exact balance.
+        ok = parse_spatial_receipt(build(include_second_inline=True))
+        self.assertEqual(ok["status"], "accepted", ok["reasons"])
+        self.assertEqual(ok["totalAtomic"], "280000")
+        self.assertEqual(len(ok["items"]), 2)
+        info_discs = [d for d in ok["discounts"] if d["accounting"] == "informational"]
+        deduct_discs = [d for d in ok["discounts"] if d["accounting"] == "deduct_from_items"]
+        self.assertEqual(len(info_discs), 1)
+        self.assertEqual(info_discs[0]["amountAtomic"], "20000")
+        self.assertEqual(sum(int(d["amountAtomic"]) for d in deduct_discs), 20000)
+
+        # If an inline discount was missed, summary MUST NOT rescue it -> honest total_mismatch!
+        missed = parse_spatial_receipt(build(include_second_inline=False))
+        self.assertEqual(missed["status"], "needs_review")
+        self.assertIn("total_mismatch", missed["reasons"])
+
+    def test_negative_wallet_promo_in_body_and_post_total_offers_detail(self):
+        from receipt_lab.spatial_parser import parse_spatial_receipt
+
+        regions = [
+            self._make_box("SUPERMERCADO SUR S.A.", 30, 20, 320, 44),
+            self._make_box("FIDEOS SECOS 500 GRM", 30, 70, 320, 94),
+            self._make_box("7790001111111 2000,00", 30, 102, 660, 126),
+            # Bank/wallet promo discount with negative right amount must NOT act as TENDER.
+            self._make_box("MERCADO PAGO 25% - V [M] -500,00", 30, 134, 660, 158),
+            self._make_box("SUBTOT. SIN DESCUENTOS 2000,00", 30, 174, 660, 198),
+            self._make_box("DESCUENTOS POR PROMOCIONES -500,00", 30, 206, 660, 230),
+            self._make_box("TOTAL 1500,00", 30, 238, 660, 262),
+            self._make_box("MERCADO PAGO 1500,00", 30, 270, 660, 294),
+            self._make_box("DETALLE DE OFERTAS APLICADAS", 100, 306, 520, 330),
+            self._make_box("1 *25% BILLETERA 500,00", 30, 338, 660, 362),
+            self._make_box("TOT.AHORRO 500,00", 30, 370, 660, 394),
+        ]
+        result = parse_spatial_receipt(regions)
+        self.assertEqual(result["status"], "accepted", result["reasons"])
+        self.assertEqual(result["totalAtomic"], "150000")
+        self.assertEqual(len(result["items"]), 1)
+        deducts = [d for d in result["discounts"] if d["accounting"] == "deduct_from_items"]
+        self.assertEqual([d["amountAtomic"] for d in deducts], ["50000"])
+
+    def test_french_left_unit_echo_and_orphan_left_price_safety(self):
+        from receipt_lab.spatial_parser import parse_spatial_receipt
+
+        def build(echo_line="2,00 €"):
+            return [
+                self._make_box("CAFE EXEMPLE", 180, 20, 420, 44),
+                self._make_box("Num TVA FR12345678901", 120, 54, 480, 78),
+                self._make_box("Cafe allonge", 30, 100, 240, 124),
+                self._make_box("2,00 €", 560, 100, 660, 124),
+                # Left-aligned unit price echo directly beneath the item.
+                self._make_box(echo_line, 35, 132, 130, 156),
+                self._make_box("Biere Blonde 33cl", 30, 166, 280, 190),
+                self._make_box("5,50 €", 560, 166, 660, 190),
+                self._make_box("5,50 €", 35, 198, 130, 222),
+                self._make_box("Total", 30, 236, 140, 260),
+                self._make_box("7,50 €", 560, 236, 660, 260),
+                self._make_box("Merci beaucoup!", 160, 276, 460, 300),
+            ]
+
+        ok = parse_spatial_receipt(build(echo_line="2,00 €"), currency="EUR")
+        self.assertEqual(ok["status"], "accepted", ok["reasons"])
+        self.assertEqual(ok["totalAtomic"], "750")
+        self.assertEqual([(i["description"], i["lineTotalAtomic"]) for i in ok["items"]], [("Cafe allonge", "200"), ("Biere Blonde 33cl", "550")])
+
+        # An unrelated left-aligned price (3,77 € != 2,00 €) MUST still trip orphan_money_line!
+        stray = parse_spatial_receipt(build(echo_line="3,77 €"), currency="EUR")
+        self.assertEqual(stray["status"], "needs_review")
+        self.assertIn("orphan_money_line", stray["reasons"])
+
+    def test_post_total_vat_table_and_zero_value_promo_labels_preserve_duplicate_total_safety(self):
+        from receipt_lab.spatial_parser import parse_spatial_receipt
+
+        # 1. Spanish/Catalan receipt with OP: header ID and post-total 2-column VAT summary table.
+        es_vat = [
+            self._make_box("MERCADO BARCELONA S.A.", 80, 20, 480, 44),
+            self._make_box("CIF: A-12345678", 80, 54, 340, 78),
+            self._make_box("13/07/2026 14:58 OP: 277112", 30, 88, 660, 112),
+            self._make_box("1 CHICLES MENTA", 30, 128, 300, 152),
+            self._make_box("0,80", 590, 128, 660, 152),
+            self._make_box("1 BARRITA CHOCO", 30, 160, 300, 184),
+            self._make_box("1,20", 590, 160, 660, 184),
+            self._make_box("TOTAL EUR", 30, 198, 220, 222),
+            self._make_box("2,00", 590, 198, 660, 222),
+            self._make_box("EFECTIU EUR", 30, 230, 220, 254),
+            self._make_box("5,00", 590, 230, 660, 254),
+            self._make_box("DEVOLUCIO EUR", 30, 262, 220, 286),
+            self._make_box("3,00", 590, 262, 660, 286),
+            self._make_box("IVA Base imposable Quota", 30, 294, 520, 318),
+            self._make_box("10% 1,82 0,18", 30, 326, 660, 350),
+            self._make_box("TOTAL: 1,82 0,18", 30, 358, 660, 382),
+        ]
+        res_es = parse_spatial_receipt(es_vat, currency="EUR")
+        self.assertEqual(res_es["status"], "accepted", res_es["reasons"])
+        self.assertEqual(res_es["totalAtomic"], "200")
+        self.assertEqual(len(res_es["items"]), 2)
+
+        # 2. Zero-value promo labels excluded while genuine zero-priced merchandise is retained,
+        #    plus TOTAL SIN IVA and post-total DTOS summary.
+        es_promo = [
+            self._make_box("TIENDA COSMETICA S.L.", 80, 20, 440, 44),
+            self._make_box("12345678 - PROMOCION VERANO", 30, 70, 420, 94),
+            self._make_box("0.00 * 1 0.00", 80, 102, 660, 126),
+            self._make_box("12345679 - CREMA FACIAL 50ML", 30, 134, 420, 158),
+            self._make_box("25.00 * 1 25.00", 80, 166, 660, 190),
+            self._make_box("12345680 - MUESTRA PERFUME MINI", 30, 198, 420, 222),
+            self._make_box("0.00 * 1 0.00", 80, 230, 660, 254),
+            self._make_box("12345681 - DESCUENTO COMPRA", 30, 262, 420, 286),
+            self._make_box("0.00 * 1 0.00", 80, 294, 660, 318),
+            self._make_box("TOTAL EUR 25.00", 30, 332, 660, 356),
+            self._make_box("VISA 25.00 EUR", 30, 364, 660, 388),
+            self._make_box("IVA(4) 21.00% 4.34 EUR", 30, 396, 660, 420),
+            self._make_box("TOTAL SIN IVA 20.66 EUR", 30, 428, 660, 452),
+            self._make_box("DTOS (EUR) -5.00", 30, 460, 660, 484),
+        ]
+        res_promo = parse_spatial_receipt(es_promo, currency="EUR")
+        self.assertEqual(res_promo["status"], "accepted", res_promo["reasons"])
+        self.assertEqual(res_promo["totalAtomic"], "2500")
+        self.assertEqual(
+            [(i["description"], i["lineTotalAtomic"]) for i in res_promo["items"]],
+            [("12345679 - CREMA FACIAL 50ML", "2500"), ("12345680 - MUESTRA PERFUME MINI", "0")],
+        )
+
+        # 3. Payment slip with post-total installment multiplier refuses cleanly as no_items (never crashes or accepts).
+        pay_slip = [
+            self._make_box("TERMINAL VENDEDOR", 80, 20, 420, 44),
+            self._make_box("CREDITO MASTERCARD 0000", 30, 60, 420, 84),
+            self._make_box("Total $1,141.00", 30, 100, 660, 124),
+            self._make_box("Mensualidades (1x $ 1,141.00)", 30, 136, 660, 160),
+            self._make_box("APROBADO", 220, 172, 420, 196),
+        ]
+        res_slip = parse_spatial_receipt(pay_slip, currency="MXN")
+        self.assertEqual(res_slip["status"], "needs_review")
+        self.assertIn("no_items", res_slip["reasons"])
+        self.assertNotIn("no_valid_sequence", res_slip["reasons"])
+
+        # 4. Conflicting duplicate TOTAL lines MUST still fail with ambiguous_total!
+        dup_total = [
+            self._make_box("COMERCIO PRUEBA", 30, 20, 300, 44),
+            self._make_box("YERBA MATE 500G", 30, 70, 300, 94),
+            self._make_box("2.000,00", 540, 70, 660, 94),
+            self._make_box("TOTAL 2.000,00", 30, 118, 660, 142),
+            self._make_box("TOTAL 2.500,00", 30, 150, 660, 174),
+        ]
+        res_dup = parse_spatial_receipt(dup_total)
+        self.assertEqual(res_dup["status"], "needs_review")
+        self.assertIn("ambiguous_total", res_dup["reasons"])
+
+    def test_four_decimal_and_slash_unit_multipliers_preserve_exact_scale_and_clean_descriptions(self):
+        from receipt_lab.spatial_parser import parse_spatial_receipt
+
+        # 1. Slash multiplier + standalone numeric PLU line + item line (exact trailing 00 at scale 2).
+        slash_receipt = [
+            self._make_box("TIENDA GOLOSINAS S.R.L.", 30, 20, 360, 44),
+            self._make_box("Cantidad/Precio Unit. Codigo", 30, 56, 480, 80),
+            self._make_box("2.000/1302.0800", 30, 92, 260, 116),
+            self._make_box("17351", 30, 124, 110, 148),
+            self._make_box("ALFAJOR DEMO BLANCO X 70G (21.00) 2604.16", 30, 156, 660, 180),
+            self._make_box("TOTAL 2604.16", 30, 196, 660, 220),
+        ]
+        r1 = parse_spatial_receipt(slash_receipt)
+        self.assertEqual(r1["status"], "accepted", r1["reasons"])
+        self.assertEqual(len(r1["items"]), 1)
+        self.assertEqual(r1["items"][0]["quantity"], "2")
+        self.assertEqual(r1["items"][0]["unitPriceAtomic"], "130208")
+        self.assertEqual(r1["items"][0]["lineTotalAtomic"], "260416")
+        self.assertEqual(r1["items"][0]["description"], "ALFAJOR DEMO BLANCO X 70G")
+
+        # 2. Hasar/Epson 4-decimal multiplier with parenthesized unit code "(06)" cleans description.
+        hasar_receipt = [
+            self._make_box("LIBRERIA CENTRO S.R.L.", 30, 20, 360, 44),
+            self._make_box("1,0000 （06）× 4492,1900", 30, 70, 340, 94),
+            self._make_box("MARCADOR FINO PASTEL X 6 4492,19", 30, 102, 660, 126),
+            self._make_box("TOTAL 4492,19", 30, 144, 660, 168),
+        ]
+        r2 = parse_spatial_receipt(hasar_receipt)
+        self.assertEqual(r2["status"], "accepted", r2["reasons"])
+        self.assertEqual(r2["items"][0]["quantity"], "1")
+        self.assertEqual(r2["items"][0]["unitPriceAtomic"], "449219")
+        self.assertEqual(r2["items"][0]["description"], "MARCADOR FINO PASTEL X 6")
+
 
 class SpatialEvalTests(unittest.TestCase):
     def test_score_prediction_detects_false_accept_monetary_error_and_correct_abstention(self):
