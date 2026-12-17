@@ -1,6 +1,7 @@
 # ADR 0005 — Automatic ticket pipeline
 
 **Status:** accepted by the product owner on 2026-11-17.
+**Superseded in part by:** [ADR 0007 — Production ticket worker: offline RapidOCR ONNX + deterministic spatial Tier 0](0007-rapidocr-spatial-tier0-worker.md) (2026-12-16) for the E4/E5 runtimes, zero-epsilon V4 acceptance gate, and `<= 1.5 GB` worker RAM budget. Automatic three-state flow, privacy controls, HMAC `comercio_id`, 30-day retention, Postgres `jobs` queue, and country-module isolation remain in force.
 **Normative specification:** [ticket-pipeline.md](../../odd/specs/ticket-pipeline.md).
 **Supersedes in part:** [ADR 0002 — Observation verification](0002-verificacion-de-observaciones.md), for ticket processing, acceptance and internal-data handling covered by the specification.
 
