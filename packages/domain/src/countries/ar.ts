@@ -63,9 +63,12 @@ export function createArgentinaModule(options: { localidades?: readonly Locality
       return ["30", "33", "34"].includes(prefix) ? "sociedad" : ["20", "23", "24", "27"].includes(prefix) ? "persona_humana" : "desconocido";
     },
     contiene_importe(text) {
-      return /(?:\$|\bARS)\s*[+-]?\d/u.test(text)
-        || /(?<![\d/:-])\d+(?:\.\d{3})*,\d{2}(?!\d)/u.test(text)
-        || /(?<![\d/:-])\d+(?:,\d{3})*\.\d{2}(?![\d.])/u.test(text);
+      const stripped = text
+        .replace(/\(\s*\d{1,2}[,.]\d{2}\s*%?\s*\)/gu, " ")
+        .replace(/\b\d{1,2}[,.]\d{2}\s*%/gu, " ");
+      return /(?:\$|\bARS)\s*[+-]?\d/u.test(stripped)
+        || /(?<![\d/:-])\d+(?:\.\d{3})*,\d{2}(?!\d)/u.test(stripped)
+        || /(?<![\d/:-])\d+(?:,\d{3})*\.\d{2}(?![\d.])/u.test(stripped);
     },
     leer_qr: readFiscalQr,
     derivar_localidad(address) {

@@ -2,20 +2,33 @@ import type { TicketV1 } from "./schema.js";
 import type { CountryModule, NormalizedTicket } from "./types.js";
 import { canonicalDecimal } from "./decimal.js";
 
-export function normalizeAmount(raw: string, country: CountryModule): string | null {
+function canonicalUnitDecimal(raw: string, minScale: number, maxScale: number): string | null {
+  const exact = canonicalDecimal(raw);
+  if (exact === null) return null;
+  const [, frac = ""] = exact.split(".");
+  if (frac.length > maxScale) return null;
+  return frac.length >= minScale ? exact : canonicalDecimal(raw, minScale);
+}
+
+export function normalizeAmount(raw: string, country: CountryModule, unitPrice = false): string | null {
   let text = raw.replace(/\s/gu, "");
   for (const symbol of [...country.formato_numerico.simbolos].sort((a, b) => b.length - a.length)) text = text.replaceAll(symbol, "");
   const { miles, decimal: separator, acepta_punto_decimal_inequivoco } = country.formato_numerico;
-  // Unambiguous dot-decimal POS format (e.g. "833.98", "1,234.56") with exact country decimal digits.
+  const dec = country.moneda.decimales;
+  const maxUnitDec = Math.max(dec, 4);
+  // Unambiguous dot-decimal POS format (e.g. "833.98", "1,234.56", and 4-decimal fiscal unit prices like "833.9800").
   if (acepta_punto_decimal_inequivoco && separator === "," && miles === ".") {
     const dotParts = text.split(".");
-    if (dotParts.length === 2 && dotParts[1]!.length === country.moneda.decimales && /^\d+$/.test(dotParts[1]!)) {
+    const fracLen = dotParts[1]?.length ?? 0;
+    const validDotLen = fracLen === dec || (unitPrice && fracLen === 4);
+    if (dotParts.length === 2 && validDotLen && /^\d+$/.test(dotParts[1]!)) {
       const intRaw = (dotParts[0] ?? "").replace(/^[+-]/, "");
       const commaGroups = intRaw.split(",");
       const validCommaGroups = commaGroups.every(g => /^\d+$/.test(g))
         && (commaGroups.length === 1 || (commaGroups[0]!.length <= 3 && commaGroups.slice(1).every(g => g.length === 3)));
       if (validCommaGroups) {
-        return canonicalDecimal(text.replaceAll(",", ""), country.moneda.decimales);
+        const cleaned = text.replaceAll(",", "");
+        return unitPrice ? canonicalUnitDecimal(cleaned, dec, maxUnitDec) : canonicalDecimal(cleaned, dec);
       }
     }
   }
@@ -25,7 +38,8 @@ export function normalizeAmount(raw: string, country: CountryModule): string | n
   const groups = miles ? integer.split(miles) : [integer];
   if (!groups.every(group => /^\d+$/.test(group)) || groups.length > 1 && (groups[0]!.length > 3 || groups.slice(1).some(group => group.length !== 3))) return null;
   const ungrouped = miles ? text.replaceAll(miles, "") : text;
-  return canonicalDecimal(ungrouped.replace(separator, "."), country.moneda.decimales);
+  const normalized = ungrouped.replace(separator, ".");
+  return unitPrice ? canonicalUnitDecimal(normalized, dec, maxUnitDec) : canonicalDecimal(normalized, dec);
 }
 
 export function validIsoDate(value: string): boolean {
@@ -72,7 +86,7 @@ export function normalizeTicket(ticket: TicketV1, country: CountryModule): Norma
       let valor: string | null = value.trim() || null;
       if (valor !== null) {
         if (/^items\.\d+\.descripcion$/.test(path)) valor = country.normalizar_descripcion_item(value);
-        else if (isMoneyPath(path)) valor = normalizeAmount(value, country);
+        else if (isMoneyPath(path)) valor = normalizeAmount(value, country, path.endsWith(".precio_unitario"));
         else if (path.endsWith(".cantidad")) valor = canonicalDecimal(value.trim().replace(",", "."));
         else if (path === "comprobante.fecha") valor = normalizeDate(value, country);
         else if (path === "comprobante.hora") valor = normalizeTime(value);

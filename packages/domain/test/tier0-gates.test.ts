@@ -186,4 +186,70 @@ describe("ADR 0007 / ticket-pipeline rev. 2 domain gates", () => {
     }));
     expect(badIdx.success).toBe(false);
   });
+
+  it("normalizes 4-decimal Argentine fiscal unit prices while keeping line totals strictly 2-decimal", () => {
+    const fiscal = ticket();
+    fiscal.items[0]!.cantidad = "1";
+    fiscal.items[0]!.precio_unitario = "833.9800";
+    fiscal.items[0]!.importe = "833.98";
+    fiscal.totales.total = "833.98";
+    expect(normalizeTicket(fiscal, argentina).campos["items.0.precio_unitario"]?.valor).toBe("833.98");
+
+    fiscal.items[0]!.precio_unitario = "4.492,1900";
+    expect(normalizeTicket(fiscal, argentina).campos["items.0.precio_unitario"]?.valor).toBe("4492.19");
+
+    fiscal.items[0]!.precio_unitario = "125,4550";
+    expect(normalizeTicket(fiscal, argentina).campos["items.0.precio_unitario"]?.valor).toBe("125.455");
+
+    // 1-decimal dot or 5-decimal unit price must still be rejected, and importe must stay strictly 2-decimal.
+    fiscal.items[0]!.precio_unitario = "833.9";
+    expect(normalizeTicket(fiscal, argentina).campos["items.0.precio_unitario"]?.valor).toBeNull();
+    fiscal.items[0]!.precio_unitario = "4.492,19005";
+    expect(normalizeTicket(fiscal, argentina).campos["items.0.precio_unitario"]?.valor).toBeNull();
+    fiscal.items[0]!.importe = "833.9800";
+    expect(normalizeTicket(fiscal, argentina).campos["items.0.importe"]?.valor).toBeNull();
+  });
+
+  it("does not misclassify Argentine inline VAT rate tags or percentages as monetary amounts in cobertura", () => {
+    expect(argentina.contiene_importe("LECHE ENTERA 1L (21,00)")).toBe(false);
+    expect(argentina.contiene_importe("(21.00)")).toBe(false);
+    expect(argentina.contiene_importe("(10,50%)")).toBe(false);
+    expect(argentina.contiene_importe("IVA 21,00%")).toBe(false);
+    expect(argentina.contiene_importe("LECHE (21,00) 1.500,00")).toBe(true);
+    expect(argentina.contiene_importe("IVA 21,00% 315,00")).toBe(true);
+  });
+
+  it("counts grounded tier0 discount line_ids toward monetary coverage without crediting ungrounded lines", () => {
+    const input = ticket();
+    input.items = [
+      { descripcion: "ITEM A", cantidad: "", precio_unitario: "", importe: "60,00" },
+      { descripcion: "ITEM B", cantidad: "", precio_unitario: "", importe: "50,00" },
+    ];
+    input.totales.descuentos = "10,00";
+    input.totales.total = "100,00";
+    const ev = [
+      line("SYNTHETIC MARKET", 0),
+      line("10/11/26 18:42", 1),
+      line("ITEM A 60,00", 2),
+      line("DESC ITEM A $-6,00", 3),
+      line("ITEM B 50,00", 4),
+      line("DESC ITEM B $-4,00", 5),
+      line("TOTAL DESCUENTOS 10,00", 6),
+      line("TOTAL 100,00", 7),
+    ];
+    const t0 = cleanTier0({
+      descuentos_detalle: [
+        { alcance: "item", item_index: 0, etiqueta: "DESC ITEM A", importe_raw: "6,00", importe_atomico: "600", contabilidad: "deduct_from_items", line_ids: ["L3"] },
+        { alcance: "item", item_index: 1, etiqueta: "DESC ITEM B", importe_raw: "4,00", importe_atomico: "400", contabilidad: "deduct_from_items", line_ids: ["L5"] },
+        { alcance: "receipt", etiqueta: "TOTAL DESCUENTOS", importe_raw: "10,00", importe_atomico: "1000", contabilidad: "informational", line_ids: ["L6"] },
+      ],
+    });
+    const anchored = anchorTicket(normalizeTicket(input, argentina), ev, argentina, geometry);
+    const val = validateTicket(anchored, argentina, { today: "2026-11-17", tier0: t0 });
+    const scoredWithoutTier0 = scoreTicket(val, ev, argentina, defaultPipelineConfig);
+    expect(scoredWithoutTier0.subpuntajes.cobertura).toBeLessThan(1);
+    const scored = scoreTicket(val, ev, argentina, defaultPipelineConfig, t0);
+    expect(scored.subpuntajes.cobertura).toBe(1);
+    expect(scored.estado).toBe("Aceptado");
+  });
 });

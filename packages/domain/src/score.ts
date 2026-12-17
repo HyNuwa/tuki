@@ -33,7 +33,15 @@ export function scoreTicket(
   const fields = Object.entries(ticket.campos);
   const numeric = fields.filter(([path, field]) => isScoredNumericPath(path) && field.raw.trim());
   // Fiscal identifiers are informational even if an OCR line resembles an amount.
+  const lineIds = new Set(lines.map(line => line.line_id));
   const associated = new Set(fields.filter(([path]) => path !== "comercio.id_fiscal").flatMap(([, field]) => field.line_ids));
+  if (tier0) {
+    for (const disc of tier0.descuentos_detalle) {
+      for (const id of disc.line_ids) {
+        if (lineIds.has(id)) associated.add(id);
+      }
+    }
+  }
   const monetaryLines = lines.filter(line => country.contiene_importe(line.text));
   const totalConsistent = validaciones.some(check => check.id === "V4" && check.resultado === "ok") ? 1 : 0;
   const completenessPaths = ["comprobante.fecha", "totales.total", "comercio.razon_social"];
