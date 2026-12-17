@@ -1,5 +1,13 @@
 # Bitácora · Maximiliano
 
+## 2026-12-16 - feat(domain): enforce exact V4 and Tier 0 acceptance gates (rev 2)
+
+**Qué hice:** Creé la rama `feat/ticket-pipeline-v2` desde `cb1d0f4` e implementé T1 en `packages/domain` con TDD (RED→GREEN en `test/tier0-gates.test.ts`): `AR 2.0.0` con `tolerancia_total = "0.00"` por defecto y normalización de importes decimales inequívocos con punto (`833.98`, `1,234.56`) sin relajar cadenas ambiguas; invariante de importes netos no negativos en `V4`; cierre definitivo de la brecha en `scoreTicket` y `createDatasetRecord` exigiendo `V4 == ok` y cero motivos bloqueantes de `tier0` para aceptar; `V3` estrictamente diagnóstico para redondeos legítimos por paquete; validación estricta de sobres `{ ticket, tier0 }` (`parseTier0Extraction`) y soporte de `versions` rev. 2 (`ocr_runtime`, `ocr_modelos`, `parser`) conservando retrocompatibilidad. Verificación: `pnpm -r typecheck` 3/3, `@tuki/domain` 170/170 y `@tuki/contributor-web` 17/17 en verde.
+
+**Archivos clave:** `packages/domain/src/{types,schema,normalize,validate,score,dataset,pipeline,countries/ar}.ts`, `packages/domain/test/tier0-gates.test.ts`, `packages/domain/test/{normalization,pipeline,score,validation}.test.ts` y `odd/tasks/ticket-pipeline-v2.md`.
+
+**Próximo paso:** implementar T2 (`apps/ocr-worker/` offline con `RapidOCR ONNX`, composición de homografía por auto-rotación y proyector determinista `ticket.v1` + pruebas unitarias e integración).
+
 ## 2026-12-16 - docs(specs): update ticket-pipeline to RapidOCR + Tier 0 (ADR 0007)
 
 **Qué hice:** Registré [ADR 0007](../../adr/0007-rapidocr-spatial-tier0-worker.md) (sustituyendo parcialmente a ADR 0005 en los runtimes E4/E5, la compuerta exacta V4 y el presupuesto de RAM del worker) y actualicé la especificación normativa `odd/specs/ticket-pipeline.md` a la revisión 2 para migrar el worker productivo desde `PaddleOCR 3.7.0 + GLM-OCR (Ollama)` hacia `RapidOCR ONNX (PP-OCRv6_small) + parser espacial determinista Tier 0` offline. Se incorporaron explícitamente: auto-rotación acotada `90°/180°/270°` con composición en `geometry.toOriginal`, verificación SHA-256 de modelos ONNX con bloqueo de red, conciliación `V4` exacta (tolerancia `0,00`) como compuerta dura de aceptación cerrando la brecha anterior de puntaje, `V3` estrictamente diagnóstico (redondeo por paquete), bloque `tier0` con descuentos en 4 estados y motivos de abstención, presupuesto `<= 1,5 GB` pico de RAM retirando Ollama de la VM, y plan incremental en cuatro unidades (`odd/tasks/ticket-pipeline-v2.md`). Se mantuvieron intactos los tres estados finales, la privacidad del dataset (`HMAC` `comercio_id`, `tipo_emisor`, purga a 30 días), los módulos congelados y el código actual hasta ejecutar T1–T3.

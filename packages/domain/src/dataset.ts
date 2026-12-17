@@ -17,7 +17,7 @@ export async function commerceId(country: string, id: FiscalId, key: Uint8Array)
 }
 
 export async function createDatasetRecord(ticketId: string, validation: ValidationResult, score: ScoreResult, country: CountryModule, key: Uint8Array): Promise<DatasetRecord | null> {
-  if (score.estado !== "Aceptado" || score.puntaje < score.umbral || !["V5", "V6"].every(id => validation.validaciones.some(check => check.id === id && check.resultado === "ok"))) return null;
+  if (score.estado !== "Aceptado" || score.puntaje < score.umbral || !["V4", "V5", "V6"].every(id => validation.validaciones.some(check => check.id === id && check.resultado === "ok"))) return null;
   const { ticket } = validation;
   const value = (path: string) => ticket.campos[path]?.valor ?? null;
   const verified = (path: string) => ticket.campos[path]?.estado === "verificado";

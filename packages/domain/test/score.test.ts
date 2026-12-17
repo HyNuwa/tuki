@@ -27,11 +27,11 @@ describe("E9 subscores, decision and caps", () => {
     expect(result.subpuntajes.cobertura).toBeCloseTo(2 / 3);
     expect(result.puntaje).toBe(0.92);
   });
-  it("consistency is half V4 and half the fraction of applicable V3 passes", () => {
+  it("consistency tracks exact V4 reconciliation while V3 stays strictly diagnostic", () => {
     const input = ticket(); input.items.push({ ...input.items[0]!, importe: "1,00" }); input.totales.total = "101,00";
-    expect(score(input).subpuntajes.consistencia).toBe(0.75);
-    input.items.forEach(item => { item.cantidad = ""; });
     expect(score(input).subpuntajes.consistencia).toBe(1);
+    input.totales.total = "102,00";
+    expect(score(input).subpuntajes.consistencia).toBe(0);
   });
   it("completeness counts normalized date, total, merchant and item descriptions/amounts", () => {
     const input = ticket(); input.comprobante.fecha = "18/11/26";
@@ -57,7 +57,7 @@ describe("E9 subscores, decision and caps", () => {
   it("returns the lowest subscore as rejection reason with stable tie order", () => {
     const input = ticket(); input.items[0]!.precio_unitario = "51,00";
     const result = score(input, lines(), { ...defaultPipelineConfig, acceptanceThreshold: 1 });
-    expect(result.estado).toBe("Rechazado"); expect(result.motivo).toBe("consistencia");
+    expect(result.estado).toBe("Rechazado"); expect(result.motivo).toBe("evidencia");
   });
   it("uses configured weights, threshold and cap", () => {
     const input = ticket(); input.totales.total = "101,00";

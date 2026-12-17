@@ -4,11 +4,11 @@ import { normalizeTicket } from "../src/normalize.js";
 import { ticket } from "./synthetic.js";
 
 describe("E6 literal-preserving normalization", () => {
-  it.each([["$ 1.234,56", "1234.56"], ["1234,56", "1234.56"], ["100", "100.00"], ["ARS 0,01", "0.01"], ["90.071.992.547.409,93", "90071992547409.93"]])("normalizes money %s exactly", (raw, valor) => {
+  it.each([["$ 1.234,56", "1234.56"], ["1234,56", "1234.56"], ["833.98", "833.98"], ["1,234.56", "1234.56"], ["100", "100.00"], ["ARS 0,01", "0.01"], ["90.071.992.547.409,93", "90071992547409.93"]])("normalizes money %s exactly", (raw, valor) => {
     const input = ticket(); input.totales.total = raw;
     expect(normalizeTicket(input, argentina).campos["totales.total"]).toEqual({ raw, valor });
   });
-  it.each(["1,234", "1.25", "1.23.456,00", "garbage"])("does not repair malformed money %s", raw => {
+  it.each(["1,234", "1.2", "1.23.456,00", "garbage"])("does not repair malformed money %s", raw => {
     const input = ticket(); input.totales.total = raw;
     expect(normalizeTicket(input, argentina).campos["totales.total"]).toEqual({ raw, valor: null });
   });

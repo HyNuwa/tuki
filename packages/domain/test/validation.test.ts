@@ -41,9 +41,13 @@ describe("E8 deterministic validations", () => {
     input.items[0]!.cantidad = "bad";
     expect(rule(check(input), "V3")).toEqual(["falla"]);
   });
-  it.each([["101,00", "ok"], ["99,00", "ok"], ["101,01", "falla"], ["98,99", "falla"]])("V4 total tolerance includes its boundary %s", (total, expected) => {
+  it.each([["100,00", "ok"], ["100,01", "falla"], ["99,99", "falla"]])("V4 defaults to exact zero-epsilon total reconciliation %s", (total, expected) => {
     const input = ticket(); input.totales.total = total;
     expect(rule(check(input), "V4")).toEqual([expected]);
+  });
+  it.each([["101,00", "ok"], ["99,00", "ok"], ["101,01", "falla"], ["98,99", "falla"]])("V4 explicit configured tolerance includes its boundary %s", (total, expected) => {
+    const input = ticket(); input.totales.total = total;
+    expect(rule(check(input, {}, argentina, { ...defaultPipelineConfig, totalTolerance: "1.00" }), "V4")).toEqual([expected]);
   });
   it("V4 subtracts discounts and uses country tax inclusion configuration", () => {
     const input = ticket(); input.totales.descuentos = "10,00"; input.totales.total = "90,00"; input.totales.impuestos[0]!.importe = "21,00";

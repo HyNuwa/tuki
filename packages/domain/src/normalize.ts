@@ -5,7 +5,20 @@ import { canonicalDecimal } from "./decimal.js";
 export function normalizeAmount(raw: string, country: CountryModule): string | null {
   let text = raw.replace(/\s/gu, "");
   for (const symbol of [...country.formato_numerico.simbolos].sort((a, b) => b.length - a.length)) text = text.replaceAll(symbol, "");
-  const { miles, decimal: separator } = country.formato_numerico;
+  const { miles, decimal: separator, acepta_punto_decimal_inequivoco } = country.formato_numerico;
+  // Unambiguous dot-decimal POS format (e.g. "833.98", "1,234.56") with exact country decimal digits.
+  if (acepta_punto_decimal_inequivoco && separator === "," && miles === ".") {
+    const dotParts = text.split(".");
+    if (dotParts.length === 2 && dotParts[1]!.length === country.moneda.decimales && /^\d+$/.test(dotParts[1]!)) {
+      const intRaw = (dotParts[0] ?? "").replace(/^[+-]/, "");
+      const commaGroups = intRaw.split(",");
+      const validCommaGroups = commaGroups.every(g => /^\d+$/.test(g))
+        && (commaGroups.length === 1 || (commaGroups[0]!.length <= 3 && commaGroups.slice(1).every(g => g.length === 3)));
+      if (validCommaGroups) {
+        return canonicalDecimal(text.replaceAll(",", ""), country.moneda.decimales);
+      }
+    }
+  }
   const parts = text.split(separator);
   if (parts.length > 2) return null;
   const integer = (parts[0] ?? "").replace(/^[+-]/, "");

@@ -14,8 +14,8 @@ Objective: migrate the production ticket pipeline (`packages/domain`, standalone
 
 | ID | Specs | Edit surfaces | Status | Commit |
 |---|---|---|---|---|
-| T0 | S1 | `docs/adr/0007-rapidocr-spatial-tier0-worker.md`, `docs/adr/0005-automatic-ticket-pipeline.md`, `odd/specs/ticket-pipeline.md`, `odd/specs/README.md`, `odd/tasks/ticket-pipeline-v2.md` | complete (docs/spec unit) | pending commit |
-| T1 | S2 | `packages/domain/src/{config,types,validate,score,pipeline,countries/ar}.ts`, `packages/domain/test/` | pending | — |
+| T0 | S1 | `docs/adr/0007-rapidocr-spatial-tier0-worker.md`, `docs/adr/0005-automatic-ticket-pipeline.md`, `odd/specs/ticket-pipeline.md`, `odd/specs/README.md`, `odd/tasks/ticket-pipeline-v2.md` | complete (docs/spec unit) | `cb1d0f4` |
+| T1 | S2 | `packages/domain/src/{config,types,validate,score,pipeline,countries/ar}.ts`, `packages/domain/test/` | complete (170/170 domain, 17/17 web, 3/3 typecheck) | pending commit |
 | T2 | S3 | `apps/ocr-worker/` (Dockerfile, pinned runtime, `prepare` + `extract_and_parse` worker, Tier 0 `ticket.v1` header/metadata projector, unit + offline integration tests) | pending | — |
 | T3 | S4 | `apps/api/src/ingestion/{bridge,pipeline,queue}.ts`, `apps/api/src/db/schema.ts`, `apps/api/test/` (real PostgreSQL 16 Testcontainers) | pending | — |
 | T4 | S5 | Staging Compose / Fluence VM deploy (requires separate remote authorization) | blocked (awaiting remote authorization) | — |
@@ -23,3 +23,4 @@ Objective: migrate the production ticket pipeline (`packages/domain`, standalone
 ## Log
 
 - L1 (2026-12-16): Owner authorized updating `odd/specs/ticket-pipeline.md` after Linux 2-vCPU / 4 GB offline container validation (`8873889`). T0 authored ADR 0007, updated ADR 0005 with partial-supersession note, updated `odd/specs/ticket-pipeline.md` to rev. 2, updated `odd/specs/README.md`, and created this task logbook. No production TypeScript/Python source files modified in this documentation unit; existing `packages/domain`, `apps/api`, `spikes/receipt-corpus`, and 101 reserved `test` rows remain untouched. Next executable unit: T1 (`packages/domain` rev. 2 hard V4/Tier 0 gates with TDD).
+- L2 (2026-12-16): Created branch `feat/ticket-pipeline-v2` from `cb1d0f4`. Implemented T1 in `packages/domain` via RED/GREEN TDD (`test/tier0-gates.test.ts` 11/11 RED -> GREEN): `AR 2.0.0` defaults `tolerancia_total = "0.00"` and supports unambiguous 2-decimal dot POS amounts (`833.98`, `1,234.56`) while still rejecting malformed strings; `V4` enforces negative net item/receipt invariant and is now a hard acceptance gate in `scoreTicket` and `createDatasetRecord` (closing the 0.875 loophole); `V3` remains strictly diagnostic for package-level rounding; `parseTier0Extraction` / `validateTier0Envelope` strictly validate `{ ticket, tier0 }` envelopes and block acceptance on payment-only, `unknown` discounts, and Tier 0 abstention codes while preserving `ticket.v1` and `DatasetRecord` privacy invariants. Checks: `pnpm -r typecheck` 3/3 PASS, `@tuki/domain` 170/170 PASS, `@tuki/contributor-web` 17/17 PASS. Next: T2 (`apps/ocr-worker/`).

@@ -2,8 +2,8 @@ import type { PipelineConfig } from "./config.js";
 import { defaultPipelineConfig } from "./config.js";
 import { addDecimal, decimal, multiplyDecimal, withinTolerance } from "./decimal.js";
 import { validIsoDate } from "./normalize.js";
-import type { AnchoredTicket, CountryModule, FiscalQr, LogicalTicket, Validation } from "./types.js";
-export type ValidationContext = { today: string; qr?: FiscalQr | null; existingTickets?: readonly LogicalTicket[] };
+import type { AnchoredTicket, CountryModule, FiscalQr, LogicalTicket, Tier0Diagnostics, Validation } from "./types.js";
+export type ValidationContext = { today: string; qr?: FiscalQr | null; existingTickets?: readonly LogicalTicket[]; tier0?: Tier0Diagnostics };
 export type ValidationResult = { ticket: AnchoredTicket; validaciones: Validation[]; marcas: string[]; id_fiscal_valido: boolean | null; qr_coincide: boolean | null };
 export function logicalTicket(ticket: AnchoredTicket): LogicalTicket {
   const value = (key: string) => ticket.campos[key]?.valor ?? null;
@@ -54,7 +54,26 @@ export function validateTicket(input: AnchoredTicket, country: CountryModule, co
     else sum = addDecimal(sum, decimal(amount));
   }
   const total = value("totales.total");
-  add("V4", !field("totales.total").raw.trim() || !ticket.cantidad_items ? "no_aplica" : complete && total !== null && withinTolerance(sum, decimal(total), totalTolerance) ? "ok" : "falla", "Item amounts less discounts and applicable taxes must match the printed total.");
+  let negativeInvariantFail = sum.coefficient < 0n || (total !== null && decimal(total).coefficient < 0n);
+  if (context.tier0?.descuentos_detalle.length) {
+    const itemDeducts = new Map<number, bigint>();
+    for (const disc of context.tier0.descuentos_detalle) {
+      if (disc.contabilidad === "deduct_from_items" && disc.alcance === "item" && disc.item_index !== undefined) {
+        itemDeducts.set(disc.item_index, (itemDeducts.get(disc.item_index) ?? 0n) + BigInt(disc.importe_atomico));
+      }
+    }
+    const scalePow = 10n ** BigInt(country.moneda.decimales);
+    for (const [idx, deductAtomic] of itemDeducts.entries()) {
+      const itemVal = value(`items.${idx}.importe`);
+      if (itemVal === null) { negativeInvariantFail = true; continue; }
+      const itemDec = decimal(itemVal);
+      const itemAtomic = itemDec.scale === country.moneda.decimales
+        ? itemDec.coefficient
+        : itemDec.coefficient * (10n ** BigInt(Math.max(0, country.moneda.decimales - itemDec.scale)));
+      if (itemAtomic < deductAtomic || scalePow <= 0n) negativeInvariantFail = true;
+    }
+  }
+  add("V4", !field("totales.total").raw.trim() || !ticket.cantidad_items ? "no_aplica" : complete && !negativeInvariantFail && total !== null && withinTolerance(sum, decimal(total), totalTolerance) ? "ok" : "falla", "Item amounts less discounts and applicable taxes must match the printed total.");
 
   const hasItem = Array.from({ length: ticket.cantidad_items }, (_, index) => index).some(index => value(`items.${index}.descripcion`) !== null && value(`items.${index}.importe`) !== null);
   add("V5", total !== null && hasItem ? "ok" : "falla", "A total and at least one item with description and amount are required.");

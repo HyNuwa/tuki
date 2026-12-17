@@ -17,7 +17,7 @@ describe("pure E6-E9 pipeline", () => {
     const result = await processTicket(input());
     expect(result.estado).toBe("Aceptado");
     if (result.estado === "Error de procesamiento") throw new Error("unexpected processing error");
-    expect(result.versiones.modulo_pais).toBe("AR 1.0.0"); expect(result.versiones.esquema).toBe("ticket.v1");
+    expect(result.versiones.modulo_pais).toBe("AR 2.0.0"); expect(result.versiones.esquema).toBe("ticket.v1");
     expect(result.items[0]!.importe?.estado).toBe("verificado");
     expect(result.dataset?.ticket_id).toBe("synthetic-ticket");
     expect(result.texto_no_interpretado).toEqual([]);

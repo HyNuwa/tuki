@@ -1,6 +1,37 @@
 export type FieldState = "verificado" | "dudoso" | "no_verificado" | "faltante";
 export type FiscalId = { tipo: string; valor: string };
 export type IssuerType = "sociedad" | "persona_humana" | "desconocido";
+export type DiscountAccounting = "deduct_from_items" | "already_in_items" | "informational" | "unknown";
+export type Tier0Discount = {
+  alcance: "item" | "receipt";
+  item_index?: number;
+  etiqueta: string;
+  importe_raw: string;
+  importe_atomico: string;
+  contabilidad: DiscountAccounting;
+  line_ids: readonly string[];
+};
+export const TIER0_BLOCKING_REASONS = [
+  "no_es_compra",
+  "descuento_ambiguo",
+  "monto_huerfano",
+  "formato_moneda_ambiguo",
+  "total_duplicado",
+  "baja_confianza_numerica",
+  "secuencia_invalida",
+  "item_incompleto",
+  "reconciliacion_ambigua",
+  "geometria_extrema",
+] as const;
+export type Tier0BlockingReason = typeof TIER0_BLOCKING_REASONS[number];
+export type Tier0Diagnostics = {
+  version: string;
+  estado: "accepted" | "needs_review" | "rejected_non_purchase";
+  es_solo_pago: boolean;
+  motivos_abstencion: readonly Tier0BlockingReason[];
+  descuentos_detalle: readonly Tier0Discount[];
+  min_confianza_numerica: number | null;
+};
 export type Point = readonly [number, number];
 export type Box = readonly [Point, Point, Point, Point];
 export type OcrLine = {
@@ -30,7 +61,7 @@ export interface CountryModule {
   readonly codigo: string;
   readonly version: string;
   readonly moneda: { codigo: string; unidad_minima: string; decimales: number };
-  readonly formato_numerico: { miles: string; decimal: string; simbolos: readonly string[] };
+  readonly formato_numerico: { miles: string; decimal: string; simbolos: readonly string[]; acepta_punto_decimal_inequivoco?: boolean };
   readonly formato_fecha: { orden: readonly ("dia" | "mes" | "ano")[]; separadores: readonly string[]; siglo_dos_digitos: number };
   readonly palabras_clave: Readonly<Record<string, readonly string[]>>;
   readonly impuestos_incluidos: boolean;

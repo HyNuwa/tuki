@@ -30,12 +30,12 @@ function readFiscalQr(payload: string): ReturnType<CountryModule["leer_qr"]> {
 
 export function createArgentinaModule(options: { localidades?: readonly Locality[]; tolerancia_total?: string; retencion_dias?: number; siglo_dos_digitos?: number } = {}): CountryModule {
   const module: CountryModule = {
-    codigo: "AR", version: "1.0.0",
+    codigo: "AR", version: "2.0.0",
     moneda: { codigo: "ARS", unidad_minima: "0.01", decimales: 2 },
-    formato_numerico: { miles: ".", decimal: ",", simbolos: ["ARS", "$"] },
+    formato_numerico: { miles: ".", decimal: ",", simbolos: ["ARS", "$"], acepta_punto_decimal_inequivoco: true },
     formato_fecha: { orden: ["dia", "mes", "ano"], separadores: ["/"], siglo_dos_digitos: options.siglo_dos_digitos ?? 2000 },
     palabras_clave: { total: ["TOTAL"], subtotal: ["SUBTOTAL"], descuentos: ["DESCUENTO", "DESCUENTOS"], impuestos: ["IVA"] },
-    impuestos_incluidos: true, tolerancia_total: options.tolerancia_total ?? "1.00",
+    impuestos_incluidos: true, tolerancia_total: options.tolerancia_total ?? "0.00",
     patrones_dato_personal: [
       /\b(?:CUIT|CUIL|DNI)\b/iu,
       /(?<!\d)\d{2}[\s-]?\d{8}[\s-]?\d(?!\d)/u,
@@ -63,7 +63,9 @@ export function createArgentinaModule(options: { localidades?: readonly Locality
       return ["30", "33", "34"].includes(prefix) ? "sociedad" : ["20", "23", "24", "27"].includes(prefix) ? "persona_humana" : "desconocido";
     },
     contiene_importe(text) {
-      return /(?:\$|\bARS)\s*[+-]?\d/u.test(text) || /(?<![\d/:-])\d+(?:\.\d{3})*,\d{2}(?!\d)/u.test(text);
+      return /(?:\$|\bARS)\s*[+-]?\d/u.test(text)
+        || /(?<![\d/:-])\d+(?:\.\d{3})*,\d{2}(?!\d)/u.test(text)
+        || /(?<![\d/:-])\d+(?:,\d{3})*\.\d{2}(?![\d.])/u.test(text);
     },
     leer_qr: readFiscalQr,
     derivar_localidad(address) {
