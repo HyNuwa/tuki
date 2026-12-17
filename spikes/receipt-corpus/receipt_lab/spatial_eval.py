@@ -13,7 +13,8 @@ from receipt_lab.spatial_parser import parse_spatial_receipt
 from receipt_lab.workspace import LabError, atomic_new, checked_path, encoded
 
 
-REPO = Path(__file__).resolve().parents[3]
+_PARENTS = Path(__file__).resolve().parents
+REPO = _PARENTS[3] if len(_PARENTS) > 3 else _PARENTS[-1]
 OCR_WORKER_DIR = REPO / "spikes/s3-extraction/ocr-worker"
 
 
@@ -270,6 +271,15 @@ def current_rss_bytes():
         if not measure(current(), ctypes.byref(value), value.cb):
             return None
         return int(value.working)
+    if sys.platform.startswith("linux"):
+        try:
+            for line in Path("/proc/self/status").read_text(encoding="utf-8").splitlines():
+                if line.startswith("VmRSS:"):
+                    parts = line.split()
+                    if len(parts) >= 2 and parts[1].isdigit():
+                        return int(parts[1]) * 1024
+        except OSError:
+            pass
     import resource
 
     value = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss

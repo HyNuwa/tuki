@@ -433,6 +433,33 @@ line into item 1's description while keeping exact item counts and amounts). Ind
 2-vCPU / 4 GB container verification and a larger consented Argentine dev set remain required before
 promoting any changes to production `odd/specs/ticket-pipeline.md`.
 
+### Linux 2-vCPU / 4 GB offline container validation (2026-12-16)
+
+Reproducible container specification added in `docker/Dockerfile.rapidocr-cpu` (`python:3.12-slim`,
+exact pinned `rapidocr==3.10.1`, `onnxruntime==1.32.0`, `pillow==13.0.0`, `opencv-python-headless==5.1.0.95`,
+non-root user `worker`; `764 MB` unpacked / `205 MB` compressed) and aggregate-only runner
+`docker/run_linux_bench.py`. Running flat inside `/app/receipt_lab` caught and fixed two Linux
+packaging issues in `receipt_lab/spatial_eval.py`: safe `REPO` path resolution when packaged outside
+the monorepo tree, and true Linux working RSS via `/proc/self/status` `VmRSS` instead of `ru_maxrss`.
+
+Executed under strict VPS-equivalent isolation:
+`--network=none --cpus=2 --memory=4g --memory-swap=4g --read-only --tmpfs /tmp:rw,size=128m`
+(`Linux 6.6.87.2-x86_64 glibc 2.41`, cgroup v2 `cpu.max = 200000 100000`, `memory.max = 4096 MiB`,
+zero swap, verified SHA-256 ONNX models and private photos mounted read-only outside Git):
+
+| Linux 2-vCPU / 4 GB offline container check | Observed result |
+| --- | ---: |
+| Cold engine initialization (SHA-256 verify + ONNX session load) | `1.09 s`; `50.25 MiB` cgroup (`92.46 MiB` VmRSS) |
+| Synthetic 40-item tall receipt (`94` regions) | `accepted`, `40/40` exact items, total exact; OCR `3.87 s`, parser `12.86 ms`; cgroup `176.30 MiB` current / `331.27 MiB` peak |
+| 21 diverse real receipt photos (offline, read-only mount) | **`12/12` complete receipts accepted** (`35/35` exact items, 100 % parity with Windows), `0/21` false accepts, `9/9` non-acceptable abstained, `3/3` sideways auto-rotated; OCR `1.92 s` upright p50 (`2.04 s` overall p50, `10.84 s` max rotated 4 MP); parser `5.73 ms` p50 (`15.34 ms` max) |
+| Real-photo container memory (cgroup v2 / `/proc/self/status`) | `160.92 MiB` working cgroup (`220.43 MiB` VmRSS) / **`903.30 MiB` peak cgroup** (`960.43 MiB` VmHWM) out of `4096 MiB` (`22.1 %`, zero swap, `0` OOM) |
+| 50-iteration warm soak (17 real receipts + 40-item rotation) | `86.38 s` total (`1.60 s` OCR p50, `2.94 s` p95, `3.49 s` max); working cgroup `152.12 -> 179.24 MiB` (`VmRSS 211.27 -> 239.12 MiB`, `+27.86 MiB`); peak cgroup flat at **`903.30 MiB`**, `0` OOM |
+
+This confirms the offline `RapidOCR ONNX + Tier 0` stack fits inside a 2-vCPU / 4 GB Linux VPS with
+more than `3.1 GiB` memory headroom (and even fits a 2 GB container with `> 1 GiB` headroom) without
+swap or network access. Expanding the consented Argentine real dev set and drafting the production
+spec update in `odd/specs/ticket-pipeline.md` remain separate next decisions.
+
 ## Paired CPU schema experiment (2026-12-16)
 
 Keep the literal baseline for now. The shorter prompt/schema reduced median
