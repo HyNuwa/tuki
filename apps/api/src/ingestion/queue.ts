@@ -5,18 +5,30 @@ import type { Database } from "../db/database.js";
 import { datasetRecords, jobRuns, jobs, modelAttempts, ticketArtifacts, tickets, type Metrics } from "../db/schema.js";
 import type { MediaStorage } from "../storage/media.js";
 import type { OcrBridge } from "./bridge.js";
-import type { Extractor } from "./ollama.js";
 import { executeTicket, type PipelineArtifacts } from "./pipeline.js";
 import { DEFAULT_JOB_TIMEOUT_MS } from "./timeouts.js";
 
 export const QUEUE_LOCK = 1414875984;
-export type QueueConfig = { db: Database; storage: MediaStorage; bridge: OcrBridge; extractor: Extractor; hmacKey: Uint8Array;
-  jobTimeoutMs?: number; preparationTimeoutMs?: number; minOcrConfidence?: number; pipelineConfig?: PipelineConfig; signal?: AbortSignal; sampleOllamaRam?: () => Promise<number | null> };
-export const emptyMetrics = (): Metrics => ({ stages: {}, peakRamBytes: null, memory: { node: process.memoryUsage().rss, ocr: null, ollama: null, complete: false } });
+export type QueueConfig = {
+  db: Database;
+  storage: MediaStorage;
+  bridge: OcrBridge;
+  hmacKey: Uint8Array;
+  jobTimeoutMs?: number;
+  preparationTimeoutMs?: number;
+  minOcrConfidence?: number;
+  pipelineConfig?: PipelineConfig;
+  signal?: AbortSignal;
+};
+export const emptyMetrics = (): Metrics => ({
+  stages: {},
+  peakRamBytes: null,
+  memory: { node: process.memoryUsage().rss, ocr: null, ollama: null, workerWorking: null, complete: false },
+});
 
 /** Session advisory lock enforces one worker across API processes; row claim skips locks. */
 export function createQueueWorker(config: QueueConfig) {
-  const { db, storage, bridge, extractor } = config;
+  const { db, storage, bridge } = config;
   let busy = false;
   return {
     async runNext(): Promise<boolean> {
@@ -53,19 +65,13 @@ export function createQueueWorker(config: QueueConfig) {
         if (!ticket) throw new Error("ticket_missing");
         const metrics = emptyMetrics(); metrics.stages.E0 = ticket.metrics.stages.E0 ?? 0;
         const signal = AbortSignal.any([AbortSignal.timeout(config.jobTimeoutMs ?? DEFAULT_JOB_TIMEOUT_MS), ...(config.signal ? [config.signal] : [])]);
-        let sampling = false;
-        const sampleMemory = async () => {
-          if (sampling) return; sampling = true;
-          try {
-            metrics.memory.node = Math.max(metrics.memory.node, process.memoryUsage().rss);
-            const ollama = await config.sampleOllamaRam?.();
-            if (ollama != null) metrics.memory.ollama = Math.max(metrics.memory.ollama ?? 0, ollama);
-            metrics.memory.complete = metrics.memory.ollama !== null && metrics.memory.ocr !== null;
-            metrics.peakRamBytes = metrics.memory.complete ? metrics.memory.node + metrics.memory.ocr! + metrics.memory.ollama! : null;
-          } catch { metrics.memory.complete = false; metrics.peakRamBytes = null; }
-          finally { sampling = false; }
+        const sampleMemory = () => {
+          metrics.memory.node = Math.max(metrics.memory.node, process.memoryUsage().rss);
+          metrics.memory.ollama = null;
+          metrics.memory.complete = metrics.memory.ocr !== null;
+          metrics.peakRamBytes = metrics.memory.complete ? metrics.memory.node + metrics.memory.ocr! : null;
         };
-        const sample = setInterval(() => { void sampleMemory(); }, 100);
+        const sample = setInterval(() => { sampleMemory(); }, 100);
         const own = async () => {
           signal.throwIfAborted();
           const rows = await db.select({ token: jobs.token }).from(jobs).where(eq(jobs.id, claimed.id));
@@ -86,18 +92,36 @@ export function createQueueWorker(config: QueueConfig) {
             Object.assign(metrics.stages, prepared.durations);
             metrics.memory.ocr = Math.max(metrics.memory.ocr ?? 0, prepared.peakRamBytes ?? 0) || null;
           } else if (artifact.stage === "E4") {
-            await db.update(ticketArtifacts).set({ lines: artifact.evidence.lines }).where(eq(ticketArtifacts.ticketId, ticket.id));
+            await db.update(ticketArtifacts).set({ lines: artifact.evidence.lines, geometry: artifact.evidence.geometry }).where(eq(ticketArtifacts.ticketId, ticket.id));
             metrics.stages.E4 = artifact.durationMs;
             metrics.memory.ocr = Math.max(metrics.memory.ocr ?? 0, artifact.evidence.peakRamBytes ?? 0) || null;
-            await db.update(tickets).set({ versions: { ...ticket.versions, pp_ocr: artifact.evidence.modelVersion } }).where(eq(tickets.id, ticket.id));
+            if (artifact.evidence.workingRamBytes !== null) {
+              metrics.memory.workerWorking = artifact.evidence.workingRamBytes;
+            }
+            const ocrVersions = { ocr_runtime: artifact.evidence.ocrRuntime, ocr_modelos: artifact.evidence.ocrModels };
+            await db.update(tickets).set({ versions: sql`${tickets.versions} || ${JSON.stringify(ocrVersions)}::jsonb` }).where(eq(tickets.id, ticket.id));
           } else if (artifact.stage === "E5") {
             const [current] = await db.select({ versions: tickets.versions }).from(tickets).where(eq(tickets.id, ticket.id));
-            await db.insert(modelAttempts).values({ id: randomUUID(), ticketId: ticket.id, jobAttempt: claimed.attempts, modelAttempt: artifact.attempt,
-              raw: artifact.raw, complete: artifact.complete, reason: artifact.reason, model: artifact.model, durationMs: Math.round(artifact.durationMs), versions: { ...current!.versions, ...extractor.versions } });
+            await db.insert(modelAttempts).values({
+              id: randomUUID(),
+              ticketId: ticket.id,
+              jobAttempt: claimed.attempts,
+              modelAttempt: artifact.attempt,
+              raw: artifact.raw,
+              complete: artifact.complete,
+              reason: artifact.reason,
+              model: artifact.model,
+              durationMs: Math.round(artifact.durationMs),
+              versions: { ...current!.versions, ...artifact.versions },
+            });
             metrics.stages.E5 = (metrics.stages.E5 ?? 0) + artifact.durationMs;
-            await db.update(tickets).set({ versions: sql`${tickets.versions} || ${JSON.stringify(extractor.versions)}::jsonb` }).where(eq(tickets.id, ticket.id));
-          } else { metrics.stages.E6_E9 = artifact.durationMs; Object.assign(metrics.stages, artifact.durations); }
-          await sampleMemory(); await db.update(tickets).set({ metrics }).where(eq(tickets.id, ticket.id));
+            await db.update(tickets).set({ versions: sql`${tickets.versions} || ${JSON.stringify(artifact.versions)}::jsonb` }).where(eq(tickets.id, ticket.id));
+          } else {
+            metrics.stages.E6_E9 = artifact.durationMs;
+            Object.assign(metrics.stages, artifact.durations);
+          }
+          sampleMemory();
+          await db.update(tickets).set({ metrics }).where(eq(tickets.id, ticket.id));
         };
         const started = performance.now();
         try {
@@ -106,8 +130,16 @@ export function createQueueWorker(config: QueueConfig) {
           // Fetch only compact domain-created duplicate metadata, never prior OCR/results.
           const existingTickets: LogicalTicket[] = (await db.select({ logical: tickets.logical }).from(tickets).where(and(sql`${tickets.id} <> ${ticket.id}`, sql`${tickets.logical} IS NOT NULL`)))
             .flatMap(row => row.logical ? [row.logical] : []);
-          const processing = executeTicket({ ticketId: ticket.id, country: ticket.country, image: await storage.read(media.originalKey),
-            today: ticket.createdAt.toISOString().slice(0, 10), hmacKey: config.hmacKey, bridge, extractor, signal, persist, existingTickets,
+          const processing = executeTicket({
+            ticketId: ticket.id,
+            country: ticket.country,
+            image: await storage.read(media.originalKey),
+            today: ticket.createdAt.toISOString().slice(0, 10),
+            hmacKey: config.hmacKey,
+            bridge,
+            signal,
+            persist,
+            existingTickets,
             ...(config.minOcrConfidence === undefined ? {} : { minOcrConfidence: config.minOcrConfidence }),
             ...(config.preparationTimeoutMs === undefined ? {} : { preparationTimeoutMs: config.preparationTimeoutMs }),
             ...(config.pipelineConfig ? { config: config.pipelineConfig } : {}),
@@ -119,7 +151,7 @@ export function createQueueWorker(config: QueueConfig) {
             if (result.dataset) result.dataset.marcas = [...result.marcas];
           }
           metrics.stages.total = performance.now() - started;
-          await sampleMemory();
+          sampleMemory();
           await finish(result);
         } catch {
           // Abort/kill the child before releasing the database-wide worker slot.
@@ -137,11 +169,21 @@ export function createQueueWorker(config: QueueConfig) {
           await db.transaction(async tx => {
             const [current] = await tx.select().from(jobs).where(eq(jobs.id, claimed!.id)).for("update");
             if (current?.token !== claimed!.token) throw new Error("job_lease_lost");
-            await tx.update(tickets).set({ state: result.estado === "Aceptado" ? "accepted" : result.estado === "Rechazado" ? "rejected" : "processing_error",
-              errorCode: result.estado === "Error de procesamiento" ? result.motivo : null, result: internal, metrics,
-              logical: "campos" in result ? logicalTicket({ ...result, esquema: "ticket.v1", id_fiscal: result.metadatos.id_fiscal,
-                cantidad_items: result.items.length, cantidad_impuestos: 0 }) : null,
-              versions: sql`${tickets.versions} || ${JSON.stringify("versiones" in result ? result.versiones : {})}::jsonb`, processedAt: new Date() }).where(eq(tickets.id, ticket!.id));
+            await tx.update(tickets).set({
+              state: result.estado === "Aceptado" ? "accepted" : result.estado === "Rechazado" ? "rejected" : "processing_error",
+              errorCode: result.estado === "Error de procesamiento" ? result.motivo : null,
+              result: internal,
+              metrics,
+              logical: "campos" in result ? logicalTicket({
+                ...result,
+                esquema: "ticket.v1",
+                id_fiscal: result.metadatos.id_fiscal,
+                cantidad_items: result.items.length,
+                cantidad_impuestos: 0,
+              }) : null,
+              versions: sql`${tickets.versions} || ${JSON.stringify("versiones" in result ? result.versiones : {})}::jsonb`,
+              processedAt: new Date(),
+            }).where(eq(tickets.id, ticket!.id));
             if (dataset) await tx.insert(datasetRecords).values({ ticketId: ticket!.id, record: dataset });
             await tx.insert(jobRuns).values({ id: randomUUID(), ticketId: ticket!.id, attempt: claimed!.attempts, metrics, outcome: result.estado });
             await tx.update(jobs).set({ status: result.estado === "Error de procesamiento" ? "failed" : "succeeded", token: null, deadline: null }).where(eq(jobs.id, claimed!.id));

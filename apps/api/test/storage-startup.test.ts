@@ -14,14 +14,12 @@ const boundaries = vi.hoisted(() => ({
 }));
 
 // Exercise the actual startup module and filesystem validation in process.
-// Only unrelated database/OCR/listener boundaries are replaced, avoiding four
-// fresh Node/tsx/application imports competing for the test's time budget.
+// Only unrelated database/OCR/listener boundaries are replaced.
 vi.mock("@hono/node-server", () => ({ serve: boundaries.serve }));
 vi.mock("../src/db/database.js", () => ({ connect: boundaries.connect }));
 vi.mock("../src/app.js", () => ({ createApp: boundaries.createApp }));
 vi.mock("../src/ingestion/bridge.js", () => ({ createPythonBridge: boundaries.createPythonBridge }));
 vi.mock("../src/storage/media.js", () => ({ localMediaStorage: boundaries.localMediaStorage }));
-vi.mock("../src/ingestion/ollama.js", () => ({ createOllamaExtractor: async () => ({ versions: {} }) }));
 vi.mock("../src/ingestion/retention.js", () => ({ purgeExpired: async () => 0 }));
 vi.mock("../src/ingestion/queue.js", () => ({ createQueueWorker: () => ({ runNext: () => new Promise(() => {}) }) }));
 
@@ -29,17 +27,17 @@ class StartupExit extends Error {
   constructor(readonly code: string | number | null | undefined) { super("startup_exit"); }
 }
 
-it("B2 startup rejects physical in-repository storage including dotdot names and junctions", async () => {
+it("B2 startup rejects physical in-repository storage including dotdot names and junctions, and boots without Ollama", async () => {
   const scratch = await mkdtemp(join(tmpdir(), "tuki-storage-startup-test-"));
   const alias = join(scratch, "external-alias");
-  async function startup(storage: string, budget?: { glm: string; job: string }) {
+  async function startup(storage: string, budget?: { ocr: string; job: string }) {
     vi.resetModules();
     vi.stubEnv("STORAGE_DIR", storage);
     vi.stubEnv("DATABASE_URL", "postgres://synthetic:synthetic@127.0.0.1:1/synthetic");
-    for (const name of ["OCR_PYTHON", "OCR_MODELS_DIR", "OCR_CACHE_DIR"]) vi.stubEnv(name, "synthetic");
+    for (const name of ["OCR_PYTHON", "OCR_MODELS_DIR"]) vi.stubEnv(name, "synthetic");
     vi.stubEnv("DATASET_HMAC_KEY", "synthetic-test-key-not-a-secret-value");
-    vi.stubEnv("GLM_TIMEOUT_MS", budget?.glm ?? "120000");
-    vi.stubEnv("JOB_TIMEOUT_MS", budget?.job ?? "390000");
+    vi.stubEnv("OCR_TIMEOUT_MS", budget?.ocr ?? "120000");
+    vi.stubEnv("JOB_TIMEOUT_MS", budget?.job ?? "150000");
     boundaries.serve.mockClear(); boundaries.connect.mockClear();
     boundaries.localMediaStorage.mockClear();
     let code: StartupExit["code"] = 0, stderr = "";
@@ -70,7 +68,7 @@ it("B2 startup rejects physical in-repository storage including dotdot names and
     for (const storage of [join(root, "..media"), join(root, "apps"), join(alias, "new-evidence")]) {
       expect.soft(await startup(storage), storage).toEqual({ code: 1, listening: false, stderr: "storage_outside_repository_required\n" });
     }
-    expect(await startup(join(scratch, "new", "outside-media"), { glm: "200000", job: "300000" })).toEqual({ code: 1, listening: false, stderr: "configuration_invalid\n" });
+    expect(await startup(join(scratch, "new", "outside-media"), { ocr: "200000", job: "210000" })).toEqual({ code: 1, listening: false, stderr: "configuration_invalid\n" });
     expect(await startup(join(scratch, "new", "outside-media"))).toEqual({ code: 0, listening: true, stderr: "" });
   } finally { await rm(scratch, { recursive: true, force: true }); }
 });

@@ -8,7 +8,7 @@ import { QUEUE_LOCK } from "./queue.js";
 /** Retain quality statistics, never free text or indirect copies of fiscal/buyer data. */
 export function retainedResult(result: InternalResult | null): InternalResult | null {
   if (!result || !("campos" in result)) return result;
-  return { ...result, campos: {}, items: [], texto_no_interpretado: [],
+  return { ...result, campos: {}, items: [], ...(result.descuentos_detalle ? { descuentos_detalle: [] } : {}), texto_no_interpretado: [],
     metadatos: { ...result.metadatos, id_fiscal: null, qr: null } };
 }
 

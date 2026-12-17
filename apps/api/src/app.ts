@@ -61,7 +61,7 @@ export function createApp({ db, storage, versions = {} }: Dependencies) {
       const [inserted] = await tx.insert(tickets).values({ id, sha256: digest, country, synthetic: form.get("synthetic") === "true", consentVersion: CONSENT_VERSION, consentAt: now,
         state: supported ? null : "processing_error", errorCode: supported ? null : "pais_no_soportado", processedAt: supported ? null : now,
         result: supported ? null : processingError(id, country, "pais_no_soportado"),
-        versions: { pipeline: "1.0.0", esquema: "ticket.v1", weights: defaultPipelineConfig, ...versions }, metrics,
+        versions: { pipeline: "2.0.0", esquema: "ticket.v1", weights: defaultPipelineConfig, ...versions }, metrics,
       }).onConflictDoNothing({ target: tickets.sha256 }).returning({ id: tickets.id });
       if (!inserted) return { id: (await tx.select({ id: tickets.id }).from(tickets).where(eq(tickets.sha256, digest)))[0]!.id, created: false };
       await storage.put(key, bytes);

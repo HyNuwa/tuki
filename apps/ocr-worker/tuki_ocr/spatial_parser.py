@@ -580,9 +580,14 @@ def _tokenize_and_infer_columns(logical_lines, scale=2):
             last_m = moneys[-1]
             tail_after_m = _TRAILING_CURR_RE.sub("", raw_text[last_m["end"] :])
             trailing_alpha = bool(re.search(r"[A-Za-zÁÉÍÓÚÑáéíóúñ]", tail_after_m))
+            prefix_has_alpha = bool(re.search(r"[A-Za-zÁÉÍÓÚÑáéíóúñ]", raw_text[: last_m["start"]]))
             if last_m["u_max_norm"] >= right_col - 0.16:
                 right_money = last_m
-            elif len(moneys) == 1 and not multipliers and not trailing_alpha and last_m["u_max_norm"] >= 0.45:
+            elif len(moneys) == 1 and not trailing_alpha and (
+                (not multipliers and last_m["u_max_norm"] >= 0.45)
+                or (multipliers and prefix_has_alpha and last_m["start"] > multipliers[0]["end"])
+                or (not multipliers and bool(_TOTAL_RE.search(raw_text) or _SUBTOTAL_RE.search(raw_text)))
+            ):
                 right_money = last_m
 
         # Check ambiguous integer-only money in the right column (OCR dropped decimal separator).
@@ -779,7 +784,7 @@ def _emission_scores(ln, total_lines):
 
     if ln["is_footer"]:
         scores["FOOTER"] = 14.0
-        if v_rel < 0.25 and not has_rm:
+        if v_rel <= 0.35 and not has_rm:
             scores["HEADER"] = 6.0
         return scores
 

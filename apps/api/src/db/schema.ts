@@ -4,7 +4,7 @@ import type { DatasetRecord, ImageGeometry, LogicalTicket, OcrLine, PipelineResu
 
 export type InternalResult = Omit<PipelineResult, "dataset"> | Omit<ProcessingError, "dataset">;
 export type Metrics = { stages: Record<string, number>; peakRamBytes: number | null;
-  memory: { node: number; ocr: number | null; ollama: number | null; complete: boolean } };
+  memory: { node: number; ocr: number | null; ollama: number | null; workerWorking?: number | null; complete: boolean } };
 export const ticketState = pgEnum("ticket_state", ["accepted", "rejected", "processing_error"]);
 export const jobStatus = pgEnum("job_status", ["pending", "running", "succeeded", "failed"]);
 export const tickets = pgTable("tickets", {

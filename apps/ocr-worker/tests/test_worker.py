@@ -194,6 +194,23 @@ class TicketProjectorAndWorkerTests(unittest.TestCase):
         env = extract_ticket_envelope(regions, country="AR")
         self.assertEqual(env["ticket"]["comprobante"]["fecha"], "")
 
+    def test_left_aligned_short_receipt_under_wide_banner_parses_all_items_and_total(self):
+        from tuki_ocr.ticket_projector import extract_ticket_envelope
+
+        regions = [
+            _box("TUKI / PRUEBA", 40, 20, 260, 44, line_id="L1"),
+            _box("EJEMPLO SINTETICO - SIN VALOR FISCAL", 40, 54, 660, 78, line_id="L2"),
+            _box("2 x 1.250,00 LECHE 2.500,00", 40, 100, 520, 124, line_id="L3"),
+            _box("1 x 850,00 PAN 850,00", 40, 136, 400, 160, line_id="L4"),
+            _box("TOTAL 3.350,00", 40, 180, 280, 204, line_id="L5"),
+        ]
+        env = extract_ticket_envelope(regions, country="AR")
+        self.assertEqual(env["tier0"]["estado"], "accepted")
+        self.assertEqual(len(env["ticket"]["items"]), 2)
+        self.assertEqual(env["ticket"]["items"][0]["importe"], "2.500,00")
+        self.assertEqual(env["ticket"]["items"][1]["importe"], "850,00")
+        self.assertEqual(env["ticket"]["totales"]["total"], "3.350,00")
+
     def test_verify_onnx_models_and_offline_socket_guard(self):
         import socket
         from tuki_ocr.rapidocr_engine import WorkerError, python_network_offline, verify_onnx_models
